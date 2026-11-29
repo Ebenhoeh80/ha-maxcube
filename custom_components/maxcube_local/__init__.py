@@ -179,9 +179,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: MaxCubeConfigEntry) -> b
     return True
 
 
-def _current_identifiers(entry: MaxCubeConfigEntry) -> set[str] | None:
+def _current_identifiers(
+    entry: MaxCubeConfigEntry, *, allow_untrusted: bool = False
+) -> set[str] | None:
     """Return the addresses of the Cube and all its devices, or ``None`` if the list is not trustworthy."""
-    snapshot = entry.runtime_data.data
+    coordinator = entry.runtime_data
+    snapshot = coordinator.data
+    if not allow_untrusted and coordinator.cube.m_message_missing:
+        # A fragment, an empty or an unreadable M message leaves this flag set until a
+        # complete one arrives. The parsed list can then be only a subset; removing
+        # registry devices from it would delete thermostats that are still paired.
+        _LOGGER.debug("Deferring registry cleanup until a complete device list arrives")
+        return None
     if not snapshot.devices:
         # An empty list is more likely a failed read than a Cube without any device.
         return None
@@ -209,7 +218,9 @@ async def async_remove_config_entry_device(
     hass: HomeAssistant, entry: MaxCubeConfigEntry, device_entry: dr.DeviceEntry
 ) -> bool:
     """Let the user delete a device in the UI only when the Cube no longer lists it."""
-    current = _current_identifiers(entry)
+    # An explicit UI decision stays possible even while the list is untrusted: automatic
+    # cleanup is deferred, but the user must not lose the escape hatch to clean up manually.
+    current = _current_identifiers(entry, allow_untrusted=True)
     if current is None:
         return False
     ours = {identifier for domain, identifier in device_entry.identifiers if domain == DOMAIN}

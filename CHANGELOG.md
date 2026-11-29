@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.2] - 2026-11-29
+
+### Fixed
+- **Die automatische Registry-Bereinigung wartet jetzt auf eine verlässliche Geräteliste.** Ein unvollständiges `M:`-Fragment, eine leere oder eine unlesbare Nachricht setzt `m_message_missing`; bis eine vollständige `M:` eintrifft, werden keine Registry-Geräte automatisch entfernt. Eine nur teilweise gelesene Geräteliste kann damit keine noch gekoppelten Thermostate mehr aus Home Assistant löschen. Die Ursache des gemeldeten Falls aus Diskussion #53 ist dadurch **nicht** geklärt; der Reparaturhinweis bei fehlender `M:` bleibt erhalten.
+- **Die manuelle Löschung in der Oberfläche bleibt möglich.** Auch solange die Liste als unverlässig gilt, lässt sich ein nicht mehr gemeldetes Gerät über die Geräteregistry entfernen. Ein Gerät, das der Cube tatsächlich nicht mehr meldet, wird nach der nächsten vollständigen `M:` weiterhin automatisch entfernt.
+
 ## [1.9.1] - 2026-11-27
 
 ### Fixed
