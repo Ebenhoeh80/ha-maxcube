@@ -886,6 +886,45 @@ async def test_the_user_may_delete_only_a_device_the_cube_no_longer_lists(
     cube.devices.clear()
     await config_entry.runtime_data.async_refresh()  # the list is read again at the next poll
     assert not await async_remove_config_entry_device(hass, config_entry, orphan)
+
+
+async def test_a_partial_m_list_does_not_delete_devices_until_a_complete_one_arrives(
+    hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube
+) -> None:
+    await _setup(hass, config_entry)
+    assert device_for_identifier(hass, (DOMAIN, WINDOW), config_entry.entry_id) is not None
+
+    gone = cube.devices.pop()  # the window contact
+    assert gone.rf_address == WINDOW
+    cube.m_message_missing = True  # the M message arrived only as a fragment
+    await config_entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert device_for_identifier(hass, (DOMAIN, WINDOW), config_entry.entry_id) is not None
+    assert device_for_identifier(hass, (DOMAIN, RADIATOR), config_entry.entry_id) is not None
+
+    cube.m_message_missing = False  # a complete M confirms the removal
+    await config_entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert device_for_identifier(hass, (DOMAIN, WINDOW), config_entry.entry_id) is None
+    assert device_for_identifier(hass, (DOMAIN, RADIATOR), config_entry.entry_id) is not None
+
+
+async def test_the_user_may_delete_an_orphan_while_the_list_is_untrusted(
+    hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube
+) -> None:
+    from custom_components.maxcube_local import async_remove_config_entry_device
+
+    await _setup(hass, config_entry)
+    registry = dr.async_get(hass)
+    orphan = registry.async_get_or_create(
+        config_entry_id=config_entry.entry_id, identifiers={(DOMAIN, "FFFFFF")}
+    )
+    cube.m_message_missing = True
+    await config_entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    # Automatic cleanup is on hold, but the explicit UI decision must stay available.
+    assert device_for_identifier(hass, (DOMAIN, RADIATOR), config_entry.entry_id) is not None
+    assert await async_remove_config_entry_device(hass, config_entry, orphan)
 FACTORY_ADDRESS = "192.168.0.222"
 
 

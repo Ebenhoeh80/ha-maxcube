@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.2] - 2026-11-29
+
+### Fixed
+- **Automatic registry cleanup now waits for a trustworthy device list.** An incomplete `M:` fragment, an empty or an unreadable message sets `m_message_missing`; until a complete `M:` arrives, no registry devices are removed automatically. A partially read device list can therefore no longer delete thermostats that are still paired from Home Assistant. This does **not** establish the cause of the case reported in discussion #53; the repair hint for a missing `M:` remains in place.
+- **Manual deletion in the UI stays possible.** Even while the list is considered untrustworthy, a device the Cube no longer reports can still be removed through the device registry. A device the Cube really no longer reports is still removed automatically after the next complete `M:`.
+
 ## [1.9.1] - 2026-11-27
 
 ### Fixed
