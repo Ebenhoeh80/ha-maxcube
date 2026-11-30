@@ -29,7 +29,18 @@ keine Länge darüber meldet.
    - `pending_telegrams`: von Home Assistant gesendete Telegramme, für die noch
      keine `L:`-Antwort kam. Das ist **keine** Warteschlangenlänge des Cube
      und **kein** Beweis, dass ein Sollwert angekommen ist.
+    - `m_message_missing = true` (intern) bzw. mehrere Abfragen ohne lesbares
+      `M:`: die automatische Registry-Bereinigung ist angehalten (siehe nächster
+      Abschnitt).
 3. Erst danach entscheiden: verworfener Befehl, überlastetes Funk oder falsches Zimmer.
+
+## Unverlässliche Geräteliste: automatische Bereinigung pausiert
+
+Ein unvollständiges `M:`-Fragment, eine leere oder eine unlesbare Nachricht setzt intern `m_message_missing`. Seit 1.9.2 wartet die automatische Registry-Bereinigung deswegen auf eine vollständige Geräteliste: Solange das Flag gesetzt ist, werden keine Geräte automatisch aus Home Assistant entfernt. Ein Gerät, das der Cube tatsächlich nicht mehr meldet, kann in dieser Zeit weiterhin manuell gelöscht werden (**Einstellungen → Geräte & Dienste → Gerät → ⋮ → Löschen**). Nach der nächsten vollständigen `M:` entfernt die Integration nicht mehr gemeldete Geräte wieder automatisch.
+
+Der Reparaturhinweis *MAX! Cube liefert keine Geräteliste* erscheint ab drei Abfragen ohne lesbares `M:` und verschwindet mit der nächsten vollständigen `M:`. Ab der nächsten veröffentlichten Version zeigt der Diagnosebericht zusätzlich `cube.m_message_missing` (aktueller Zustand) und `polls.m_missing_polls` (aufeinanderfolgende Abfragen ohne lesbares `M:`).
+
+**Die Ursache des Falls aus Diskussion #53 ist weiter unbelegt.** Die Pause der Bereinigung verhindert nur, dass eine teilweise gelesene Liste noch gekoppelte Thermostate löscht; sie erklärt den gemeldeten Fall nicht.
 
 ## `C:` mit `M:` nach Neustart oder Programmwechsel vergleichen
 
@@ -53,7 +64,7 @@ Werksreset (`a:`) wird bewusst nicht angeboten.
 
 ## Weiterhin offen
 
-- Die Ursache von Sollwert-Abweichungen nach einem Home-Assistant-Neustart.
+- Die Ursache von Sollwert-Abweichungen nach einem Home-Assistant-Neustart und des in Diskussion #53 gemeldeten Falls; die Registry-Pause seit 1.9.2 ist eine Schutzmaßnahme, keine geklärte Ursache.
 - Port 62910 verweigert nach Pairing-/Metadatensitzungen Verbindungen (Ping und
   UDP-Discovery funktionieren). Die Integration zeichnet Fehlversuche mit
   Backoff in den Diagnostics auf, behauptet aber keinen Fix.

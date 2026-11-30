@@ -48,6 +48,13 @@ async def async_get_config_entry_diagnostics(
                 "firmware": snapshot.firmware_version,
                 "duty_cycle": snapshot.duty_cycle,
                 "free_memory_slots": snapshot.free_memory_slots,
+                # Input of the 1.9.2 registry guard: a bool and a counter only,
+                # never the raw M: payload (room names and RF addresses).
+                "m_message_missing": (
+                    getattr(coordinator.cube, "m_message_missing", None)
+                    if getattr(coordinator, "_cube", None) is not None
+                    else None
+                ),
                 "queue_status": snapshot.queue_status,
                 "pending_telegrams": snapshot.pending_telegrams,
                 "rejected_commands": snapshot.rejected_commands,
@@ -65,6 +72,7 @@ async def async_get_config_entry_diagnostics(
             "polls": {
                 "total": coordinator.polls,
                 "failed": coordinator.failed_polls,
+                "m_missing_polls": coordinator.m_missing_polls,
                 "last_duration_ms": coordinator.last_poll_ms,
                 "interval_s": coordinator.scan_interval,
                 "connect_backoff": coordinator.connect_backoff.as_dict(),
