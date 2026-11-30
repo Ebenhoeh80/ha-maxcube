@@ -32,6 +32,7 @@ from .const import (
     CONF_CUBE_SERIAL,
     DOMAIN,
     M_MESSAGE_SAVE_DELAY,
+    M_STABLE_POLLS_REQUIRED,
     POLL_RETRY_DELAY,
     REDISCOVER_COOLDOWN,
     REQUEST_REFRESH_COOLDOWN,
@@ -146,6 +147,10 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
         self._saved_m_message: str | None = None
         # Polls in a row in which the Cube sent no readable M message (see ``issues.py``).
         self.m_missing_polls = 0
+        # Consecutive polls with the same complete device list. Registry cleanup waits for
+        # ``M_STABLE_POLLS_REQUIRED``; a single readable list can still be only a subset.
+        self.m_stable_polls = 0
+        self._stable_devices: frozenset[str] | None = None
         # A Cube whose TCP port is blocked (e.g. by the MAX! app) is retried with backoff.
         self.connect_backoff = ConnectBackoff(max_delay=scan_interval)
         self.blocked_connects = 0
@@ -276,6 +281,7 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
             snapshot = await self._async_snapshot(self._cube)
             self._raise_if_shutting_down()
             self._sync_device_names(snapshot)
+            self._track_stable_devices(snapshot)
             return snapshot
         except WrongCubeError as err:
             if await self._async_rediscover():
@@ -342,6 +348,27 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
         if message and message != self._saved_m_message:
             self._saved_m_message = message
             self._store.async_delay_save(self._m_message_data, M_MESSAGE_SAVE_DELAY)
+
+    def _track_stable_devices(self, snapshot: CubeSnapshot) -> None:
+        """Count consecutive complete M messages that report the same device set.
+
+        A single readable M list can still be a subset of the paired devices. The registry
+        cleanup waits until the identical set has been seen in several consecutive polls; a
+        missing, empty or changed list starts the count again.
+        """
+        if self.cube.m_message_missing or not snapshot.devices:
+            self.m_stable_polls = 0
+            self._stable_devices = None
+            return
+        current = set(snapshot.devices)
+        if snapshot.serial:
+            current.add(snapshot.serial)
+        frozen = frozenset(current)
+        if frozen == self._stable_devices:
+            self.m_stable_polls = min(self.m_stable_polls + 1, M_STABLE_POLLS_REQUIRED)
+        else:
+            self._stable_devices = frozen
+            self.m_stable_polls = 1
 
     @callback
     def _m_message_data(self) -> dict[str, str]:

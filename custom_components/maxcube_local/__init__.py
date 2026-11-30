@@ -23,6 +23,7 @@ from .const import (
     DEFAULT_PORT,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    M_STABLE_POLLS_REQUIRED,
     MANUFACTURER,
     STORAGE_VERSION,
 )
@@ -190,6 +191,14 @@ def _current_identifiers(
         # complete one arrives. The parsed list can then be only a subset; removing
         # registry devices from it would delete thermostats that are still paired.
         _LOGGER.debug("Deferring registry cleanup until a complete device list arrives")
+        return None
+    if not allow_untrusted and coordinator.m_stable_polls < M_STABLE_POLLS_REQUIRED:
+        # One readable list can still be a partial read. Wait until the identical list has
+        # been confirmed in consecutive polls before removing anything from the registry.
+        _LOGGER.debug(
+            "Deferring registry cleanup until the device list is stable for %s polls",
+            M_STABLE_POLLS_REQUIRED,
+        )
         return None
     if not snapshot.devices:
         # An empty list is more likely a failed read than a Cube without any device.

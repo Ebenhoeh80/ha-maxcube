@@ -33,9 +33,9 @@ the Cube owns its queue.
 
 ## Untrustworthy device list: automatic cleanup paused
 
-An incomplete `M:` fragment, an empty or an unreadable message sets the internal `m_message_missing` flag. Since 1.9.2 the automatic registry cleanup therefore waits for a trustworthy device list: while the flag is set, no device is removed from Home Assistant automatically. A device the Cube really no longer reports can still be deleted manually (**Settings → Devices & Services → select the device → ⋮ → Delete**). After the next complete `M:` the integration again removes devices the Cube no longer reports.
+An incomplete `M:` fragment, an empty or an unreadable message sets the internal `m_message_missing` flag. Since 1.9.2 the automatic registry cleanup therefore waits for a trustworthy device list: while the flag is set, no device is removed from Home Assistant automatically. A device the Cube really no longer reports can still be deleted manually (**Settings → Devices & Services → select the device → ⋮ → Delete**). After three consecutive complete `M:` polls with the same device list the integration again removes devices the Cube no longer reports.
 
-The repair hint *MAX! Cube sends no device list* appears after three polls without a readable `M:` and clears with the next complete `M:`. Starting with the next published version, the diagnostics download additionally shows `cube.m_message_missing` (current state) and `polls.m_missing_polls` (consecutive polls without a readable `M:`).
+The repair hint *MAX! Cube sends no device list* appears after three polls without a readable `M:` and clears with the next complete `M:`. The diagnostics download shows `cube.m_message_missing` (current state), `polls.m_missing_polls` (consecutive polls without a readable `M:`) and `polls.m_stable_polls` (consecutive complete polls with the same device list, capped at 3).
 
 **The cause of the case reported in discussion #53 is still not established.** Pausing cleanup only prevents a partially read list from deleting thermostats that are still paired; it does not explain the reported case.
 

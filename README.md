@@ -263,7 +263,7 @@ what the remaining open questions are.
 
 Some Cubes send their list of rooms and devices empty, or only as an incomplete `M:` fragment. The integration then uses the last list it saved, which is kept with the entry and deleted with it. Room and device names, and devices paired since then, are taken over once the Cube sends a complete, readable list again. If the repair hint *MAX! Cube sends no device list* stays, restart the Cube (disconnect its power supply for 10 seconds) or check the Cube in the MAX! software.
 
-While the device list is considered untrustworthy, the integration does **not** remove any device from Home Assistant automatically. This stops a partially read `M:` from deleting thermostats that are still paired. If a device really is no longer on the Cube, you can still remove it yourself: **Settings → Devices & Services → select the device → ⋮ → Delete**. Automatic cleanup resumes after the next complete `M:`; devices the Cube then no longer reports are removed.
+While the device list is considered untrustworthy, the integration does **not** remove any device from Home Assistant automatically. This stops a partially read `M:` from deleting thermostats that are still paired. If a device really is no longer on the Cube, you can still remove it yourself: **Settings → Devices & Services → select the device → ⋮ → Delete**. Automatic cleanup resumes after three consecutive complete `M:` polls with the same device list; devices the Cube then no longer reports are removed.
 
 The cause of the case reported in discussion #53 is still **not established**; the repair hint remains in place.
 
@@ -277,7 +277,7 @@ Home Assistant; nothing is changed on the Cube itself. Then remove the integrati
 - The Cube accepts only one client at a time.
 - Wall thermostats cannot be programmed here, and pairing or deleting devices needs the MAX! software.
 - Home Assistant does not store a thermostat's programme; it is read from the Cube.
-- A device paired with the Cube appears at the next poll. A device removed from the Cube disappears from Home Assistant after the next complete `M:` device list; while that list is untrustworthy it stays and can be deleted manually.
+- A device paired with the Cube appears at the next poll. A device removed from the Cube disappears from Home Assistant after three consecutive complete `M:` device lists with the same device set; while that list is untrustworthy it stays and can be deleted manually.
 
 ---
 
