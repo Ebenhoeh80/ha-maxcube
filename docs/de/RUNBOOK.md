@@ -36,9 +36,9 @@ keine Länge darüber meldet.
 
 ## Unverlässliche Geräteliste: automatische Bereinigung pausiert
 
-Ein unvollständiges `M:`-Fragment, eine leere oder eine unlesbare Nachricht setzt intern `m_message_missing`. Seit 1.9.2 wartet die automatische Registry-Bereinigung deswegen auf eine vollständige Geräteliste: Solange das Flag gesetzt ist, werden keine Geräte automatisch aus Home Assistant entfernt. Ein Gerät, das der Cube tatsächlich nicht mehr meldet, kann in dieser Zeit weiterhin manuell gelöscht werden (**Einstellungen → Geräte & Dienste → Gerät → ⋮ → Löschen**). Nach der nächsten vollständigen `M:` entfernt die Integration nicht mehr gemeldete Geräte wieder automatisch.
+Ein unvollständiges `M:`-Fragment, eine leere oder eine unlesbare Nachricht setzt intern `m_message_missing`. Seit 1.9.2 wartet die automatische Registry-Bereinigung deswegen auf eine vollständige Geräteliste: Solange das Flag gesetzt ist, werden keine Geräte automatisch aus Home Assistant entfernt. Ein Gerät, das der Cube tatsächlich nicht mehr meldet, kann in dieser Zeit weiterhin manuell gelöscht werden (**Einstellungen → Geräte & Dienste → Gerät → ⋮ → Löschen**). Nach drei aufeinanderfolgenden vollständigen `M:`-Abfragen mit identischer Geräteliste entfernt die Integration nicht mehr gemeldete Geräte wieder automatisch.
 
-Der Reparaturhinweis *MAX! Cube liefert keine Geräteliste* erscheint ab drei Abfragen ohne lesbares `M:` und verschwindet mit der nächsten vollständigen `M:`. Ab der nächsten veröffentlichten Version zeigt der Diagnosebericht zusätzlich `cube.m_message_missing` (aktueller Zustand) und `polls.m_missing_polls` (aufeinanderfolgende Abfragen ohne lesbares `M:`).
+Der Reparaturhinweis *MAX! Cube liefert keine Geräteliste* erscheint ab drei Abfragen ohne lesbares `M:` und verschwindet mit der nächsten vollständigen `M:`. Der Diagnosebericht zeigt `cube.m_message_missing` (aktueller Zustand), `polls.m_missing_polls` (aufeinanderfolgende Abfragen ohne lesbares `M:`) und `polls.m_stable_polls` (aufeinanderfolgende vollständige Abfragen mit identischer Geräteliste, höchstens 3).
 
 **Die Ursache des Falls aus Diskussion #53 ist weiter unbelegt.** Die Pause der Bereinigung verhindert nur, dass eine teilweise gelesene Liste noch gekoppelte Thermostate löscht; sie erklärt den gemeldeten Fall nicht.
 

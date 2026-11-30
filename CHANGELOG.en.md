@@ -9,11 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [1.9.3] - 2026-11-30
+
 ### Added
-- The diagnostics download shows `cube.m_message_missing` (current state of the `M:` device list) and `polls.m_missing_polls` (consecutive polls without a readable `M:`). This makes the registry guard from 1.9.2 checkable in a support case. Only booleans and counters are included; no raw message, room or device name is exposed.
+- The diagnostics download shows `cube.m_message_missing` (current state of the `M:` device list), `polls.m_missing_polls` (consecutive polls without a readable `M:`) and `polls.m_stable_polls` (consecutive complete polls with an identical device list, capped at 3). This makes the registry guard checkable in a support case. Only booleans and counters are included; no raw message, room or device name is exposed.
+
+### Fixed
+- **Automatic registry cleanup now waits for a confirmed device list.** A single readable `M:` list can still be only a subset of the paired devices. Devices are removed only after three consecutive complete `M:` polls with the same device set. A missing, empty or changed list restarts the count; manual deletion in the UI remains available at any time. The cause of the case reported in discussion #53 remains **not established**.
 
 ### Changed
-- README and runbook (DE/EN) describe the registry guard and manual deletion of a single device. The cause of the case reported in discussion #53 is still not established; no hysteresis over several complete `M:` polls is added without a reproduced case.
+- README and runbook (DE/EN) describe the confirmation over three polls and manual deletion of a single device.
 - The `strict-typing` comments in `pyproject.toml` and `quality_scale.yaml` now name the eight logic modules checked by CI.
 
 ## [1.9.2] - 2026-11-29

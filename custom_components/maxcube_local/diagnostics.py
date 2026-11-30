@@ -77,6 +77,7 @@ async def async_get_config_entry_diagnostics(
                 "total": coordinator.polls,
                 "failed": coordinator.failed_polls,
                 "m_missing_polls": coordinator.m_missing_polls,
+                "m_stable_polls": coordinator.m_stable_polls,
                 "last_duration_ms": coordinator.last_poll_ms,
                 "interval_s": coordinator.scan_interval,
                 "connect_backoff": coordinator.connect_backoff.as_dict(),

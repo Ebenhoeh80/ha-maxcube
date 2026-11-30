@@ -34,6 +34,9 @@ REQUEST_REFRESH_COOLDOWN = 2.0  # seconds
 # while the Cube sends its M line empty. Stored per entry as "maxcube_local_<entry id>_m_message".
 STORAGE_VERSION = 1
 M_MESSAGE_SAVE_DELAY = 10  # seconds, the write is delayed and merged
+# Automatic registry cleanup needs this many consecutive polls with the same complete M list.
+# One readable list can still be a partial read; the confirmation avoids deleting paired devices.
+M_STABLE_POLLS_REQUIRED = 3
 
 MANUFACTURER = "eQ-3"
 

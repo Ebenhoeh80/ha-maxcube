@@ -266,7 +266,7 @@ wie `C:`- und `M:`-Raumcodes verglichen werden und welche Fragen weiterhin offen
 
 Manche Cubes senden ihre Raum- und Geräteliste leer oder nur als unvollständiges `M:`-Fragment. Die Integration nutzt dann die zuletzt gespeicherte Liste; sie wird mit dem Eintrag gespeichert und mit ihm gelöscht. Raum- und Gerätenamen sowie seitdem neu gekoppelte Geräte werden übernommen, sobald der Cube wieder eine vollständige, lesbare Liste sendet. Bleibt der Reparaturhinweis *MAX! Cube liefert keine Geräteliste*, den Cube neu starten (Netzteil 10 Sekunden lang trennen) oder den Cube in der MAX!-Software prüfen.
 
-Solange die Geräteliste als unverlässig gilt, entfernt die Integration **keine** Geräte automatisch aus Home Assistant. Das verhindert, dass ein nur teilweise gelesenes `M:` noch gekoppelte Thermostate löscht. Ein Gerät, das du tatsächlich nicht mehr am Cube hast, kannst du in dieser Zeit selbst entfernen: **Einstellungen → Geräte & Dienste → Gerät auswählen → ⋮ → Löschen**. Nach der nächsten vollständigen `M:` läuft die automatische Bereinigung wieder; Geräte, die der Cube dann nicht mehr meldet, werden entfernt.
+Solange die Geräteliste als unverlässig gilt, entfernt die Integration **keine** Geräte automatisch aus Home Assistant. Das verhindert, dass ein nur teilweise gelesenes `M:` noch gekoppelte Thermostate löscht. Ein Gerät, das du tatsächlich nicht mehr am Cube hast, kannst du in dieser Zeit selbst entfernen: **Einstellungen → Geräte & Dienste → Gerät auswählen → ⋮ → Löschen**. Nach drei aufeinanderfolgenden vollständigen `M:`-Abfragen mit identischer Geräteliste läuft die automatische Bereinigung wieder; Geräte, die der Cube dann nicht mehr meldet, werden entfernt.
 
 Die Ursache des gemeldeten Falls aus Diskussion #53 ist damit **weiter unbelegt**; der Reparaturhinweis bleibt bestehen.
 
@@ -280,7 +280,7 @@ Assistant; am Cube selbst ändert sich nichts. Danach bei Bedarf die Integration
 - Der Cube erlaubt nur einen Client gleichzeitig.
 - Wandthermostate lassen sich hier nicht programmieren; Koppeln oder Löschen von Geräten braucht die MAX!-Software.
 - Home Assistant speichert das Programm eines Thermostats nicht, es wird vom Cube gelesen.
-- Ein neu gekoppeltes Gerät erscheint bei der nächsten Abfrage. Ein aus dem Cube entferntes Gerät verschwindet nach der nächsten vollständigen `M:`-Geräteliste aus Home Assistant; solange die Liste unverlässig ist, bleibt es stehen und kann manuell gelöscht werden.
+- Ein neu gekoppeltes Gerät erscheint bei der nächsten Abfrage. Ein aus dem Cube entferntes Gerät verschwindet nach drei aufeinanderfolgenden vollständigen `M:`-Gerätelisten mit identischem Gerätebestand aus Home Assistant; solange die Liste unverlässig ist, bleibt es stehen und kann manuell gelöscht werden.
 
 ---
 

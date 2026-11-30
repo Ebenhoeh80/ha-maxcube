@@ -857,8 +857,13 @@ async def test_a_device_that_left_the_cube_is_removed_but_an_empty_list_is_not_t
 
     gone = cube.devices.pop()  # the window contact
     assert gone.rf_address == WINDOW
+    # One complete list is not enough: the same reduced set must be confirmed twice more.
     await config_entry.runtime_data.async_refresh()
     await hass.async_block_till_done()
+    assert device_for_identifier(hass, (DOMAIN, WINDOW), config_entry.entry_id) is not None
+    for _ in range(2):
+        await config_entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
     assert device_for_identifier(hass, (DOMAIN, WINDOW), config_entry.entry_id) is None
     assert device_for_identifier(hass, (DOMAIN, RADIATOR), config_entry.entry_id) is not None
 
@@ -902,11 +907,35 @@ async def test_a_partial_m_list_does_not_delete_devices_until_a_complete_one_arr
     assert device_for_identifier(hass, (DOMAIN, WINDOW), config_entry.entry_id) is not None
     assert device_for_identifier(hass, (DOMAIN, RADIATOR), config_entry.entry_id) is not None
 
-    cube.m_message_missing = False  # a complete M confirms the removal
-    await config_entry.runtime_data.async_refresh()
-    await hass.async_block_till_done()
+    cube.m_message_missing = False  # three complete M polls with the same list confirm the removal
+    for _ in range(3):
+        await config_entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
     assert device_for_identifier(hass, (DOMAIN, WINDOW), config_entry.entry_id) is None
     assert device_for_identifier(hass, (DOMAIN, RADIATOR), config_entry.entry_id) is not None
+
+
+async def test_a_missing_m_restarts_the_confirmation_count(
+    hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube
+) -> None:
+    await _setup(hass, config_entry)
+    cube.devices.pop()  # the window contact
+
+    for _ in range(2):
+        await config_entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
+    cube.m_message_missing = True  # a single bad poll voids the partial confirmation
+    await config_entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    cube.m_message_missing = False
+    await config_entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert device_for_identifier(hass, (DOMAIN, WINDOW), config_entry.entry_id) is not None
+
+    for _ in range(2):
+        await config_entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
+    assert device_for_identifier(hass, (DOMAIN, WINDOW), config_entry.entry_id) is None
 
 
 async def test_the_user_may_delete_an_orphan_while_the_list_is_untrusted(

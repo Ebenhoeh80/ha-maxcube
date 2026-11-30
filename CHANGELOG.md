@@ -7,11 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+_Noch keine Änderungen._
+
+## [1.9.3] - 2026-11-30
+
 ### Added
-- Der Diagnosebericht zeigt `cube.m_message_missing` (aktueller Zustand der `M:`-Geräteliste) und `polls.m_missing_polls` (aufeinanderfolgende Abfragen ohne lesbares `M:`). Damit lässt sich der Registry-Guard aus 1.9.2 im Supportfall prüfen. Es werden weiterhin nur boolesche Werte und Zähler ausgegeben, keine Rohnachricht, keine Räume und keine Gerätenamen.
+- Der Diagnosebericht zeigt `cube.m_message_missing` (aktueller Zustand der `M:`-Geräteliste), `polls.m_missing_polls` (aufeinanderfolgende Abfragen ohne lesbares `M:`) und `polls.m_stable_polls` (aufeinanderfolgende vollständige Abfragen mit identischer Geräteliste, höchstens 3). Damit lässt sich der Registry-Guard im Supportfall prüfen. Es werden weiterhin nur boolesche Werte und Zähler ausgegeben, keine Rohnachricht, keine Räume und keine Gerätenamen.
+
+### Fixed
+- **Die automatische Registry-Bereinigung wartet jetzt auf eine bestätigte Geräteliste.** Eine einzelne lesbare `M:`-Liste kann weiterhin nur ein Teil der gekoppelten Geräte sein. Entfernt werden Geräte erst nach drei aufeinanderfolgenden vollständigen `M:`-Abfragen mit identischem Gerätebestand. Eine fehlende, leere oder veränderte Liste setzt die Zählung zurück; die manuelle Löschung in der Oberfläche bleibt jederzeit möglich. Die Ursache des Falls aus Diskussion #53 bleibt weiter **(unbelegt)**.
 
 ### Changed
-- README und Runbook (DE/EN) beschreiben den Registry-Guard und die manuelle Löschung einzelner Geräte. Die Ursache des Falls aus Diskussion #53 bleibt weiter unbelegt; eine Hysterese über mehrere vollständige `M:`-Abfragen wird ohne reproduzierten Fall nicht eingeführt.
+- README und Runbook (DE/EN) beschreiben die Bestätigung über drei Abfragen und die manuelle Löschung einzelner Geräte.
 - Die Kommentare zu `strict-typing` in `pyproject.toml` und `quality_scale.yaml` nennen jetzt die acht Logikmodule, die der CI-Tatsache entsprechen.
 
 ## [1.9.2] - 2026-11-29
