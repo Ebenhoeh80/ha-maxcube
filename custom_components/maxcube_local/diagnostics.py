@@ -16,6 +16,14 @@ from .coordinator import MaxCubeConfigEntry
 TO_REDACT = {CONF_HOST, CONF_CUBE_SERIAL, "serial", "name", "room", "title", "unique_id"}
 
 
+def _m_message_missing(coordinator: MaxCubeConfigEntry) -> bool | None:
+    """Report the guard input without touching a Cube that was never connected."""
+    cube = getattr(coordinator, "_cube", None)
+    if cube is None:
+        return None
+    return getattr(cube, "m_message_missing", None)
+
+
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: MaxCubeConfigEntry
 ) -> dict[str, Any]:
@@ -50,11 +58,7 @@ async def async_get_config_entry_diagnostics(
                 "free_memory_slots": snapshot.free_memory_slots,
                 # Input of the 1.9.2 registry guard: a bool and a counter only,
                 # never the raw M: payload (room names and RF addresses).
-                "m_message_missing": (
-                    getattr(coordinator.cube, "m_message_missing", None)
-                    if getattr(coordinator, "_cube", None) is not None
-                    else None
-                ),
+                "m_message_missing": _m_message_missing(coordinator),
                 "queue_status": snapshot.queue_status,
                 "pending_telegrams": snapshot.pending_telegrams,
                 "rejected_commands": snapshot.rejected_commands,
