@@ -61,3 +61,30 @@ async def test_diagnostics_show_queue_and_connection_observation(
     assert report["polls"]["connect_backoff"]["failures"] == 0
     assert report["polls"]["blocked_connects"] == 0
     assert "queue_status" in report["cube"]
+
+
+async def test_diagnostics_show_the_registry_guard_inputs(
+    hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube
+) -> None:
+    """The guard flag and the missing-M counter must be visible, never the raw list."""
+    await _setup(hass, config_entry)
+    coordinator = config_entry.runtime_data
+    report = await async_get_config_entry_diagnostics(hass, config_entry)
+    assert report["cube"]["m_message_missing"] is False
+    assert report["polls"]["m_missing_polls"] == 0
+    assert "last_m_message" not in str(report)
+
+    cube.m_message_missing = True
+    for _ in range(3):
+        await coordinator.async_refresh()
+        await hass.async_block_till_done()
+    report = await async_get_config_entry_diagnostics(hass, config_entry)
+    assert report["cube"]["m_message_missing"] is True
+    assert report["polls"]["m_missing_polls"] == 3
+
+    cube.m_message_missing = False
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    report = await async_get_config_entry_diagnostics(hass, config_entry)
+    assert report["cube"]["m_message_missing"] is False
+    assert report["polls"]["m_missing_polls"] == 0

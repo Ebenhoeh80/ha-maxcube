@@ -9,11 +9,19 @@ from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 
 from .const import CONF_CUBE_SERIAL
-from .coordinator import MaxCubeConfigEntry
+from .coordinator import MaxCubeConfigEntry, MaxCubeCoordinator
 
 # The title and the unique id of an entry contain the serial number of the Cube; they are not part
 # of the report today, but would be hidden if they ever were.
 TO_REDACT = {CONF_HOST, CONF_CUBE_SERIAL, "serial", "name", "room", "title", "unique_id"}
+
+
+def _m_message_missing(coordinator: MaxCubeCoordinator) -> bool | None:
+    """Report the guard input without touching a Cube that was never connected."""
+    cube = getattr(coordinator, "_cube", None)
+    if cube is None:
+        return None
+    return getattr(cube, "m_message_missing", None)
 
 
 async def async_get_config_entry_diagnostics(
@@ -48,6 +56,9 @@ async def async_get_config_entry_diagnostics(
                 "firmware": snapshot.firmware_version,
                 "duty_cycle": snapshot.duty_cycle,
                 "free_memory_slots": snapshot.free_memory_slots,
+                # Input of the 1.9.2 registry guard: a bool and a counter only,
+                # never the raw M: payload (room names and RF addresses).
+                "m_message_missing": _m_message_missing(coordinator),
                 "queue_status": snapshot.queue_status,
                 "pending_telegrams": snapshot.pending_telegrams,
                 "rejected_commands": snapshot.rejected_commands,
@@ -65,6 +76,7 @@ async def async_get_config_entry_diagnostics(
             "polls": {
                 "total": coordinator.polls,
                 "failed": coordinator.failed_polls,
+                "m_missing_polls": coordinator.m_missing_polls,
                 "last_duration_ms": coordinator.last_poll_ms,
                 "interval_s": coordinator.scan_interval,
                 "connect_backoff": coordinator.connect_backoff.as_dict(),

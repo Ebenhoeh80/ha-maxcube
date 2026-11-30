@@ -26,8 +26,18 @@ the Cube owns its queue.
    - `pending_telegrams`: telegrams sent by Home Assistant that have not yet
      been acknowledged by an `L:` answer. This is **not** a Cube queue count
      and **not** proof that a setting arrived at a thermostat.
+    - `m_message_missing = true` (internal) or several polls without a readable
+      `M:`: automatic registry cleanup is on hold (see below).
 3. Only then decide whether this was a rejected command, a busy radio or a
    wrong room.
+
+## Untrustworthy device list: automatic cleanup paused
+
+An incomplete `M:` fragment, an empty or an unreadable message sets the internal `m_message_missing` flag. Since 1.9.2 the automatic registry cleanup therefore waits for a trustworthy device list: while the flag is set, no device is removed from Home Assistant automatically. A device the Cube really no longer reports can still be deleted manually (**Settings → Devices & Services → select the device → ⋮ → Delete**). After the next complete `M:` the integration again removes devices the Cube no longer reports.
+
+The repair hint *MAX! Cube sends no device list* appears after three polls without a readable `M:` and clears with the next complete `M:`. Starting with the next published version, the diagnostics download additionally shows `cube.m_message_missing` (current state) and `polls.m_missing_polls` (consecutive polls without a readable `M:`).
+
+**The cause of the case reported in discussion #53 is still not established.** Pausing cleanup only prevents a partially read list from deleting thermostats that are still paired; it does not explain the reported case.
 
 ## Compare `C:` with `M:` after a restart or programme change
 
@@ -50,7 +60,7 @@ Factory reset (`a:`) is intentionally not offered.
 
 ## What stays open
 
-- The root cause of setpoint deviations after a Home Assistant restart.
+- The root cause of setpoint deviations after a Home Assistant restart and of the case reported in discussion #53; deferring registry cleanup since 1.9.2 is a safeguard, not an established cause.
 - Port 62910 refusing connections after a pairing/metadata session (ping and
   UDP discovery still work). The integration records failed attempts with
   backoff in diagnostics; it does not claim a fix.

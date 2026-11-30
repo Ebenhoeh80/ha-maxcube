@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Der Diagnosebericht zeigt `cube.m_message_missing` (aktueller Zustand der `M:`-Geräteliste) und `polls.m_missing_polls` (aufeinanderfolgende Abfragen ohne lesbares `M:`). Damit lässt sich der Registry-Guard aus 1.9.2 im Supportfall prüfen. Es werden weiterhin nur boolesche Werte und Zähler ausgegeben, keine Rohnachricht, keine Räume und keine Gerätenamen.
+
+### Changed
+- README und Runbook (DE/EN) beschreiben den Registry-Guard und die manuelle Löschung einzelner Geräte. Die Ursache des Falls aus Diskussion #53 bleibt weiter unbelegt; eine Hysterese über mehrere vollständige `M:`-Abfragen wird ohne reproduzierten Fall nicht eingeführt.
+- Die Kommentare zu `strict-typing` in `pyproject.toml` und `quality_scale.yaml` nennen jetzt die acht Logikmodule, die der CI-Tatsache entsprechen.
+
 ## [1.9.2] - 2026-11-29
 
 ### Fixed
