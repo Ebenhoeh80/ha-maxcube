@@ -9,14 +9,14 @@ from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 
 from .const import CONF_CUBE_SERIAL
-from .coordinator import MaxCubeConfigEntry
+from .coordinator import MaxCubeConfigEntry, MaxCubeCoordinator
 
 # The title and the unique id of an entry contain the serial number of the Cube; they are not part
 # of the report today, but would be hidden if they ever were.
 TO_REDACT = {CONF_HOST, CONF_CUBE_SERIAL, "serial", "name", "room", "title", "unique_id"}
 
 
-def _m_message_missing(coordinator: MaxCubeConfigEntry) -> bool | None:
+def _m_message_missing(coordinator: MaxCubeCoordinator) -> bool | None:
     """Report the guard input without touching a Cube that was never connected."""
     cube = getattr(coordinator, "_cube", None)
     if cube is None:
