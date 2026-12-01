@@ -7,7 +7,7 @@
 [![Donate via PayPal](https://img.shields.io/badge/❤%20Donate-PayPal-00457C.svg?logo=paypal&logoColor=white)](https://www.paypal.com/pool/9p84qTHCFr?sr=wccr)
 [![Buy Me a Coffee](https://img.shields.io/badge/%E2%98%95%20Buy%20me%20a%20coffee-FFDD00.svg?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/daneben)
 
-[English](README.md) | [Deutsch](README.de.md)
+[English](README.md) · [Deutsch](README.de.md)
 
 A modern, UI-configurable Home Assistant integration for the **eQ-3 / ELV MAX!**
 heating system. It talks **locally** to the original **MAX! Cube LAN gateway**
