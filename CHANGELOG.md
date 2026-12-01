@@ -1,4 +1,8 @@
+> English translation of CHANGELOG.md. Machine-created; native-speaker review pending.
+
 # Changelog
+
+[English](CHANGELOG.md) · [Deutsch](CHANGELOG.de.md)
 
 All notable changes to this project are documented in this file.
 
@@ -7,107 +11,107 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_Noch keine Änderungen._
+_Nothing yet._
 
 ## [1.9.3] - 2026-11-30
 
 ### Added
-- Der Diagnosebericht zeigt `cube.m_message_missing` (aktueller Zustand der `M:`-Geräteliste), `polls.m_missing_polls` (aufeinanderfolgende Abfragen ohne lesbares `M:`) und `polls.m_stable_polls` (aufeinanderfolgende vollständige Abfragen mit identischer Geräteliste, höchstens 3). Damit lässt sich der Registry-Guard im Supportfall prüfen. Es werden weiterhin nur boolesche Werte und Zähler ausgegeben, keine Rohnachricht, keine Räume und keine Gerätenamen.
+- The diagnostics download shows `cube.m_message_missing` (current state of the `M:` device list), `polls.m_missing_polls` (consecutive polls without a readable `M:`) and `polls.m_stable_polls` (consecutive complete polls with an identical device list, capped at 3). This makes the registry guard checkable in a support case. Only booleans and counters are included; no raw message, room or device name is exposed.
 
 ### Fixed
-- **Die automatische Registry-Bereinigung wartet jetzt auf eine bestätigte Geräteliste.** Eine einzelne lesbare `M:`-Liste kann weiterhin nur ein Teil der gekoppelten Geräte sein. Entfernt werden Geräte erst nach drei aufeinanderfolgenden vollständigen `M:`-Abfragen mit identischem Gerätebestand. Eine fehlende, leere oder veränderte Liste setzt die Zählung zurück; die manuelle Löschung in der Oberfläche bleibt jederzeit möglich. Die Ursache des Falls aus Diskussion #53 bleibt weiter **(unbelegt)**.
+- **Automatic registry cleanup now waits for a confirmed device list.** A single readable `M:` list can still be only a subset of the paired devices. Devices are removed only after three consecutive complete `M:` polls with the same device set. A missing, empty or changed list restarts the count; manual deletion in the UI remains available at any time. The cause of the case reported in discussion #53 remains **not established**.
 
 ### Changed
-- README und Runbook (DE/EN) beschreiben die Bestätigung über drei Abfragen und die manuelle Löschung einzelner Geräte.
-- Die Kommentare zu `strict-typing` in `pyproject.toml` und `quality_scale.yaml` nennen jetzt die acht Logikmodule, die der CI-Tatsache entsprechen.
+- README and runbook (DE/EN) describe the confirmation over three polls and manual deletion of a single device.
+- The `strict-typing` comments in `pyproject.toml` and `quality_scale.yaml` now name the eight logic modules checked by CI.
 
 ## [1.9.2] - 2026-11-29
 
 ### Fixed
-- **Die automatische Registry-Bereinigung wartet jetzt auf eine verlässliche Geräteliste.** Ein unvollständiges `M:`-Fragment, eine leere oder eine unlesbare Nachricht setzt `m_message_missing`; bis eine vollständige `M:` eintrifft, werden keine Registry-Geräte automatisch entfernt. Eine nur teilweise gelesene Geräteliste kann damit keine noch gekoppelten Thermostate mehr aus Home Assistant löschen. Die Ursache des gemeldeten Falls aus Diskussion #53 ist dadurch **nicht** geklärt; der Reparaturhinweis bei fehlender `M:` bleibt erhalten.
-- **Die manuelle Löschung in der Oberfläche bleibt möglich.** Auch solange die Liste als unverlässig gilt, lässt sich ein nicht mehr gemeldetes Gerät über die Geräteregistry entfernen. Ein Gerät, das der Cube tatsächlich nicht mehr meldet, wird nach der nächsten vollständigen `M:` weiterhin automatisch entfernt.
+- **Automatic registry cleanup now waits for a trustworthy device list.** An incomplete `M:` fragment, an empty or an unreadable message sets `m_message_missing`; until a complete `M:` arrives, no registry devices are removed automatically. A partially read device list can therefore no longer delete thermostats that are still paired from Home Assistant. This does **not** establish the cause of the case reported in discussion #53; the repair hint for a missing `M:` remains in place.
+- **Manual deletion in the UI stays possible.** Even while the list is considered untrustworthy, a device the Cube no longer reports can still be removed through the device registry. A device the Cube really no longer reports is still removed automatically after the next complete `M:`.
 
 ## [1.9.1] - 2026-11-27
 
 ### Fixed
-- **Der `S:`-Parser liest wieder echte Cube-Antworten.** Die Protokollreferenz definiert `S:<Funkauslastung hex>,<Ergebnis>,<freie Plätze hex>` mit drei Feldern. Die Fassung 1.9.0 erwartete vier Felder in falscher Reihenfolge und verwarf damit jede echte Antwort: `cube_status` blieb leer und eine verworfene Befehlswarnung konnte nicht auslösen. Ein lokales `S:26,0,31` wird jetzt als 38 % Funkauslastung, Ergebnis 0 und 49 freie Plätze gelesen; `S:FF,1,00` als 100 %, verworfen, 0 Plätze.
-- **Der Sensor „Wartende Funkaufträge" wurde entfernt.** Er behauptete eine Warteschlangenlänge, die das Protokoll nicht meldet. `pending_telegrams` bleibt als Beobachtung lokal gesendeter, noch nicht per `L:` bestätigter Telegramme in den Diagnose-Sensoren und im Diagnosebericht sichtbar; es ist weiterhin kein Beweis für eine Ankunft am Thermostat. Das Runbook beschreibt jetzt das korrekte Format und die Bedeutung der Felder.
+- **The `S:` parser reads real Cube answers again.** The protocol reference defines `S:<duty hex>,<result>,<free slots hex>` with three fields. Version 1.9.0 expected four fields in the wrong order and therefore discarded every real answer: `cube_status` stayed empty and the warning for a discarded command could never fire. A local `S:26,0,31` is now read as 38 % duty cycle, result 0 and 49 free slots; `S:FF,1,00` as 100 %, discarded and 0 slots.
+- **The "Queued telegrams" sensor was removed.** It claimed a queue length that the protocol does not report. `pending_telegrams` remains an observation of telegrams sent locally and not yet acknowledged by an `L:` answer in the diagnostic sensors and diagnostics download; it is still not proof of arrival at a thermostat. The runbook now describes the correct format and the meaning of each field.
 
 ## [1.9.0] - 2026-11-27
 
-> Hinweis: Pairing ist weiterhin **nicht** unterstützt und ist nicht Teil dieser Version.
+> Note: pairing is still **not** supported and is not part of this release.
 
 ### Added
-- **Funkaufträge sind beobachtbar.** Gesendete Telegramme werden mit den `L:`-Antworten der Geräte korreliert; der `S:`-Status des Cube (1 = verworfen), wartende Aufträge, freie Slots und Funkauslastung erscheinen als Attribute der Diagnose-Sensoren und in den Diagnostics. Ein verworfener Befehl löst eine Warnung mit dem Hinweis auf mindestens 60 Sekunden Abstand zwischen Raumbefehlen aus. Das ist eine Beobachtung, kein Root-Cause-Fix für die live beobachtete Sollwert-Kopplung.
-- **Neuer Sensor „Wartende Funkaufträge"** zeigt die aktuelle Warteschlange des Cube; ein fehlgeschlagener Verbindungsaufbau wird mit Backoff gedrosselt und in den Diagnostics sichtbar gemacht.
-- **Neustart als Admin-Aktion.** Der Reboot nutzt die vom Cube gelesene Seriennummer und ist nur für Administratoren aufrufbar; das Werksreset bleibt tabu.
-- **Runbook (DE/EN)** für den `C:`↔`M:`-Vergleich und die 60-s-Regel bei Raumwechseln.
-- **Typisierter Async-Client-Baustein** mit Zeilenframing, Timeouts und cancellingsicherem Lock; er ist noch nicht im Coordinator aktiviert.
+- **Radio commands are observable.** Sent telegrams are correlated with the devices' `L:` answers; the Cube's `S:` status (1 = discarded), pending telegrams, free slots and duty cycle appear as attributes of the diagnostic sensors and in the diagnostics download. A discarded command logs a warning with the reminder to wait at least 60 seconds between room changes. This is an observation aid, not a root-cause fix for the live setpoint cross-talk.
+- **New "Queued telegrams" sensor** shows the Cube's current queue; failed connection attempts are throttled with backoff and recorded in diagnostics.
+- **Reboot as an admin action.** It uses the serial read from the Cube and is available to administrators only; factory reset stays out.
+- **Runbook (DE/EN)** for the `C:`↔`M:` comparison and the 60 s rule between room changes.
+- **Typed async client building block** with line framing, timeouts and a cancellation-safe lock; it is not active in the coordinator yet.
 
 ### Changed
-- Actions werden zentral in `services.py` registriert; Entity-Actions nutzen ab HA 2025.10 den offiziellen Helper, ältere Cores behalten den Plattformweg. Das Test-Framework nutzt `pytest-homeassistant`, und der dauerhaft blockierende Mindest-HA-Job prüft jetzt die reine Logik auf der ältesten unterstützten Python-Version.
-- Der `M:`-Parser prüft Index/Gesamtzahl und ersetzt die gemerkte Konfiguration nur durch eine vollständige Nachricht.
-- Qualitäts-Gates: Coverage-Grenze pro Modul mit begründeten Ausnahmen für Socketpfade, `mypy --strict` für die reinen Logikmodule, Diagnostics- und Release-Konsistenzprüfung inklusive DE/EN-Parität. `strict-typing` und `async-dependency` bleiben als Platinum-Ziele dokumentiert.
+- Actions are registered centrally in `services.py`; entity actions use the official helper on HA 2025.10+ while older cores keep the platform route. The test framework uses `pytest-homeassistant`, and the permanently blocking minimum-HA job now checks the pure logic on the oldest supported Python version.
+- The `M:` parser validates the index/total envelope and only replaces the remembered configuration with a complete message.
+- Quality gates: a per-module coverage floor with reasoned exemptions for socket paths, `mypy --strict` for the pure logic modules, and diagnostics/release consistency checks including DE/EN parity. `strict-typing` and `async-dependency` remain documented Platinum goals.
 
 ## [1.8.6] - 2026-11-25
 
 ### Fixed
-- **Ein zweiter Sollwert innerhalb eines Poll-Intervalls geht nicht mehr verloren.** Der Cube bestätigt ein Telegramm in Sekunden, der nächste HA-Poll kann aber eine Minute auf sich warten lassen. Die "Keine Änderung"-Prüfung verglich bisher nur den Poll-Cache: Wurde erst ein neuer Wert gesetzt und dann innerhalb dieses Fensters der alte Wert erneut angefordert, wurde das zweite Telegramm unterdrückt und der Cube blieb auf dem ersten Wert. Sollwert und Modus werden jetzt bis zur nächsten Bestätigung als "gesendet" vorgemerkt und gegen diesen Wert geprüft.
-- **Ein direkter Moduswechsel nach einem Sollwert wird nicht mehr verschluckt.** Ein Sollwert sendet Modus `MANUAL` zusammen mit der Temperatur. Eine direkt danach kommende Anfrage auf `Auto` sah im veralteten Cache noch `Auto` und wurde verworfen; jetzt gilt auch hier der vorgemerkte Modus.
-- **Die Anzeige aktualisiert den Sollwert sofort nach dem Senden.** Bisher war der neue Wert erst nach dem nächsten Poll (bis zu 60 s) in Home Assistant sichtbar.
+- **A second setpoint within one poll interval is no longer lost.** The Cube confirms a telegram within seconds, but the next Home Assistant poll may take a minute. The "no change" check previously compared only the poll cache: if a new value was set and the old value was requested again within that window, the second telegram was suppressed and the Cube stayed at the first value. Setpoint and mode are now marked as "sent" until the next confirmation and checked against that value.
+- **A direct mode change after a setpoint is no longer swallowed.** A setpoint sends mode `MANUAL` together with the temperature. A request for `Auto` immediately afterwards still saw `Auto` in the stale cache and was discarded; the pending mode now applies here as well.
+- **The display updates the setpoint immediately after sending.** Previously the new value only became visible in Home Assistant after the next poll (up to 60 s).
 
 ## [1.8.5] - 2026-11-25
 
 ### Fixed
-- **Wandthermostate zeigen keinen erfundenen Status „Leerlauf" mehr.** `hvac_action` hat fehlendes Ventilfeedback (`valve_position = None`) wie ein geschlossenes Ventil behandelt. Ohne Stellrückmeldung wird jetzt gar keine Aktion gemeldet; `Aus` bleibt weiterhin `off`, und Heizkörper mit bekanntem Ventil behalten `heating`/`idle`.
-- **Ein expliziter Sollwert bleibt auch bei `hvac_mode: auto` erhalten.** Seit 1.8.4 hat die Kombination aus Temperatur und `auto` die Temperatur verworfen und auf den Wochenprogramm-Sollwert zurückgesetzt – das konnte Räume ungewollt herunterregeln. Ein reiner Moduswechsel auf `Auto` nutzt weiterhin das Wochenprogramm; `off` und `heat` sind unverändert.
-- **Ursache der beobachteten Sollwert-Kopplung zwischen Zimmern identifiziert und live behoben.** Fünf von neun MAX!-Geräten hatten abweichende geräteinterne Raumcodes in der `C:`-Konfiguration; Sollwertbefehle mit RF-Flag `04` (Gruppe/Raum) erreichten dadurch falsche Zimmer. Die Raumadressen wurden per `0x22` korrigiert und mit Isolationstests verifiziert. Das ist eine Konfigurationsmaßnahme am Cube und keine Code-Änderung dieser Version: Die Integration liest die maßgebliche Raum-ID unverändert aus der `M:`-Nachricht und behält die gruppenadressierten Befehle bei (ein Telegram für alle Geräte eines Raums).
+- **Wall thermostats no longer show an invented "Idle" status.** `hvac_action` treated missing valve feedback (`valve_position = None`) like a closed valve. Without feedback no action is reported now; `Aus` remains `off`, and radiators with a known valve keep `heating`/`idle`.
+- **An explicit setpoint is now preserved even with `hvac_mode: auto`.** Since 1.8.4 the combination of a temperature and `auto` discarded the temperature and reset it to the weekly programme setpoint – which could unintentionally lower the temperature in rooms. A pure mode change to `Auto` still uses the weekly programme; `off` and `heat` are unchanged.
+- **Cause of the observed setpoint coupling between rooms identified and fixed live.** Five of nine MAX! devices had deviating device-internal room codes in the `C:` configuration; setpoint commands with RF flag `04` (group/room) therefore reached the wrong rooms. The room addresses were corrected via `0x22` and verified with isolation tests. This is a configuration measure on the Cube and not a code change in this version: the integration reads the authoritative room ID from the `M:` message unchanged and keeps the group-addressed commands (one telegram for all devices of a room).
 
 ## [1.8.4] - 2026-11-25
 
 ### Fixed
-- **Unveränderte Sollwerte und Modi senden kein Funktelegramm mehr.** Automationen, die denselben Wert erneut setzen, erhöhten sonst den Duty Cycle des Cube (im Benchmark von 4 % auf 21 %).
-- **Temperatur- und Modus-Befehle prüfen jetzt das Funkbudget.** Ab 90 % Duty Cycle wird der Befehl abgelehnt, statt dass die Bibliothek bis zu 30 s retryt und den einen Worker blockiert.
-- **`climate.set_temperature` berücksichtigt jetzt `hvac_mode`.** `auto` behält das Wochenprogramm, `off` schaltet aus, `heat` setzt die übergebene Temperatur als MANUAL-Sollwert.
-- **Sollwerte werden auf halbe Grade gerundet** statt vom Cube abgeschnitten zu werden (21,4 °C → 21,5 °C).
-- **Der Wechsel auf `AUTO` funktioniert jetzt auch bei Wandthermostaten.** Die Bibliothek rief nach dem Senden `get_programmed_temp_at()` auf, das nur Heizkörperthermostate haben; der Service endete mit `AttributeError`, obwohl das Telegramm bereits gesendet war. Der Programmsollwert wird jetzt aus der eigenen, verlustfreien Wochentabelle gelesen.
-- **Discovery bricht ab, wenn Port 23272 belegt ist.** Der Cube antwortet nachweislich auf den Absenderport 23272; ein stiller Fallback auf einen ephemeralen Port ließ die Antwort unerreichbar und die Suche erfolglos.
-- **Das Wochenprogramm projiziert jetzt den Funkverbrauch aller Tage.** Sieben Tage bei 85 % Duty Cycle wurden bisher zugelassen, obwohl sie den Cube rechnerisch auf über 100 % bringen; dieselbe Projektion gilt jetzt für den einmaligen automatischen Nachversand.
-- **Eine beschädigte gespeicherte `M:`-Nachricht lässt den Poll nicht mehr scheitern.** Der Fallback auf den Cache ist jetzt geschützt und verwirft unlesbare Inhalte.
-- **Der Reboot-Button bleibt auch bei Socketfehlern still.** Die Socket-Erzeugung liegt jetzt im Fehlerbereich, und die Seriennummer wird wie bei der Discovery auf erlaubte Zeichen geprüft.
-- **Die Wochenplan-Karte korrigiert das Löschen der letzten Zone.** Die verbleibende letzte Zone endet wieder bei 24:00; außerdem wird der „Geändert"-Tooltip jetzt korrekt übersetzt statt als Platzhalter angezeigt.
-- **Zeitstempel und Staleness-Prüfung nutzen die injizierte Uhr**, sodass `L:`-Nachrichten auch in Tests und bei abweichender Systemzeit konsistent bewertet werden.
-- **Ein ungültiger Längenbyte in einer `L:`-Nachricht verwirft jetzt den Rest der Nachricht**, statt Folgedaten falsch zuzuordnen.
-- **Unerwartete Fehler beim Reconnect werden dem Nutzer als `unknown` gemeldet**, statt still verschluckt zu werden; nicht-numerische Temperaturwerte werden sauber als `bad_temperature` abgelehnt.
+- **Unchanged setpoints and modes no longer send a radio telegram.** Automations that set the same value again increased the Cube's duty cycle (from 4 % to 21 % in the benchmark).
+- **Temperature and mode commands now check the radio budget.** From 90 % duty cycle the command is rejected instead of the library retrying for up to 30 s and blocking the one worker.
+- **`climate.set_temperature` now respects `hvac_mode`.** `auto` keeps the weekly programme, `off` switches off, `heat` sets the given temperature as a MANUAL setpoint.
+- **Setpoints are rounded to half degrees** instead of being truncated by the Cube (21.4 °C → 21.5 °C).
+- **Switching to `AUTO` now also works for wall thermostats.** After sending, the library called `get_programmed_temp_at()`, which only radiator thermostats have; the service ended with `AttributeError` even though the telegram had already been sent. The programme setpoint is now read from the integration's own lossless week table.
+- **Discovery aborts if port 23272 is occupied.** The Cube demonstrably replies to the sender port 23272; a silent fallback to an ephemeral port made the reply unreachable and the search unsuccessful.
+- **The weekly programme now projects the radio usage of all days.** Seven days at 85 % duty cycle used to be allowed even though they would mathematically bring the Cube above 100 %; the same projection now applies to the one-off automatic resend.
+- **A corrupted stored `M:` message no longer makes the poll fail.** The fallback to the cache is now protected and discards unreadable content.
+- **The reboot button stays silent even on socket errors.** Socket creation is now inside the error handling, and the serial number is checked for allowed characters as in discovery.
+- **The weekly schedule card fixes deletion of the last zone.** The remaining last zone ends at 24:00 again; the "Changed" tooltip is now translated correctly instead of showing a placeholder.
+- **Timestamps and staleness checks use the injected clock**, so `L:` messages are evaluated consistently in tests and with a deviating system time.
+- **An invalid length byte in an `L:` message now discards the rest of the message** instead of misassigning subsequent data.
+- **Unexpected errors during reconnect are reported to the user as `unknown`** instead of being silently swallowed; non-numeric temperature values are cleanly rejected as `bad_temperature`.
 
 ## [1.8.3] - 2026-11-24
 
 ### Fixed
-- **„Aus" und Zieltemperaturen bleiben jetzt stehen.** Der Cube akzeptiert eine Solltemperatur nur zusammen mit einem Modus. Bisher wurde beim Setzen von `Aus`, `Heizen`, einer Zieltemperatur oder eines temperaturbasierten Presets der alte Modus beibehalten: Im Wochenprogramm (`AUTO`) verschwand der Wert beim nächsten Poll wieder, und die Anzeige blieb auf „Auto". Alle diese Befehle senden jetzt einen kombinierten `set_temperature_mode`-Befehl mit `MANUAL`. `Aus` ist damit `MANUAL` + 4,5 °C und wird auch so angezeigt.
-- **„Heizen" stellt den letzten echten Sollwert wieder her** statt der 4,5 °C, die der Cube im Aus-Zustand meldet. Ist kein eigener Wert bekannt, wird der aktuelle Programmsollwert (sonst der Komfort-Sollwert) verwendet.
-- Die Climate-Kacheln im Heizungs-Dashboard zeigen jetzt einen Modus-Umschalter (`climate-hvac-modes`), damit Auto / Heizen / Aus direkt aus der Kachel bedient werden kann.
+- **"Off" and target temperatures now persist.** The Cube accepts a target temperature only together with a mode. Previously, when setting `Aus`, `Heizen`, a target temperature or a temperature-based preset, the old mode was kept: in the weekly programme (`AUTO`) the value disappeared again at the next poll and the display stayed on "Auto". All these commands now send a combined `set_temperature_mode` command with `MANUAL`. `Aus` is therefore `MANUAL` + 4.5 °C and is displayed accordingly.
+- **"Heating" restores the last real setpoint** instead of the 4.5 °C the Cube reports in the off state. If no own value is known, the current programme setpoint (otherwise the comfort setpoint) is used.
+- The climate tiles in the heating dashboard now show a mode switcher (`climate-hvac-modes`) so Auto / Heating / Off can be operated directly from the tile.
 
 ## [1.8.2] - 2026-11-23
 
 ### Fixed
-- **A cancelled Home Assistant task can no longer let two Cube calls overlap.** Polls, commands, writes and snapshots now share one dedicated worker thread, so a cancelled task cannot release a lock while its socket call is still running. A regression test proves that the next call waits for the cancelled one to finish.
-- **A discovered address is saved only after the device at that address confirms the expected serial.** Discovery replies are unauthenticated; a candidate without a serial is rejected, and a flow that would redirect an existing entry checks the claimed serial at the new host. A forged reply can no longer move an entry permanently. This is a mix-up guard, not authentication.
-- **A window contact with no status bit in its telegram reports `unknown` instead of a guessed `closed`.**
-- **Impossible times and temperatures in a weekly programme are discarded** instead of appearing as setpoints or as the current target temperature; a damaged programme is refused on write.
-- **Serial numbers were removed from log messages**; identity errors are now `HomeAssistantError` and no longer reported as connection failures.
-- **Shutdown closes the worker without blocking the event loop** and tolerates repeated calls, a failing disconnect and a refresh that races the unload.
-- **A device renamed on the Cube gets the new name in Home Assistant** at the next poll; a name the user chose in Home Assistant is never overwritten.
+- A cancelled Home Assistant task can no longer let two Cube calls overlap. Polls, commands, writes and snapshots now share one dedicated worker thread, so a cancelled task cannot release a lock while its socket call is still running. A regression test proves that the next call waits for the cancelled one to finish.
+- A discovered address is saved only after the device at that address confirms the expected serial. Discovery replies are unauthenticated; a candidate without a serial is rejected, and a flow that would redirect an existing entry checks the claimed serial at the new host. A forged reply can no longer move an entry permanently. This is a mix-up guard, not authentication.
+- A window contact with no status bit in its telegram reports `unknown` instead of a guessed `closed`.
+- Impossible times and temperatures in a weekly programme are discarded instead of appearing as setpoints or as the current target temperature; a damaged programme is refused on write.
+- Serial numbers were removed from log messages; identity errors are now `HomeAssistantError` and no longer reported as connection failures.
+- Shutdown closes the worker without blocking the event loop and tolerates repeated calls, a failing disconnect and a refresh that races the unload.
+- A device renamed on the Cube gets the new name in Home Assistant at the next poll; a name the user chose in Home Assistant is never overwritten.
 
 ## [1.8.1] - 2026-11-22
 
 ### Fixed
-- **A weekly programme that the Cube has not taken is resent once.** After a write the Cube often still shows the old
+- A weekly programme that the Cube has not taken is resent once. After a write the Cube often still shows the old
   programme until the thermostat confirms it. That check now repeats the write once (never above the 90 % radio limit);
   its own follow-up check only warns. A new write by the user re-enables the single retry. No endless retry loop.
-- **A defensive release of the Cube's client slot on shutdown.** Every poll and command already closes its own short
+- A defensive release of the Cube's client slot on shutdown. Every poll and command already closes its own short
   connection, so the extra `disconnect` is normally a no-op. It waits for an in-flight call to finish before releasing
   a socket that may still be held; it cannot free the port earlier than that.
-- **A weekly-programme check already in flight stops at shutdown.** Guards prevent a retry write and a new verification
+- A weekly-programme check already in flight stops at shutdown. Guards prevent a retry write and a new verification
   timer from being armed while the entry is going away.
 
 ## [1.8.0] - 2026-11-22
