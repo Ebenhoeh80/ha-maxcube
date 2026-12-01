@@ -1,4 +1,4 @@
-> English translation of CHANGELOG.md. Machine-created; native-speaker review pending.
+> Canonical English changelog; the German counterpart is available in `CHANGELOG.de.md`.
 
 # Changelog
 
