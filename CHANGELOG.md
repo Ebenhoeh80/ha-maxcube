@@ -13,6 +13,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [1.9.4] - 2026-12-02
+
+### Fixed
+- **Complete `M:` configurations now replace the Cube's accumulated device list.** `maxcube-api 0.4.3` appends parsed devices and never removes devices that disappear from the Cube. The integration now rebuilds the paired list from each complete, readable `M:` message and preserves existing live device objects for unchanged RF-address/type pairs. Incomplete fragments no longer mutate the remembered configuration. Existing three-poll registry confirmation remains in place, so stale registry devices are removed only after a stable, trustworthy list.
+- **Missing measured temperatures remain explicitly uninvented.** The observed `L:` frames report `actual_temperature=0` for several radiator thermostats. This patch does not reinterpret or synthesize those values as temperatures; the entities keep `unknown`/no measured temperature until hardware evidence identifies the protocol or device-type edge. No temperature parser behaviour is changed by this release.
+
+### Changed
+- Added real regression coverage for replacing a complete device list and ignoring fragments; existing live `L:` values are retained for unchanged devices.
+- Release notes and canonical documentation continue to distinguish parser or registry evidence from unverified hardware root causes.
+
 ## [1.9.3] - 2026-11-30
 
 ### Added

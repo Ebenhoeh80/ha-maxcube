@@ -36,7 +36,7 @@ keine Länge darüber meldet.
 
 ## Unverlässliche Geräteliste: automatische Bereinigung pausiert
 
-Ein unvollständiges `M:`-Fragment, eine leere oder eine unlesbare Nachricht setzt intern `m_message_missing`. Seit 1.9.2 wartet die automatische Registry-Bereinigung deswegen auf eine vollständige Geräteliste: Solange das Flag gesetzt ist, werden keine Geräte automatisch aus Home Assistant entfernt. Ein Gerät, das der Cube tatsächlich nicht mehr meldet, kann in dieser Zeit weiterhin manuell gelöscht werden (**Einstellungen → Geräte & Dienste → Gerät → ⋮ → Löschen**). Nach drei aufeinanderfolgenden vollständigen `M:`-Abfragen mit identischer Geräteliste entfernt die Integration nicht mehr gemeldete Geräte wieder automatisch.
+Ein unvollständiges `M:`-Fragment, eine leere oder eine unlesbare Nachricht setzt intern `m_message_missing`. Seit 1.9.2 wartet die automatische Registry-Bereinigung deswegen auf eine vollständige Geräteliste: Solange das Flag gesetzt ist, werden keine Geräte automatisch aus Home Assistant entfernt. Ein Gerät, das der Cube tatsächlich nicht mehr meldet, kann in dieser Zeit weiterhin manuell gelöscht werden (**Einstellungen → Geräte & Dienste → Gerät → ⋮ → Löschen**). Nach drei aufeinanderfolgenden vollständigen `M:`-Abfragen mit identischer Geräteliste entfernt die Integration nicht mehr gemeldete Geräte wieder automatisch. Seit 1.9.4 baut eine vollständige `M:`-Nachricht die Geräteliste neu auf, statt Geräte anzuhängen; Fragmente verändern die Liste nicht und bestehende Liveobjekte behalten ihre `L:`-Werte.
 
 Der Reparaturhinweis *MAX! Cube liefert keine Geräteliste* erscheint ab drei Abfragen ohne lesbares `M:` und verschwindet mit der nächsten vollständigen `M:`. Der Diagnosebericht zeigt `cube.m_message_missing` (aktueller Zustand), `polls.m_missing_polls` (aufeinanderfolgende Abfragen ohne lesbares `M:`) und `polls.m_stable_polls` (aufeinanderfolgende vollständige Abfragen mit identischer Geräteliste, höchstens 3).
 
@@ -65,6 +65,7 @@ Werksreset (`a:`) wird bewusst nicht angeboten.
 ## Weiterhin offen
 
 - Die Ursache von Sollwert-Abweichungen nach einem Home-Assistant-Neustart und des in Diskussion #53 gemeldeten Falls; die Registry-Pause seit 1.9.2 ist eine Schutzmaßnahme, keine geklärte Ursache.
+- Die Protokoll- oder Gerätetypparte, durch die ausgewählte Heizkörperthermostate in dekodierten `L:`-Frames `actual_temperature=0` melden. Ohne neue Hardwarebelege keine gemessenen Temperaturen erfinden und keine Parser-Regel ändern.
 - Port 62910 verweigert nach Pairing-/Metadatensitzungen Verbindungen (Ping und
   UDP-Discovery funktionieren). Die Integration zeichnet Fehlversuche mit
   Backoff in den Diagnostics auf, behauptet aber keinen Fix.

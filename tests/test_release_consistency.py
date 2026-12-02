@@ -25,13 +25,13 @@ def _version_from_changelog(path: Path) -> str | None:
 
 def test_manifest_and_both_changelogs_name_the_same_version() -> None:
     manifest = json.loads(_read(INTEGRATION / "manifest.json"))
-    # CHANGELOG.md is the German original, CHANGELOG.en.md its English translation.
+    # CHANGELOG.md is the English canonical file; CHANGELOG.de.md is the German counterpart.
     assert _version_from_changelog(ROOT / "CHANGELOG.md") == manifest["version"]
-    assert _version_from_changelog(ROOT / "CHANGELOG.en.md") == manifest["version"]
+    assert _version_from_changelog(ROOT / "CHANGELOG.de.md") == manifest["version"]
 
 
 def test_both_changelogs_have_an_unreleased_section() -> None:
-    for name in ("CHANGELOG.md", "CHANGELOG.en.md"):
+    for name in ("CHANGELOG.md", "CHANGELOG.de.md"):
         assert "## [Unreleased]" in _read(ROOT / name), name
 
 
@@ -60,8 +60,8 @@ def test_releasing_docs_exist_in_both_languages() -> None:
     assert "[Deutsch](RELEASING.de.md)" in english
     assert "[English](RELEASING.md)" in german
     # Both languages must state that both changelogs are part of a release.
-    assert "CHANGELOG.en.md" in english
-    assert "CHANGELOG.en.md" in german
+    assert "CHANGELOG.de.md" in english
+    assert "CHANGELOG.de.md" in german
 
 
 def test_release_notes_script_emits_both_languages(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -74,8 +74,8 @@ def test_release_notes_script_emits_both_languages(monkeypatch: pytest.MonkeyPat
         text=True,
         check=True,
     )
-    assert "## Deutsch" in result.stdout
-    assert "## English" in result.stdout
+    assert "<details>" in result.stdout
+    assert "<summary>Deutsch</summary>" in result.stdout
     assert f"## [{version}]" in result.stdout
 
 

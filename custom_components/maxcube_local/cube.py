@@ -18,6 +18,7 @@ from datetime import datetime
 
 from maxcube.cube import DEFAULT_PORT, MaxCube
 from maxcube.device import MAX_DEVICE_MODE_AUTOMATIC, MAX_DEVICE_MODE_MANUAL, MaxDevice
+from maxcube.room import MaxRoom
 from maxcube.thermostat import MaxThermostat
 
 from .display import encode_display_setting
@@ -135,6 +136,8 @@ class MaxCubeWithStatus(MaxCube):
     duty_cycle: int | None = None
     free_memory_slots: int | None = None
     last_m_message: str | None = None
+    devices: list[MaxDevice]
+    rooms: list[MaxRoom]
     # True when the last M message was empty or unreadable (see ``parse_m_message``).
     m_message_missing: bool = False
     # Correlation of outgoing telegrams with the Cube's answers. The class-level
@@ -317,35 +320,75 @@ class MaxCubeWithStatus(MaxCube):
     def parse_m_message(self, message: str) -> None:
         """Parse the M message; if it is empty or unreadable, use the remembered one.
 
-        A readable message is parsed as the library does and remembered. The library updates the
-        rooms and devices it finds by id and address, so parsing a message again does not create
-        them twice and keeps the values already read. An empty or unreadable message (or one the
-        library cannot parse) leaves ``m_message_missing`` set; the remembered message is parsed
-        instead, if there is one, and nothing at all if there is none.
+        Only a complete, readable M configuration replaces the current rooms and devices.  The
+        upstream library accumulates devices instead of rebuilding the list, so stale devices survive
+        even after the Cube removes them.  Existing objects are retained by RF address/type where
+        possible, preserving live L-status values while replacing the paired configuration.
+
+        An empty, unreadable or fragmented message leaves ``m_message_missing`` set; the remembered
+        complete message is parsed instead, if there is one, and nothing at all if there is none.
         """
         parts = message.split(",")
         payload = parts[_M_FIELD_INDEX] if len(parts) > _M_FIELD_INDEX else ""
-        # A fragment is valid data, but only the last one is a full configuration.
         complete = is_complete_m_message(message)
-        if _readable_m_payload(payload):
-            try:
-                super().parse_m_message(message)
-            except (IndexError, ValueError, struct.error, UnicodeDecodeError):
-                pass  # decodes, but its content is not an M message: treat it as unreadable
-            else:
-                if complete:
-                    self.last_m_message = payload
-                self.m_message_missing = not complete
-                if complete:
-                    return
+        if (
+            complete
+            and _readable_m_payload(payload)
+            and self._rebuild_from_m_payload(payload)
+        ):
+            self.last_m_message = payload
+            self.m_message_missing = False
+            return
+
         self.m_message_missing = True
-        if self.last_m_message:
-            try:
-                super().parse_m_message(_M_ARGUMENT_PREFIX + self.last_m_message)
-            except (IndexError, ValueError, struct.error, binascii.Error, UnicodeDecodeError):
-                # A damaged message from storage must not fail the whole poll. Drop it so the next
-                # readable live message can replace it.
-                self.last_m_message = None
+        if self.last_m_message and not self._rebuild_from_m_payload(self.last_m_message):
+            # A damaged message from storage must not fail the whole poll. Drop it so the next
+            # readable live message can replace it.
+            self.last_m_message = None
+
+    def _rebuild_from_m_payload(self, payload: str) -> bool:
+        """Replace rooms/devices from one complete M payload without losing live device state.
+
+        Returns ``False`` for malformed content and restores the previous configuration in that case.
+        """
+        old_devices = list(self.devices)
+        old_rooms = list(self.rooms)
+        old_devices_by_rf = {device.rf_address: device for device in old_devices}
+        old_rooms_by_id = {room.id: room for room in old_rooms}
+
+        self.devices = []
+        self.rooms = []
+        try:
+            super().parse_m_message(_M_ARGUMENT_PREFIX + payload)
+        except (IndexError, ValueError, struct.error, binascii.Error, UnicodeDecodeError):
+            self.devices = old_devices
+            self.rooms = old_rooms
+            return False
+
+        rebuilt_devices: list[MaxDevice] = []
+        for parsed in list(self.devices):
+            old = old_devices_by_rf.get(parsed.rf_address)
+            if old is not None and getattr(old, "type", None) == getattr(parsed, "type", None):
+                old.type = parsed.type
+                old.rf_address = parsed.rf_address
+                old.room_id = parsed.room_id
+                old.name = parsed.name
+                old.serial = parsed.serial
+                rebuilt_devices.append(old)
+            else:
+                rebuilt_devices.append(parsed)
+        self.devices = rebuilt_devices
+
+        rebuilt_rooms = []
+        for parsed in list(self.rooms):
+            old = old_rooms_by_id.get(parsed.id)
+            if old is not None:
+                old.name = parsed.name
+                rebuilt_rooms.append(old)
+            else:
+                rebuilt_rooms.append(parsed)
+        self.rooms = rebuilt_rooms
+        return True
 
     def parse_h_message(self, message: str) -> None:
         """Parse the H message as the library does, and keep the Cube's status values."""

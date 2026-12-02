@@ -9,7 +9,7 @@ Major-Version, ein neues Feature die Minor-Version, ein Fix die Patch-Version.
 ## 1. Vorbereiten
 
 1. Sicherstellen, dass alles, was ins Release gehört, auf `main` gemergt ist und CI grün ist.
-2. In `CHANGELOG.md` **und** `CHANGELOG.en.md` `[Unreleased]` in `[x.y.z] - JJJJ-MM-TT`
+2. In `CHANGELOG.md` **und** `CHANGELOG.de.md` `[Unreleased]` in `[x.y.z] - JJJJ-MM-TT`
    umbenennen und darüber ein neues leeres `[Unreleased]` anlegen. Beide Abschnitte werden zu den
    zweisprachigen Release Notes; ein Release ohne eine der beiden Sprachen ist ein Mangel.
 3. Die neue Version in `custom_components/maxcube_local/manifest.json` setzen.
@@ -50,9 +50,9 @@ HACS es bei `zip_release` erwartet) und erstellt oder aktualisiert das GitHub-Re
 passenden Changelog-Abschnitt und dem Zip als Asset. Weichen Tag und Version ab, bricht der
 Workflow ab und nichts wird veröffentlicht.
 Ein zweiter Job führt anschließend `scripts/release_notes.py` aus und ersetzt den Release-Text
-durch die deutschen **und** englischen Changelog-Abschnitte (der gemeinsame Workflow veröffentlicht
-nur Deutsch). Fehlt der englische Abschnitt, schlägt der Job fehl, statt eine unvollständige
-Übersetzung zu veröffentlichen.
+durch den englischen Changelog-Abschnitt zuerst und einen einklappbaren deutschen
+`CHANGELOG.de.md`-Gegenpart. Fehlt die deutsche Fassung, schlägt der Job fehl, statt eine
+unvollständige Übersetzung zu veröffentlichen.
 
 ## 6. Release prüfen
 

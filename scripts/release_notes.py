@@ -1,11 +1,10 @@
-"""Print bilingual release notes for the tag being released.
+"""Print English-first bilingual release notes for the tag being released.
 
-The shared release workflow uses the German changelog section as the GitHub
-release body. Public release notes must be available in German *and* English,
-so the release workflow calls this script to replace the body with both
-language sections before publishing is finished.
+The shared release workflow initially uses the canonical English changelog.
+This script replaces that body with English first and a collapsible German
+counterpart before publishing is finished.
 
-The version comes from the tag (``vX.Y.Z``); the two changelog sections must
+The version comes from the tag (``vX.Y.Z``); both changelog sections must
 exist. A missing section is a hard error rather than a silently incomplete
 translation.
 """
@@ -38,12 +37,12 @@ def main() -> int:
         return 2
     version = tag[1:]
     try:
-        german = section(ROOT / "CHANGELOG.md", version)
-        english = section(ROOT / "CHANGELOG.en.md", version)
+        english = section(ROOT / "CHANGELOG.md", version)
+        german = section(ROOT / "CHANGELOG.de.md", version)
     except ValueError as err:
         print(err, file=sys.stderr)
         return 2
-    print(f"## Deutsch\n\n{german}\n\n---\n\n## English\n\n{english}\n")
+    print(f"{english}\n\n<details>\n<summary>Deutsch</summary>\n\n{german}\n\n</details>\n")
     return 0
 
 
