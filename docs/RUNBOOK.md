@@ -33,7 +33,7 @@ the Cube owns its queue.
 
 ## Untrustworthy device list: automatic cleanup paused
 
-An incomplete `M:` fragment, an empty or an unreadable message sets the internal `m_message_missing` flag. Since 1.9.2 the automatic registry cleanup therefore waits for a trustworthy device list: while the flag is set, no device is removed from Home Assistant automatically. A device the Cube really no longer reports can still be deleted manually (**Settings → Devices & Services → select the device → ⋮ → Delete**). After three consecutive complete `M:` polls with the same device list the integration again removes devices the Cube no longer reports.
+An incomplete `M:` fragment, an empty or an unreadable message sets the internal `m_message_missing` flag. Since 1.9.2 the automatic registry cleanup therefore waits for a trustworthy device list: while the flag is set, no device is removed from Home Assistant automatically. A device the Cube really no longer reports can still be deleted manually (**Settings → Devices & Services → select the device → ⋮ → Delete**). After three consecutive complete `M:` polls with the same device list the integration again removes devices the Cube no longer reports. Since 1.9.4, complete `M:` messages rebuild the device list instead of accumulating devices; fragments do not mutate the list and existing live objects keep their `L:` values.
 
 The repair hint *MAX! Cube sends no device list* appears after three polls without a readable `M:` and clears with the next complete `M:`. The diagnostics download shows `cube.m_message_missing` (current state), `polls.m_missing_polls` (consecutive polls without a readable `M:`) and `polls.m_stable_polls` (consecutive complete polls with the same device list, capped at 3).
 
@@ -61,6 +61,7 @@ Factory reset (`a:`) is intentionally not offered.
 ## What stays open
 
 - The root cause of setpoint deviations after a Home Assistant restart and of the case reported in discussion #53; deferring registry cleanup since 1.9.2 is a safeguard, not an established cause.
+- The protocol or device-type edge that makes selected radiator thermostats report `actual_temperature=0` in decoded `L:` frames. Do not invent measured temperatures or change parser behaviour without new hardware evidence.
 - Port 62910 refusing connections after a pairing/metadata session (ping and
   UDP discovery still work). The integration records failed attempts with
   backoff in diagnostics; it does not claim a fix.

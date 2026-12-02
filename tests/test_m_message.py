@@ -149,6 +149,32 @@ def test_a_valid_m_read_twice_does_not_duplicate_devices_or_rooms() -> None:
     assert len(cube.rooms) == 1
 
 
+def test_a_complete_m_rebuilds_the_device_and_room_lists() -> None:
+    cube = bare_cube()
+    cube.parse_m_message(m_argument(DEVICES, ROOMS))
+    thermostat = cube.device_by_rf("0A1B01")
+    thermostat.target_temperature = 21.5
+
+    replacement_devices = [FakeDevice("0A1B01", "Renamed", "ZZZ0000010", 1, "thermostat")]
+    cube.parse_m_message(m_argument(replacement_devices, ROOMS))
+
+    assert names(cube) == {"0A1B01": "Renamed"}
+    assert cube.device_by_rf("0A1B01") is thermostat
+    assert thermostat.target_temperature == 21.5
+
+
+def test_a_fragment_does_not_replace_the_remembered_configuration() -> None:
+    cube = bare_cube()
+    complete = m_argument(DEVICES, ROOMS)
+    cube.parse_m_message(complete)
+
+    fragment = complete.replace("00,01,", "00,02,")
+    cube.parse_m_message(fragment)
+
+    assert names(cube) == {"0A1B01": "Thermostat living", "0A1B02": "Window bedroom"}
+    assert cube.m_message_missing is True
+
+
 def test_remembered_m_keeps_the_values_already_read() -> None:
     cube = bare_cube()
     cube.parse_m_message(m_argument(DEVICES, ROOMS))

@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Noch keine Änderungen._
 
+## [1.9.4] - 2026-12-02
+
+### Fixed
+- **Vollständige `M:`-Konfigurationen ersetzen jetzt die vom Cube akkumulierte Geräteliste.** `maxcube-api 0.4.3` hängt geparste Geräte an und entfernt Geräte nicht, die der Cube nicht mehr meldet. Die Integration baut die gekoppelten Geräte jetzt aus jeder vollständigen, lesbaren `M:`-Nachricht neu auf und behält bestehende Live-Geräteobjekte für unveränderte RF-Adressen-/Typpaarungen. Unvollständige Fragmente verändern die gemerkte Konfiguration nicht mehr. Die bestehende Registry-Bestätigung über drei Abfragen bleibt erhalten; veraltete Registry-Geräte werden erst nach einer stabilen, vertrauenswürdigen Liste entfernt.
+- **Fehlende Isttemperaturen bleiben ausdrücklich nicht erfunden.** Die beobachteten `L:`-Frames melden bei mehreren Heizkörperthermostaten `actual_temperature=0`. Dieser Patch interpretiert oder synthetisiert diese Werte nicht als Temperaturen; die Entities behalten `unknown`/keine gemessene Temperatur, bis Hardware-Belege eine Protokoll- oder Gerätetypparte identifizieren. Das Release verändert keine Temperatur-Parser-Regel.
+
+### Changed
+- Neue Regressionstests für das Ersetzen einer vollständigen Geräteliste und das Ignorieren von Fragmenten; bestehende Live-`L:`-Werte bleiben für unveränderte Geräte erhalten.
+- Release Notes und kanonische Dokumentation unterscheiden weiterhin Protokoll-/Registry-Belege von nicht bestätigten Hardware-Ursachen.
+
 ## [1.9.3] - 2026-11-30
 
 ### Added
