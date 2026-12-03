@@ -286,13 +286,7 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
             snapshot = await self._async_snapshot(self._cube)
             self._raise_if_shutting_down()
             self._sync_device_names(snapshot)
-            if self._suppress_stable_confirmation:
-                self._suppress_stable_confirmation = False
-                self.m_stable_polls = 0
-                self._stable_devices = None
-                self._stable_devices_since = None
-            else:
-                self._track_stable_devices(snapshot)
+            self._apply_stable_device_confirmation(snapshot)
             return snapshot
         except WrongCubeError as err:
             if await self._async_rediscover():
@@ -359,6 +353,16 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
         if message and message != self._saved_m_message:
             self._saved_m_message = message
             self._store.async_delay_save(self._m_message_data, M_MESSAGE_SAVE_DELAY)
+
+    def _apply_stable_device_confirmation(self, snapshot: CubeSnapshot) -> None:
+        """Apply either a write-back reset or normal M-list stability tracking."""
+        if self._suppress_stable_confirmation:
+            self._suppress_stable_confirmation = False
+            self.m_stable_polls = 0
+            self._stable_devices = None
+            self._stable_devices_since = None
+        else:
+            self._track_stable_devices(snapshot)
 
     def _track_stable_devices(self, snapshot: CubeSnapshot) -> None:
         """Count consecutive complete M messages that report the same device set.
