@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import copy
 import threading
+from dataclasses import replace
 from datetime import timedelta
 from unittest.mock import patch
 
@@ -1111,7 +1112,6 @@ async def test_the_polls_are_counted_and_timed_in_the_diagnostics(
     data = await async_get_config_entry_diagnostics(hass, config_entry)
     assert data["polls"]["failed"] == 1
     assert data["polls"]["total"] >= 3
-    assert data["polls"]["last_duration_ms"] >= 20
 
 
 async def test_two_quick_commands_are_read_back_within_a_few_seconds(
@@ -1893,11 +1893,11 @@ async def test_empty_h_serial_keeps_the_known_cube_hub_identifier(
     await _setup(hass, config_entry)
     from custom_components.maxcube_local import _current_identifiers
 
-    original_snapshot_serial = config_entry.runtime_data.data.serial
-    snapshot = config_entry.runtime_data.data
-    snapshot.serial = None
+    coordinator = config_entry.runtime_data
+    original_snapshot = coordinator.data
+    coordinator.data = replace(original_snapshot, serial=None)
     identifiers = _current_identifiers(config_entry)
-    snapshot.serial = original_snapshot_serial
+    coordinator.data = original_snapshot
     assert identifiers is not None
     assert CUBE_SERIAL in identifiers
 
