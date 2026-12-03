@@ -13,6 +13,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [1.9.6] - 2026-12-03
+
+### Fixed
+- **HA closeout tests reflect the real protocol guards.** The H-serial test verifies the known Cube hub path without freezing snapshot data, and the poll timing test measures a successful delayed poll before a separate failure is counted.
+- **Backlog #59 is closed as resolved.** The M-list rebuild, write-back confirmation guard, empty-H-serial protection, poll-time and diagnostics redaction close the repository findings. Radiator Isttemperatur remains protocol-dependent: the 9-bit value appears in the `L:` frame sometimes, typically after valve/setpoint activity; no synthetic value is added.
+
+### Added
+- A full English protocol reference is included as `docs/MAX-CUBE-PROTOCOL-SPECIFICATION.md`, with a complete German counterpart. It separates vendor/protocol sources, implementation-derived facts, live evidence and unresolved gaps, and includes a quality and trust-level assessment.
+
 ## [1.9.5] - 2026-12-03
 
 ### Fixed

@@ -11,6 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Noch keine Änderungen._
 
+## [1.9.6] - 2026-12-03
+
+### Fixed
+- **HA-Closeout-Tests spiegeln die echten Guard-Verhalten.** Der H-Seriennummer-Test prüft den bekannten Cube-Hub ohne eingefrorene Snapshot-Daten künstlich zu verändern; der Poll-Zeittest misst einen erfolgreichen verzögerten Poll vor einer separaten Fehlermessung.
+- **Backlog #59 gilt als abgeschlossen.** M-Listen-Neuaufbau, Schreib-Rücklese-Guard, leerer H-Serienschutz, Poll-Zeit und Diagnostics-Redaktion schließen die Repository-Befunde ab. Die Heizkörper-Isttemperatur bleibt protocolabhängig: Der 9-Bit-Wert erscheint in `L:` manchmal, typischerweise nach Ventil-/Sollwerttätigkeit; keine synthetischen Werte.
+
+### Added
+- Eine vollständige englische Protokollreferenz liegt als `docs/MAX-CUBE-PROTOCOL-SPECIFICATION.md` vor, ergänzt um die deutsche Gegenfassung. Sie trennt Vendor-/Protokollquellen, Implementierungsbefunde, Live-Evidenz und offene Lücken und enthält Qualitäts-/Vertrauensbewertung.
+
 ## [1.9.5] - 2026-12-03
 
 ### Fixed
