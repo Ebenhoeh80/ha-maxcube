@@ -1,8 +1,10 @@
 # MAX!-Cube-Protokoll-Spezifikation
 
-**Status:** Technische Referenz — lebendes Dokument  
-**Version:** 1.9.6  
-**Datum:** 2026-12-03  
+**Status:** Technische Referenz — lebendes Dokument
+
+**Version:** 1.9.6
+
+**Datum:** 2026-12-03
 **Sprache:** Deutsch; englische Hauptfassung: [MAX-CUBE-PROTOCOL-SPECIFICATION.md](../MAX-CUBE-PROTOCOL-SPECIFICATION.md)
 
 > **Geltungsbereich:** Diese Spezifikation beschreibt das lokal implementierte eQ-3-/ELV-MAX!-Cube-Protokoll und das Verhalten dieser Integration. Sie ist keine offizielle eQ-3-Spezifikation. Die Vendor-Dokumentation ist lückenhaft und Firmwarefelder können unterschiedlich interpretiert werden. Jede Aussage ist als **Hersteller-/Vendorquelle**, **implementierungsabgeleitet**, **live getestet** oder **Annahme/offene Lücke** gekennzeichnet. Keine Secrets, Stream-URLs, privaten IP-Adressen, Seriennummern oder Geräte-IDs werden veröffentlicht.
@@ -72,6 +74,18 @@ Offene oder schwach belegte Bereiche:
 | **Live getestet** | Gegen Cube oder HA-Instanz beobachtet. |
 | **Annahme** | Plausible Annahme, nicht ausreichend validiert. |
 | **Offene Lücke** | Kein kompatibler Livebeleg vorhanden. |
+
+### Quellen
+
+- [Bouni-`max-cube-protocol`-Repository](https://github.com/Bouni/max-cube-protocol)
+  - [Protokollübersicht](https://github.com/Bouni/max-cube-protocol/blob/master/protocol.md)
+  - [H-Nachricht](https://github.com/Bouni/max-cube-protocol/blob/master/H-Message.md)
+  - [M-Nachricht](https://github.com/Bouni/max-cube-protocol/blob/master/M-Message.md)
+  - [C-Nachricht](https://github.com/Bouni/max-cube-protocol/blob/master/C-Message.md)
+  - [L-Nachricht](https://github.com/Bouni/max-cube-protocol/blob/master/L-Message.md)
+  - [S-Nachricht](https://github.com/Bouni/max-cube-protocol/blob/master/S-Message.md)
+- Lokaler `maxcube-api`-Implementierungsstand
+- Livebelege und Tests in diesem Repository
 
 ## Terminologie und Objektmodell
 

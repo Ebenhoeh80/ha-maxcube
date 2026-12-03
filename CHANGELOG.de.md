@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Noch keine Änderungen._
 
+## [1.9.7] - 2026-12-03
+
+### Added
+- Direkte externe Quellenlinks zur englischen Protokollspezifikation ergänzt: Bouni `H`, `M`, `C`, `L` und `S` sowie die Protokollübersicht. Provenienz, Vertrauensstufen und offene Felder bleiben explizit.
+
+### Fixed
+- Keine Laufzeitänderung am Protokoll; es ist ein Wartungsrelease für Dokumentation und Quellenprovenienz.
+
 ## [1.9.6] - 2026-12-03
 
 ### Fixed

@@ -13,6 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [1.9.7] - 2026-12-03
+
+### Added
+- Added direct external source links to the English protocol specification: Bouni `H`, `M`, `C`, `L` and `S` message references, plus the protocol overview. The release keeps source provenance, trust levels and unresolved fields explicit.
+
+### Fixed
+- No runtime protocol behavior changed; this release is a documentation and source-provenance maintenance update.
+
 ## [1.9.6] - 2026-12-03
 
 ### Fixed
