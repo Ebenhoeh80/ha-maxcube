@@ -13,6 +13,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Nothing yet._
 
+## [1.9.5] - 2026-12-03
+
+### Fixed
+- **Write-back refreshes no longer count toward M-list stability.** Commands invalidate the confirmation window; the next regular polls must establish an identical complete device list before automatic cleanup can run. Diagnostics expose `stable_device_list_age_s` so support can verify how long the list has remained unchanged.
+- **An empty H serial cannot remove the known Cube hub.** The registry cleanup keeps the configured Cube serial as an identifier when an `H:` line temporarily reports no serial.
+- **Poll diagnostics exclude an intentional retry pause.** `last_duration_ms` measures actual Cube I/O; a 1 s connection retry delay is not counted as poll work.
+- **Diagnostics never publish raw telegram hex or RF addresses.** Observation records expose SHA-256 prefixes for telegram and RF-address correlation instead.
+- **Actual-temperature diagnostics are explicit.** Downloaded device records show `actual_temperature` and `actual_temperature_present`; zero is treated as missing, and the 9-bit radiator value is read only from the protocol temperature bits.
+
+### Changed
+- The live issue that radiator actual temperatures appear only after a setpoint or valve-change report is documented as MAX! L-frame behaviour, not as a parser guess. No synthetic temperatures are created.
+
+### Closed
+- Backlog #59 is addressed by the registry rebuild, fragment/time guard hardening, H-serial protection, poll-duration correction, diagnostic redaction and actual-temperature live verification.
+
 ## [1.9.4] - 2026-12-02
 
 ### Fixed

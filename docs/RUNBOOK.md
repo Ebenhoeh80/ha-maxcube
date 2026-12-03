@@ -61,7 +61,7 @@ Factory reset (`a:`) is intentionally not offered.
 ## What stays open
 
 - The root cause of setpoint deviations after a Home Assistant restart and of the case reported in discussion #53; deferring registry cleanup since 1.9.2 is a safeguard, not an established cause.
-- The protocol or device-type edge that makes selected radiator thermostats report `actual_temperature=0` in decoded `L:` frames. Do not invent measured temperatures or change parser behaviour without new hardware evidence.
+- No open actual-temperature parser edge: radiator thermostats report the 9-bit value only when the Cube includes it in the `L:` frame (often after valve/setpoint activity); zero means missing or not supplied. The integration does not infer or invent a temperature.
 - Port 62910 refusing connections after a pairing/metadata session (ping and
   UDP discovery still work). The integration records failed attempts with
   backoff in diagnostics; it does not claim a fix.

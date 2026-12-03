@@ -97,3 +97,14 @@ def test_h_status_updates_the_queue_view() -> None:
     instance.telegram_log.record_h_status(12, 15)
     assert instance.telegram_log.queue_status["duty_cycle"] == 12
     assert instance.telegram_log.queue_status["free_memory_slots"] == 15
+
+
+def test_diagnostics_never_publish_raw_telegram_or_rf_address() -> None:
+    instance = _cube()
+    instance.telegram_log.record_sent(TELEGRAM)
+    report = instance.telegram_log.as_dict()
+    telegram = report["telegrams"][0]
+    assert "telegram" not in telegram
+    assert "rf_address" not in telegram
+    assert len(telegram["telegram_digest"]) == 12
+    assert len(telegram["rf_address_digest"]) == 12

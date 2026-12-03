@@ -170,6 +170,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: MaxCubeConfigEntry) -> b
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     async_setup_issues(hass, entry)
+
     # Reload when the options or the address changed (the way Home Assistant wants it: the update
     # listener schedules the reload). A change of the identity or title does not need one.
     async def _reload_on_change(hass: HomeAssistant, entry: MaxCubeConfigEntry) -> None:
@@ -206,6 +207,9 @@ def _current_identifiers(
     current = set(snapshot.devices)
     if snapshot.serial:
         current.add(snapshot.serial)
+    elif expected := entry.data.get(CONF_CUBE_SERIAL):
+        # A temporary empty H serial must never turn the known Cube hub into a stale device.
+        current.add(str(expected))
     return current
 
 

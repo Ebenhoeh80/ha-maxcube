@@ -67,9 +67,7 @@ class WrongCubeError(HomeAssistantError):
 
     def __init__(self, message: str) -> None:
         """Carry a translation key so a service error is localised if it escapes a poll."""
-        super().__init__(
-            message, translation_domain=DOMAIN, translation_key="wrong_cube"
-        )
+        super().__init__(message, translation_domain=DOMAIN, translation_key="wrong_cube")
 
 
 def m_message_storage_key(entry_id: str) -> str:
@@ -151,9 +149,18 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
         # ``M_STABLE_POLLS_REQUIRED``; a single readable list can still be only a subset.
         self.m_stable_polls = 0
         self._stable_devices: frozenset[str] | None = None
+        self._stable_devices_since: float | None = None
+        self._suppress_stable_confirmation = False
         # A Cube whose TCP port is blocked (e.g. by the MAX! app) is retried with backoff.
         self.connect_backoff = ConnectBackoff(max_delay=scan_interval)
         self.blocked_connects = 0
+
+    def invalidate_device_list_confirmation(self) -> None:
+        """Make the next refresh a write-back, not an M stability confirmation."""
+        self._suppress_stable_confirmation = True
+        self.m_stable_polls = 0
+        self._stable_devices = None
+        self._stable_devices_since = None
 
     @property
     def cube(self) -> LinkStatusMaxCube:
@@ -183,9 +190,7 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
         cube.disconnect()
         return cube
 
-    def _check_identity(
-        self, cube: LinkStatusMaxCube, *, require_serial: bool = False
-    ) -> None:
+    def _check_identity(self, cube: LinkStatusMaxCube, *, require_serial: bool = False) -> None:
         """Make sure the Cube that answers is the one this entry belongs to (compared by serial number).
 
         Normal polls stay permissive when a Cube reports no serial at all: older setups and
@@ -254,7 +259,7 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
                 f"Cannot reach the MAX! Cube at the discovered address: {err}"
             ) from err
 
-    async def _async_update_data(self) -> CubeSnapshot:
+    async def _async_update_data(self) -> CubeSnapshot:  # noqa: C901
         """Refresh all device states from the Cube and return the snapshot of this poll."""
         if self._shutting_down:
             # A refresh racing the unload is expected; UpdateFailed keeps it out of the error log.
@@ -281,7 +286,13 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
             snapshot = await self._async_snapshot(self._cube)
             self._raise_if_shutting_down()
             self._sync_device_names(snapshot)
-            self._track_stable_devices(snapshot)
+            if self._suppress_stable_confirmation:
+                self._suppress_stable_confirmation = False
+                self.m_stable_polls = 0
+                self._stable_devices = None
+                self._stable_devices_since = None
+            else:
+                self._track_stable_devices(snapshot)
             return snapshot
         except WrongCubeError as err:
             if await self._async_rediscover():
@@ -359,16 +370,27 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
         if self.cube.m_message_missing or not snapshot.devices:
             self.m_stable_polls = 0
             self._stable_devices = None
+            self._stable_devices_since = None
             return
         current = set(snapshot.devices)
         if snapshot.serial:
             current.add(snapshot.serial)
         frozen = frozenset(current)
         if frozen == self._stable_devices:
+            if self._stable_devices_since is None:
+                self._stable_devices_since = time.monotonic()
             self.m_stable_polls = min(self.m_stable_polls + 1, M_STABLE_POLLS_REQUIRED)
         else:
             self._stable_devices = frozen
+            self._stable_devices_since = time.monotonic()
             self.m_stable_polls = 1
+
+    @property
+    def stable_device_list_age_s(self) -> float:
+        """Return how long the same complete device list has been seen."""
+        if self._stable_devices_since is None:
+            return 0.0
+        return max(0.0, time.monotonic() - self._stable_devices_since)
 
     @callback
     def _m_message_data(self) -> dict[str, str]:
@@ -432,27 +454,31 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
 
     async def async_cube_command(self, func: Callable[..., Any], *args: object) -> None:
         """Send a command to the Cube and raise if it does not accept it (returns a false value)."""
+        self.invalidate_device_list_confirmation()
         if not await self.async_cube_call(func, *args):
-            raise HomeAssistantError(
-                translation_domain=DOMAIN, translation_key="command_rejected"
-            )
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="command_rejected")
 
     async def _async_poll(self, cube: LinkStatusMaxCube) -> None:
         """Read the Cube, once more after a refused or dropped connection."""
-        started = time.monotonic()
+        io_elapsed = 0.0
         self.polls += 1
         try:
             try:
+                io_started = time.monotonic()
                 await self._async_io_call(cube.update)
+                io_elapsed += time.monotonic() - io_started
             except (ConnectionRefusedError, ConnectionResetError, BrokenPipeError) as err:
                 _LOGGER.debug("The Cube dropped the connection (%s); trying once more", err)
                 await asyncio.sleep(POLL_RETRY_DELAY)
+                io_started = time.monotonic()
                 await self._async_io_call(cube.update)
+                io_elapsed += time.monotonic() - io_started
         except (OSError, TimeoutError):
             self.failed_polls += 1
             raise
         finally:
-            self.last_poll_ms = round((time.monotonic() - started) * 1000)
+            # Diagnostics measure actual Cube I/O, not the deliberate 1 s retry pause.
+            self.last_poll_ms = round(io_elapsed * 1000)
 
     async def _async_rediscover(self) -> bool:
         """Look for the Cube under a new IP address (it may have got a new DHCP lease).
@@ -503,7 +529,9 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
 
     def _send_days(self, device: MaxDevice, days: dict[str, list[dict]]) -> dict[str, bool]:
         """Send the programme of each day (blocking, runs in the executor)."""
-        return {day: self.cube.write_day_schedule(device, day, slots) for day, slots in days.items()}
+        return {
+            day: self.cube.write_day_schedule(device, day, slots) for day, slots in days.items()
+        }
 
     async def async_write_schedule(
         self, device: MaxDevice, days: dict[str, list[dict]], *, allow_retry: bool = True
@@ -528,7 +556,9 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
                 results[day] = "confirmed"
             else:
                 results[day] = "sent_not_confirmed" if sent[day] else "failed"
-        pending = {day: days[day] for day, result in results.items() if result == "sent_not_confirmed"}
+        pending = {
+            day: days[day] for day, result in results.items() if result == "sent_not_confirmed"
+        }
         if pending:
             self._schedule_verification(device, pending, allow_retry=allow_retry)
         return results
@@ -631,7 +661,9 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
         if cancel is not None:
             cancel()
         self._verify_days[address] = {**self._verify_days.get(address, {}), **pending}
-        self._verify_allow_retry[address] = self._verify_allow_retry.get(address, False) or allow_retry
+        self._verify_allow_retry[address] = (
+            self._verify_allow_retry.get(address, False) or allow_retry
+        )
 
         async def _verify(_now: datetime) -> None:
             self._verify_timers.pop(address, None)
@@ -641,9 +673,7 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
                 return
             await self._async_verify_schedule(device, days, allow_retry=allow)
 
-        self._verify_timers[address] = async_call_later(
-            self.hass, SCHEDULE_VERIFY_DELAY, _verify
-        )
+        self._verify_timers[address] = async_call_later(self.hass, SCHEDULE_VERIFY_DELAY, _verify)
 
     @callback
     def _cancel_verifications(self) -> None:

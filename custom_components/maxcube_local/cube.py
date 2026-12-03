@@ -193,9 +193,7 @@ class MaxCubeWithStatus(MaxCube):
                 free,
             )
 
-    def write_day_schedule(
-        self, thermostat: MaxThermostat, day: str, slots: list[dict]
-    ) -> bool:
+    def write_day_schedule(self, thermostat: MaxThermostat, day: str, slots: list[dict]) -> bool:
         """Send the programme of one day to a radiator thermostat; True if the Cube took it.
 
         ``slots`` is ``[{"until": "HH:MM", "temp": 21.0}, ...]`` (see ``validate_periods``). The
@@ -245,9 +243,7 @@ class MaxCubeWithStatus(MaxCube):
         if not thermostat.is_thermostat() and not thermostat.is_wallthermostat():
             return False
         temperature = (
-            0
-            if mode == MAX_DEVICE_MODE_AUTOMATIC
-            else (thermostat.target_temperature or 0)
+            0 if mode == MAX_DEVICE_MODE_AUTOMATIC else (thermostat.target_temperature or 0)
         )
         value = int(temperature * 2) + (mode << 6)
         message = (
@@ -331,11 +327,7 @@ class MaxCubeWithStatus(MaxCube):
         parts = message.split(",")
         payload = parts[_M_FIELD_INDEX] if len(parts) > _M_FIELD_INDEX else ""
         complete = is_complete_m_message(message)
-        if (
-            complete
-            and _readable_m_payload(payload)
-            and self._rebuild_from_m_payload(payload)
-        ):
+        if complete and _readable_m_payload(payload) and self._rebuild_from_m_payload(payload):
             self.last_m_message = payload
             self.m_message_missing = False
             return
@@ -489,5 +481,7 @@ def _thermostat_actual_temperature(entry: bytes, mode: int | None) -> float | No
         return None
     if len(entry) <= _L_ACTUAL_LOW:
         return None
-    tenths = entry[_L_ACTUAL_HIGH] * 256 + entry[_L_ACTUAL_LOW]
+    # The actual temperature is 9-bit: bit 0 of byte 9 is the MSB, byte 10 is the LSB.
+    # Reading the full byte 9 as a date/high field invents temperatures from Date-Until data.
+    tenths = ((entry[_L_ACTUAL_HIGH] & 0x01) << 8) + entry[_L_ACTUAL_LOW]
     return tenths / 10.0 if tenths else None
