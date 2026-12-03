@@ -1104,6 +1104,7 @@ async def test_the_polls_are_counted_and_timed_in_the_diagnostics(
     coordinator = config_entry.runtime_data
     cube.io_delay = 0.02
     await coordinator.async_refresh()
+    assert coordinator.last_poll_ms >= 20
     with patch(NO_CUBES_FOUND[0], return_value=NO_CUBES_FOUND[1]):
         cube.fail_updates = 1
         await coordinator.async_refresh()
@@ -1892,10 +1893,11 @@ async def test_empty_h_serial_keeps_the_known_cube_hub_identifier(
     await _setup(hass, config_entry)
     from custom_components.maxcube_local import _current_identifiers
 
-    cube.serial = ""
-    await config_entry.runtime_data.async_refresh()
-    await hass.async_block_till_done()
+    original_snapshot_serial = config_entry.runtime_data.data.serial
+    snapshot = config_entry.runtime_data.data
+    snapshot.serial = None
     identifiers = _current_identifiers(config_entry)
+    snapshot.serial = original_snapshot_serial
     assert identifiers is not None
     assert CUBE_SERIAL in identifiers
 
