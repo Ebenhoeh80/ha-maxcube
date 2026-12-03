@@ -1,8 +1,10 @@
 # MAX! Cube Protocol Specification
 
-**Status:** Technical reference — living document  
-**Version:** 1.9.6  
-**Date:** 2026-12-03  
+**Status:** Technical reference — living document
+
+**Version:** 1.9.6
+
+**Date:** 2026-12-03
 **Language:** English; German counterpart: [MAX-CUBE-PROTOCOL-SPECIFICATION.de.md](de/MAX-CUBE-PROTOCOL-SPECIFICATION.md)
 
 > **Scope note:** This document describes the locally implemented eQ-3/ELV MAX! Cube TCP/UDP protocol and the behaviour of this integration. It is not an official eQ-3 specification. Vendor documentation is incomplete and some fields differ between firmware versions. An item is labelled **Official/vendor-derived**, **implementation-derived**, **live-tested**, or **assumption/unknown**. No secrets, stream URLs, private IP addresses, device serial numbers or personal identifiers are included.
@@ -88,7 +90,13 @@ Primary local sources:
 
 Secondary/reference sources:
 
-- Bouni `max-cube-protocol` repository
+- [Bouni `max-cube-protocol` repository](https://github.com/Bouni/max-cube-protocol)
+  - [Protocol overview](https://github.com/Bouni/max-cube-protocol/blob/master/protocol.md)
+  - [H message](https://github.com/Bouni/max-cube-protocol/blob/master/H-Message.md)
+  - [M message](https://github.com/Bouni/max-cube-protocol/blob/master/M-Message.md)
+  - [C message](https://github.com/Bouni/max-cube-protocol/blob/master/C-Message.md)
+  - [L message](https://github.com/Bouni/max-cube-protocol/blob/master/L-Message.md)
+  - [S message](https://github.com/Bouni/max-cube-protocol/blob/master/S-Message.md)
 - The implementation's `maxcube-api` dependency
 - Live hardware observations documented in this repository
 
