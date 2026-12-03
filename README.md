@@ -241,7 +241,7 @@ sent immediately and read back at the next poll.
 Radio commands are observable now: the diagnostic sensors and the downloaded
 diagnostics show the `S:` command result, radio duty cycle, free slots and locally pending
 telegrams. The Cube does not report a queue length.
-See the [runbook](docs/RUNBOOK.md) for how to compare `C:` and `M:` room codes and
+See the [protocol specification](docs/MAX-CUBE-PROTOCOL-SPECIFICATION.md) for the complete message, field and trust-level reference, and the [runbook](docs/RUNBOOK.md) for how to compare `C:` and `M:` room codes and
 what the remaining open questions are.
 
 ## 💡 Use cases

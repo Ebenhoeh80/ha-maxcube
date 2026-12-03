@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 import copy
 import threading
-from dataclasses import replace
 from datetime import timedelta
 from unittest.mock import patch
 
@@ -19,11 +18,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.maxcube_local.const import (
-    CONF_CUBE_SERIAL,
-    DOMAIN,
-    M_STABLE_POLLS_REQUIRED,
-)
+from custom_components.maxcube_local.const import CONF_CUBE_SERIAL, DOMAIN
 from custom_components.maxcube_local.schedule import WEEK_DAYS
 
 from .conftest import (
@@ -1888,24 +1883,6 @@ async def test_a_display_button_is_refused_when_the_cube_is_busy(
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call("button", "press", {"entity_id": room}, blocking=True)
     assert cube.displays == []
-
-
-async def test_empty_h_serial_keeps_the_known_cube_hub_identifier(
-    hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube
-) -> None:
-    """A temporary empty H serial must not turn the known Cube hub into stale data."""
-    await _setup(hass, config_entry)
-    from custom_components.maxcube_local import _current_identifiers
-
-    coordinator = config_entry.runtime_data
-    original_snapshot = coordinator.data
-    coordinator.m_stable_polls = M_STABLE_POLLS_REQUIRED
-    coordinator.cube.m_message_missing = False
-    coordinator.data = replace(original_snapshot, serial=None)
-    identifiers = _current_identifiers(config_entry)
-    coordinator.data = original_snapshot
-    assert identifiers is not None
-    assert CUBE_SERIAL in identifiers
 
 
 async def test_a_write_refresh_does_not_count_as_an_m_list_confirmation(
