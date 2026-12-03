@@ -366,9 +366,10 @@ def test_the_connection_test_closes_the_connection() -> None:
 
 async def test_a_new_cube_is_offered_in_the_discovered_list(hass: HomeAssistant, cube: FakeCube) -> None:
     info = {CONF_HOST: HOST, CONF_CUBE_SERIAL: CUBE_SERIAL}
-    result = await hass.config_entries.flow.async_init(
-        DOMAIN, context={"source": SOURCE_INTEGRATION_DISCOVERY}, data=info
-    )
+    with patch(CONNECT, return_value=CUBE_SERIAL):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": SOURCE_INTEGRATION_DISCOVERY}, data=info
+        )
     assert result["type"] is FlowResultType.FORM and result["step_id"] == "discovery_confirm"
     assert result["description_placeholders"] == {"serial": CUBE_SERIAL, "host": HOST}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
@@ -447,6 +448,33 @@ async def test_a_candidate_without_a_serial_does_not_replace_the_address(
     assert entry.data[CONF_HOST] == HOST
 
 
+@pytest.mark.parametrize("answered", ["KEQ9999999", ""])
+async def test_a_new_cube_not_reporting_the_announced_serial_is_not_offered(
+    hass: HomeAssistant, answered: str
+) -> None:
+    """A broadcast reply for an unknown serial is checked before the user is asked to add it."""
+    with patch(CONNECT, return_value=answered):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN,
+            context={"source": SOURCE_INTEGRATION_DISCOVERY},
+            data={CONF_HOST: HOST, CONF_CUBE_SERIAL: CUBE_SERIAL},
+        )
+    assert result["type"] is FlowResultType.ABORT and result["reason"] == "wrong_cube"
+    assert hass.config_entries.async_entries(DOMAIN) == []
+
+
+async def test_a_new_cube_reporting_the_announced_serial_is_offered(hass: HomeAssistant) -> None:
+    with patch(CONNECT, return_value=CUBE_SERIAL) as connect:
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN,
+            context={"source": SOURCE_INTEGRATION_DISCOVERY},
+            data={CONF_HOST: HOST, CONF_CUBE_SERIAL: CUBE_SERIAL},
+        )
+    connect.assert_called_once_with(HOST, 62910)
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "discovery_confirm"
+    assert result["description_placeholders"] == {"serial": CUBE_SERIAL, "host": HOST}
+
+
 async def test_the_scan_after_startup_starts_a_flow_for_a_reachable_cube(hass: HomeAssistant) -> None:
     from homeassistant.setup import async_setup_component
 
@@ -454,6 +482,7 @@ async def test_the_scan_after_startup_starts_a_flow_for_a_reachable_cube(hass: H
     with (
         patch("custom_components.maxcube_local.discover_cubes", return_value=found),
         patch("custom_components.maxcube_local.is_reachable", side_effect=lambda host, port: host == HOST),
+        patch(CONNECT, return_value=CUBE_SERIAL),
     ):
         assert await async_setup_component(hass, DOMAIN, {})
         await hass.async_block_till_done()
@@ -483,11 +512,12 @@ async def test_a_changed_address_or_changed_options_reload_the_entry_once(hass: 
 
 
 async def test_a_waiting_discovery_does_not_block_adding_the_cube_by_hand(hass: HomeAssistant, cube: FakeCube) -> None:
-    await hass.config_entries.flow.async_init(
-        DOMAIN,
-        context={"source": SOURCE_INTEGRATION_DISCOVERY},
-        data={CONF_HOST: HOST, CONF_CUBE_SERIAL: CUBE_SERIAL},
-    )
+    with patch(CONNECT, return_value=CUBE_SERIAL):
+        await hass.config_entries.flow.async_init(
+            DOMAIN,
+            context={"source": SOURCE_INTEGRATION_DISCOVERY},
+            data={CONF_HOST: HOST, CONF_CUBE_SERIAL: CUBE_SERIAL},
+        )
     with patch(FLOW_DISCOVER, return_value=[]), patch(CONNECT, return_value=CUBE_SERIAL):
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: HOST, CONF_PORT: 62910})
@@ -562,6 +592,7 @@ async def test_the_scan_does_not_touch_a_cube_that_is_set_up_at_the_same_address
     with (
         patch("custom_components.maxcube_local.discover_cubes", return_value=found),
         patch("custom_components.maxcube_local.is_reachable", reachable),
+        patch(CONNECT, return_value="KEQ0999999"),
     ):
         assert await async_setup_component(hass, DOMAIN, {})
         await hass.async_block_till_done()
