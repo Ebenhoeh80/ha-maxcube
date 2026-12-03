@@ -65,7 +65,7 @@ Werksreset (`a:`) wird bewusst nicht angeboten.
 ## Weiterhin offen
 
 - Die Ursache von Sollwert-Abweichungen nach einem Home-Assistant-Neustart und des in Diskussion #53 gemeldeten Falls; die Registry-Pause seit 1.9.2 ist eine Schutzmaßnahme, keine geklärte Ursache.
-- Die Protokoll- oder Gerätetypparte, durch die ausgewählte Heizkörperthermostate in dekodierten `L:`-Frames `actual_temperature=0` melden. Ohne neue Hardwarebelege keine gemessenen Temperaturen erfinden und keine Parser-Regel ändern.
+- Keine offene Isttemperatur-Parserkante: Heizkörperthermostate liefern den 9-Bit-Wert nur, wenn der Cube ihn in einem `L:`-Frame mitsendet (häufig nach Ventil-/Sollwerttätigkeit); 0 bedeutet fehlend/nicht mitgeliefert. Die Integration erfindet keine Temperatur.
 - Port 62910 verweigert nach Pairing-/Metadatensitzungen Verbindungen (Ping und
   UDP-Discovery funktionieren). Die Integration zeichnet Fehlversuche mit
   Backoff in den Diagnostics auf, behauptet aber keinen Fix.

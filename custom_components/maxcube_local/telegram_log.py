@@ -16,6 +16,7 @@ without an ``L:`` acknowledgement yet; they are not a Cube queue count.
 
 from __future__ import annotations
 
+import hashlib
 from collections import deque
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -40,10 +41,16 @@ class TelegramRecord:
     status: str = "pending"  # pending -> acknowledged | rejected
 
     def as_dict(self) -> dict[str, str | None]:
-        """Return a redacted copy for diagnostics (no room names or serials)."""
+        """Return a redacted copy for diagnostics (no raw telegram or RF address)."""
+        telegram_digest = hashlib.sha256(self.telegram.encode("ascii")).hexdigest()[:12]
+        rf_digest = (
+            hashlib.sha256(self.rf_address.encode("ascii")).hexdigest()[:12]
+            if self.rf_address
+            else None
+        )
         return {
-            "telegram": self.telegram,
-            "rf_address": self.rf_address,
+            "telegram_digest": telegram_digest,
+            "rf_address_digest": rf_digest,
             "sent_at": self.sent_at.isoformat(),
             "status": self.status,
         }
@@ -133,9 +140,7 @@ class TelegramLog:
                 return 1
         return 0
 
-    def record_status(
-        self, status: int, duty_cycle: int, *, free_slots: int | None = None
-    ) -> bool:
+    def record_status(self, status: int, duty_cycle: int, *, free_slots: int | None = None) -> bool:
         """Update the values from an ``S:`` answer; return True when a command was rejected.
 
         A rejection is attributed to the oldest pending telegram, if there is

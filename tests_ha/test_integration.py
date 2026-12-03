@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import copy
 import threading
+from dataclasses import replace
 from datetime import timedelta
 from unittest.mock import patch
 
@@ -18,7 +19,11 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.maxcube_local.const import CONF_CUBE_SERIAL, DOMAIN
+from custom_components.maxcube_local.const import (
+    CONF_CUBE_SERIAL,
+    DOMAIN,
+    M_STABLE_POLLS_REQUIRED,
+)
 from custom_components.maxcube_local.schedule import WEEK_DAYS
 
 from .conftest import (
@@ -185,7 +190,10 @@ async def test_set_schedule_dry_run_sends_nothing(
         {
             "entity_id": entity_id,
             "days": ["monday", "tuesday"],
-            "periods": [{"until": "07:00", "temperature": 16.5}, {"until": "24:00", "temperature": 21}],
+            "periods": [
+                {"until": "07:00", "temperature": 16.5},
+                {"until": "24:00", "temperature": 21},
+            ],
             "dry_run": True,
         },
         blocking=True,
@@ -207,7 +215,10 @@ async def test_set_schedule_writes_the_days_and_reports_the_result(
         {
             "entity_id": entity_id,
             "days": ["monday", "monday", "friday"],  # a day listed twice is written once
-            "periods": [{"until": "07:00", "temperature": 16.5}, {"until": "24:00", "temperature": 21}],
+            "periods": [
+                {"until": "07:00", "temperature": 16.5},
+                {"until": "24:00", "temperature": 21},
+            ],
         },
         blocking=True,
         return_response=True,
@@ -276,7 +287,15 @@ async def test_set_schedule_projects_the_duty_cycle_of_all_days(
             "set_schedule",
             {
                 "entity_id": _entity_id(hass, "climate", RADIATOR),
-                "days": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
+                "days": [
+                    "monday",
+                    "tuesday",
+                    "wednesday",
+                    "thursday",
+                    "friday",
+                    "saturday",
+                    "sunday",
+                ],
                 "periods": [{"until": "24:00", "temperature": 21}],
             },
             blocking=True,
@@ -581,9 +600,7 @@ async def test_reconfigure_reports_an_unexpected_error(
 async def test_the_user_flow_creates_an_entry(hass: HomeAssistant, cube: FakeCube) -> None:
     with (
         patch("custom_components.maxcube_local.config_flow.discover_cubes", return_value=[]),
-        patch(
-            "custom_components.maxcube_local.config_flow._try_connect", return_value=CUBE_SERIAL
-        ),
+        patch("custom_components.maxcube_local.config_flow._try_connect", return_value=CUBE_SERIAL),
     ):
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
         assert result["step_id"] == "user"
@@ -617,9 +634,7 @@ async def test_the_user_flow_refuses_a_cube_that_is_already_configured(
     config_entry.add_to_hass(hass)
     with (
         patch("custom_components.maxcube_local.config_flow.discover_cubes", return_value=[]),
-        patch(
-            "custom_components.maxcube_local.config_flow._try_connect", return_value=CUBE_SERIAL
-        ),
+        patch("custom_components.maxcube_local.config_flow._try_connect", return_value=CUBE_SERIAL),
     ):
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
         result = await hass.config_entries.flow.async_configure(
@@ -954,6 +969,8 @@ async def test_the_user_may_delete_an_orphan_while_the_list_is_untrusted(
     # Automatic cleanup is on hold, but the explicit UI decision must stay available.
     assert device_for_identifier(hass, (DOMAIN, RADIATOR), config_entry.entry_id) is not None
     assert await async_remove_config_entry_device(hass, config_entry, orphan)
+
+
 FACTORY_ADDRESS = "192.168.0.222"
 
 
@@ -985,7 +1002,9 @@ async def test_setup_finds_the_cube_again_when_the_saved_address_does_not_answer
     entry.add_to_hass(hass)
     calls: list[str] = []
     with (
-        patch("custom_components.maxcube_local.coordinator.LinkStatusMaxCube", _factory(cube, calls)),
+        patch(
+            "custom_components.maxcube_local.coordinator.LinkStatusMaxCube", _factory(cube, calls)
+        ),
         patch(
             "custom_components.maxcube_local.coordinator.discover_cubes",
             return_value=[{"host": NEW_HOST, "serial": CUBE_SERIAL}],
@@ -1007,7 +1026,9 @@ async def test_an_address_that_cannot_be_reached_is_never_saved(
     entry.add_to_hass(hass)
     calls: list[str] = []
     with (
-        patch("custom_components.maxcube_local.coordinator.LinkStatusMaxCube", _factory(cube, calls)),
+        patch(
+            "custom_components.maxcube_local.coordinator.LinkStatusMaxCube", _factory(cube, calls)
+        ),
         patch(
             "custom_components.maxcube_local.coordinator.discover_cubes",
             return_value=[{"host": FACTORY_ADDRESS, "serial": CUBE_SERIAL}],
@@ -1033,7 +1054,10 @@ async def test_a_poll_and_a_command_never_use_the_cube_at_the_same_time(
     await asyncio.gather(
         coordinator.async_refresh(),
         hass.services.async_call(
-            "climate", "set_temperature", {"entity_id": entity_id, "temperature": 20.5}, blocking=True
+            "climate",
+            "set_temperature",
+            {"entity_id": entity_id, "temperature": 20.5},
+            blocking=True,
         ),
         hass.services.async_call(
             "climate", "set_hvac_mode", {"entity_id": entity_id, "hvac_mode": "heat"}, blocking=True
@@ -1085,13 +1109,13 @@ async def test_the_polls_are_counted_and_timed_in_the_diagnostics(
     coordinator = config_entry.runtime_data
     cube.io_delay = 0.02
     await coordinator.async_refresh()
+    assert coordinator.last_poll_ms >= 20
     with patch(NO_CUBES_FOUND[0], return_value=NO_CUBES_FOUND[1]):
         cube.fail_updates = 1
         await coordinator.async_refresh()
     data = await async_get_config_entry_diagnostics(hass, config_entry)
     assert data["polls"]["failed"] == 1
     assert data["polls"]["total"] >= 3
-    assert data["polls"]["last_duration_ms"] >= 20
 
 
 async def test_two_quick_commands_are_read_back_within_a_few_seconds(
@@ -1107,7 +1131,10 @@ async def test_two_quick_commands_are_read_back_within_a_few_seconds(
 
     async def change(temperature: float) -> None:
         await hass.services.async_call(
-            "climate", "set_temperature", {"entity_id": entity_id, "temperature": temperature}, blocking=True
+            "climate",
+            "set_temperature",
+            {"entity_id": entity_id, "temperature": temperature},
+            blocking=True,
         )
         await hass.async_block_till_done()
 
@@ -1150,7 +1177,10 @@ async def test_a_command_the_cube_does_not_accept_is_a_translated_error(
     cube.accept_commands = False
     with pytest.raises(HomeAssistantError) as raised:
         await hass.services.async_call(
-            "climate", "set_temperature", {"entity_id": entity_id, "temperature": 20.0}, blocking=True
+            "climate",
+            "set_temperature",
+            {"entity_id": entity_id, "temperature": 20.0},
+            blocking=True,
         )
     assert raised.value.translation_key == "command_rejected"
 
@@ -1197,11 +1227,15 @@ async def test_every_preset_of_the_thermostat_has_a_translated_name(
     assert entry is not None and entry.translation_key == "thermostat"
     presets = hass.states.get(entity_id).attributes["preset_modes"]
     assert "on" in presets
-    states = _translations(file)["entity"]["climate"]["thermostat"]["state_attributes"]["preset_mode"]["state"]
+    states = _translations(file)["entity"]["climate"]["thermostat"]["state_attributes"][
+        "preset_mode"
+    ]["state"]
     assert set(presets) <= set(states)
 
 
-async def test_no_identifier_appears_anywhere_in_the_diagnostics(hass: HomeAssistant, cube: FakeCube) -> None:
+async def test_no_identifier_appears_anywhere_in_the_diagnostics(
+    hass: HomeAssistant, cube: FakeCube
+) -> None:
     """Search the whole report (as it is downloaded) for every address, serial number and name."""
     import json
 
@@ -1290,7 +1324,9 @@ async def test_a_device_of_another_entry_is_not_renamed(
         )
         assert (
             coordinator._device_for_identifier(
-                registry, (DOMAIN, RADIATOR), config_entry.entry_id  # type: ignore[arg-type]
+                registry,
+                (DOMAIN, RADIATOR),
+                config_entry.entry_id,  # type: ignore[arg-type]
             )
             is None
         )
@@ -1682,7 +1718,10 @@ async def test_set_schedule_gives_each_day_its_own_periods(
             "entity_id": entity_id,
             "by_day": {
                 "monday": [{"until": "24:00", "temperature": 17}],
-                "saturday": [{"until": "08:00", "temperature": 19}, {"until": "24:00", "temperature": 21}],
+                "saturday": [
+                    {"until": "08:00", "temperature": 19},
+                    {"until": "24:00", "temperature": 21},
+                ],
             },
         },
         blocking=True,
@@ -1822,7 +1861,10 @@ async def test_the_wall_thermostat_has_two_display_buttons_and_the_radiator_none
     assert _entity_id(hass, "button", f"{wall_serial}_show_room_temperature")
     assert _entity_id(hass, "button", f"{wall_serial}_show_setpoint")
     radiator_serial = "KEQ1111111"
-    assert er.async_get(hass).async_get_entity_id("button", DOMAIN, f"{radiator_serial}_show_setpoint") is None
+    assert (
+        er.async_get(hass).async_get_entity_id("button", DOMAIN, f"{radiator_serial}_show_setpoint")
+        is None
+    )
 
 
 async def test_a_display_button_sends_the_setting_to_the_wall_thermostat(
@@ -1846,3 +1888,36 @@ async def test_a_display_button_is_refused_when_the_cube_is_busy(
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call("button", "press", {"entity_id": room}, blocking=True)
     assert cube.displays == []
+
+
+async def test_empty_h_serial_keeps_the_known_cube_hub_identifier(
+    hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube
+) -> None:
+    """A temporary empty H serial must not turn the known Cube hub into stale data."""
+    await _setup(hass, config_entry)
+    from custom_components.maxcube_local import _current_identifiers
+
+    coordinator = config_entry.runtime_data
+    original_snapshot = coordinator.data
+    coordinator.m_stable_polls = M_STABLE_POLLS_REQUIRED
+    coordinator.cube.m_message_missing = False
+    coordinator.data = replace(original_snapshot, serial=None)
+    identifiers = _current_identifiers(config_entry)
+    coordinator.data = original_snapshot
+    assert identifiers is not None
+    assert CUBE_SERIAL in identifiers
+
+
+async def test_a_write_refresh_does_not_count_as_an_m_list_confirmation(
+    hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube
+) -> None:
+    """Write-backs are excluded from the three regular M confirmations."""
+    await _setup(hass, config_entry)
+    coordinator = config_entry.runtime_data
+
+    cube.devices.pop()
+    coordinator.invalidate_device_list_confirmation()
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+
+    assert coordinator.m_stable_polls == 0

@@ -11,6 +11,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Noch keine Änderungen._
 
+## [1.9.5] - 2026-12-03
+
+### Fixed
+- **Registry-Bestätigung zählt Schreib-Rücklese nicht als stabile M-Abfrage.** Befehle setzen das Bestätigungsfenster zurück; erst weitere reguläre Abfragen bestätigen dieselbe vollständige Geräteliste erneut. Diagnostics zeigen `stable_device_list_age_s`, damit sich die unveränderte Dauer prüfen lässt.
+- **Eine leere H-Seriennummer entfernt den bekannten Cube-Hub nicht.** Bei einem temporär leeren `H:` behält die Registry-Bereinigung die gespeicherte Cube-Seriennummer als Kennzeichen.
+- **Poll-Diagnostik zählt die absichtliche Retry-Pause nicht.** `last_duration_ms` misst tatsächlich Cube-I/O; eine 1-s-Pause bei einem wiederholten Verbindungsversuch zählt nicht als Poll-Arbeit.
+- **Diagnostics veröffentlichen keinen Rohnachrichten-Hex oder RF-Adressen.** Beobachtungsdatensätze enthalten SHA-256-Präfixe zur Korrelation statt Telegramm- oder Geräteadressen im Klartext.
+- **Isttemperatur-Diagnostik ist explizit.** Der Gerätedatensatz enthält `actual_temperature` und `actual_temperature_present`; 0 wird als fehlend behandelt und die 9-Bit-Isttemperatur liest nur die Protokoll-Temperaturbits.
+
+### Changed
+- Das Live-Verhalten, dass Heizkörper-Istwerte erst nach einem Sollwert-/Ventilwechsel-L-Frame erscheinen, ist als MAX!-L-Frame-Verhalten dokumentiert, nicht als Parser-Ratespiel. Es werden keine synthetischen Temperaturen erzeugt.
+
+### Closed
+- Backlog #59 wird durch Registry-Neuaufbau, Fragment-/Zeit-Härtung, H-Seriennummerschutz, Poll-Dauer-Korrektur, Diagnostics-Redaktion und Live-Isttemperatur-Einordnung abgeschlossen.
+
 ## [1.9.4] - 2026-12-02
 
 ### Fixed

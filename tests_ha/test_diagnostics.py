@@ -38,6 +38,8 @@ async def test_diagnostics_redact_address_serial_and_names(
     assert report["cube"]["serial"] == REDACTED
     assert report["devices"][0]["serial"] == REDACTED
     assert report["devices"][0]["name"] == REDACTED
+    assert "actual_temperature" in report["devices"][0]
+    assert "actual_temperature_present" in report["devices"][0]
     assert report["telegram_observation"] is not None
     text = str(report)
     for secret in (HOST, CUBE_SERIAL, "Bad Thermostat", "Bad Wandthermostat", "Bad"):
@@ -70,6 +72,7 @@ async def test_diagnostics_show_the_registry_guard_inputs(
     await _setup(hass, config_entry)
     coordinator = config_entry.runtime_data
     report = await async_get_config_entry_diagnostics(hass, config_entry)
+    assert "stable_device_list_age_s" in report["polls"]
     assert report["cube"]["m_message_missing"] is False
     assert report["polls"]["m_missing_polls"] == 0
     assert report["polls"]["m_stable_polls"] == 1

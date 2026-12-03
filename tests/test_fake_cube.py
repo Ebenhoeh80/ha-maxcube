@@ -423,3 +423,17 @@ def test_a_day_survives_the_round_trip(periods: list[dict[str, Any]], day: str) 
 def test_invalid_days_are_refused(periods: list[dict[str, Any]]) -> None:
     with pytest.raises(schedule.ScheduleError):
         schedule.validate_periods(periods)
+
+
+def test_zero_radiator_actual_temperature_is_not_a_fake_reading() -> None:
+    entry = bytearray(12)
+    entry[9] = 0
+    entry[10] = 0
+    assert cube_module._thermostat_actual_temperature(bytes(entry), 1) is None
+
+
+def test_radiator_actual_temperature_reads_only_the_9_bit_value() -> None:
+    entry = bytearray(12)
+    entry[9] = 0x01
+    entry[10] = 0x32
+    assert cube_module._thermostat_actual_temperature(bytes(entry), 1) == pytest.approx(30.6)
