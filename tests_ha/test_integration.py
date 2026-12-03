@@ -19,7 +19,11 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.maxcube_local.const import CONF_CUBE_SERIAL, DOMAIN
+from custom_components.maxcube_local.const import (
+    CONF_CUBE_SERIAL,
+    DOMAIN,
+    M_STABLE_POLLS_REQUIRED,
+)
 from custom_components.maxcube_local.schedule import WEEK_DAYS
 
 from .conftest import (
@@ -1895,6 +1899,8 @@ async def test_empty_h_serial_keeps_the_known_cube_hub_identifier(
 
     coordinator = config_entry.runtime_data
     original_snapshot = coordinator.data
+    coordinator.m_stable_polls = M_STABLE_POLLS_REQUIRED
+    coordinator.cube.m_message_missing = False
     coordinator.data = replace(original_snapshot, serial=None)
     identifiers = _current_identifiers(config_entry)
     coordinator.data = original_snapshot
