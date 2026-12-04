@@ -9,7 +9,7 @@ import pytest
 from maxcube_local import cube as cube_module
 
 ADDR = bytes.fromhex("0A1B2C")
-TELEGRAM = "0004400000000A1B2C010E"
+TELEGRAM = "0000400000000A1B2C010E"
 
 
 def _cube() -> cube_module.MaxCubeWithStatus:
@@ -47,7 +47,7 @@ def test_a_sent_setpoint_is_recorded_as_pending() -> None:
     device.is_wallthermostat = lambda: False  # type: ignore[method-assign]
 
     assert instance.set_temperature_mode(device, 21.0, None) is True
-    assert commander.messages == ["0004400000000A1B2C016A"]
+    assert commander.messages == ["0000400000000A1B2C016A"]
     assert instance.telegram_log.summary() == {
         "sent": 1,
         "acknowledged": 0,

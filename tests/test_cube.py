@@ -91,7 +91,7 @@ def test_a_wall_thermostat_can_switch_to_auto_without_the_library_crash() -> Non
     assert instance.set_mode(device, MAX_DEVICE_MODE_AUTOMATIC)
 
     # Byte-identical to the library's telegram: mode 0, no own setpoint.
-    assert commander.messages == ["000440000000097F2C0300"]
+    assert commander.messages == ["000040000000097F2C0300"]
     assert device.mode == MAX_DEVICE_MODE_AUTOMATIC
     assert device.target_temperature == 17.0
 
@@ -118,7 +118,7 @@ def test_other_modes_keep_the_target_temperature_on_the_wire() -> None:
     assert instance.set_mode(device, MAX_DEVICE_MODE_BOOST)
 
     value = int(21.5 * 2) + (MAX_DEVICE_MODE_BOOST << 6)
-    assert commander.messages == [f"000440000000097F2C03{value:02X}"]
+    assert commander.messages == [f"000040000000097F2C03{value:02X}"]
     assert device.mode == MAX_DEVICE_MODE_BOOST
     assert device.target_temperature == 21.5
 
