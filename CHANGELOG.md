@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 - **Measured control behaviour is documented.** Bench test of 2026-12-04 (office and living room, all commands restored to their starting values): room coupling is confirmed (thermostats in the same room follow each other's setpoint within 1 to 3 min); cross-talk across room boundaries was observed in three cases in one series (medium confidence); radiator thermostats report no actual temperature for 1 to 3 min after a setpoint command. The room-code cause is an unverified hypothesis. See `docs/ENGINEERING.md`, section 11, and the write/read-back section of the protocol specification. No runtime behaviour changed.
+- **Room-code check documented.** A read-only check of 2026-12-04 compared the room code in each device's `C:` answer with the room list in `M:`: 0 mismatches for 9 radiator and wall thermostats. The earlier finding of five mismatched devices (2026-11-25) is marked historical, and the room-code hypothesis for the cross-talk is refuted for the current state; its cause remains open. `docs/ENGINEERING.md` section 12 and `docs/RUNBOOK.md` describe the method (one short connection, no commands, 30 s pause between connections). No runtime behaviour changed.
+- A stray fragment at the end of `docs/de/RUNBOOK.md` was removed.
 
 ## [1.9.7] - 2026-12-03
 

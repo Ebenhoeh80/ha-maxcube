@@ -46,18 +46,27 @@ Der Reparaturhinweis *MAX! Cube liefert keine Geräteliste* erscheint ab drei Ab
 
 Jedes Thermostat speichert seinen Raumcode in der `C:`-Antwort; der Cube listet
 die Räume in der `M:`-Antwort. Das sind zwei verschiedene Quellen. Auf einem
-System wichen fünf von neun Geräten ab; eine Korrektur per `0x22` war dort
+System wichen fünf von neun Geräten ab (25.11.2026); eine Korrektur per `0x22` war dort
 erfolgreich, ihre Stabilität nach Cube-Neustart oder Wochenprogrammwechsel ist
-**nicht verifiziert**.
+**nicht verifiziert**. Die Prüfung vom 04.12.2026 auf demselben System fand **keine**
+Abweichung (0 von 9).
 
-1. Mitschritt eines Rohprotokolls rund um einen Cube-Neustart oder ein
-   Wochenprogramm-Schreiben erstellen.
-2. Den Raumcode aus der `C:`-Antwort jedes Geräts mit der Raumliste aus `M:`
-   vergleichen.
-3. Bei Abweichung das Gerät mit der MAX!-Software korrigieren und erneut
-   vergleichen. Die Korrektur darf nicht als dauerhaft verifiziert gelten.
-4. Gruppenadressierte Befehle **nicht** wegen dieser Abweichung auf ein
+Methode (nur lesend, keine Befehle senden):
+
+1. Öffne **eine** kurze Verbindung zum Cube (`<cube-ip>`, TCP-Port 62910). Lies nur, was der Cube
+   beim Verbinden sendet: `H:`, `M:` und je ein `C:` pro Gerät. Sende nichts.
+2. Schließe die Verbindung. Warte **mindestens 30 Sekunden**, bevor du eine weitere Verbindung öffnest,
+   denn der Cube nimmt nur einen Client an und die MAX!-App braucht ihn ebenfalls.
+3. Dekodiere pro Gerät die `C:`-Nutzlast und lies **Byte 5** (Raumcode). Vergleiche den Wert mit den
+   Raum-IDs der `M:`-Liste. Halte Geräte in geteilten Notizen nur mit einem Platzhalter wie `<serial>` fest.
+4. Jede Abweichung ist ein zu prüfender Befund, noch keine Ursache. Erst danach, falls nötig, das Gerät
+   mit der MAX!-Software korrigieren und den Vergleich wiederholen. Die Korrektur darf nicht als dauerhaft
+   verifiziert gelten.
+5. Gruppenadressierte Befehle **nicht** wegen dieser Abweichung auf ein
    Telegramm je Gerät umstellen: Gruppenadressierung spart bewusst Funkbudget.
+
+Wiederhole die Prüfung nach einem Cube-Neustart oder einem Wochenprogramm-Schreiben. Veröffentliche
+in Issues oder Pull Requests niemals Geräte-IDs, Funkadressen, IP-Adressen oder Seriennummern.
 
 Die Integration liest Raum-IDs aus `M:` und schreibt **keine** `C:`-Codes. Ein
 Werksreset (`a:`) wird bewusst nicht angeboten.
@@ -73,4 +82,3 @@ Werksreset (`a:`) wird bewusst nicht angeboten.
 - Die Bedeutung des zweiten der 13 Wochenprogramm-Slots („7 + 6").
 
 Nichts davon gilt als gelöst. Bekannte Grenzen stehen in `ENGINEERING.md`.
-</think:6124c78e><tool_call:6124c78e>edit<arg_key:6124c78e>path</arg_key:6124c78e><arg_value:6124c78e>C:\Users\ebenh\OneDrive\Coding\ha-maxcube\docs\de\RUNBOOK.md

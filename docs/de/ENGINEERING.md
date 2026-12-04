@@ -4,7 +4,7 @@
 
 Diese Seite beschreibt, wie die Integration funktioniert, wohin ihre Zeit fließt, was schiefgehen
 kann und wie sie sich erholt, was automatisch geprüft wird und welche Optionen verworfen wurden
-und warum. Zahlen sind gemessen, mit Datum und Methode angegeben. Letzte Aktualisierung: 2026-11-25 (nach der Live-Prüfung v1.8.5 und den Schutzmaßnahmen gegen veraltete Cache-Werte).
+und warum. Zahlen sind gemessen, mit Datum und Methode angegeben. Letzte Aktualisierung: 2026-12-04 (Raumcode-Prüfung in Abschnitt 12; zuvor: nach der Live-Prüfung v1.8.5 und den Schutzmaßnahmen gegen veraltete Cache-Werte).
 
 ## 1. Architektur und Datenfluss
 
@@ -145,6 +145,8 @@ Lokal nicht verfügbar: SonarQube, Semgrep, py-spy und Scalene. Ein Live-Cube-Te
 einen Raum adressiert und dass fünf Geräte falsche interne Raum-IDs in ihrer `C:`-Konfiguration
 hatten, wodurch Sollwert-Befehle zwischen Räumen gekoppelt wurden. Das Korrigieren dieser IDs mit
 `0x22` ist eine Cube-Konfigurationsänderung, kein Teil des Integrationscodes.
+**Historisch (2026-11-25):** Das beschreibt den Stand dieses Tages. Die Raumcode-Prüfung vom
+2026-12-04 fand keine Abweichung (Abschnitt 12).
 
 ## 6. Entscheidungen und verworfene Optionen
 
@@ -280,10 +282,33 @@ regulären Poll des Cube und aus den Entitäten der Integration.
   Sollwertbefehl liefern die Heizkörper-Thermostate zunächst keinen Istwert (null) und erst 1 bis 3 min
   später einen Wert. Das Wandthermostat und das Kinderzimmer-Thermostat melden ohne Befehl einen Istwert.
   Das bestätigt die bestehende Dokumentation in Abschnitt 4 und der Protokollspezifikation.
-- **HYPOTHESE (nicht belegt):** das Übersprechen könnte von inkonsistenten Raumcodes zwischen der
-  `C:`-Konfiguration des Cube und seiner `M:`-Raumliste stammen (siehe Abschnitt 5, 25.11.2026). Die
-  Integration stellt die Raumzuordnung nicht als Attribut bereit; daher ist das aus Home Assistant
-  nicht prüfbar.
+- **HYPOTHESE (für den heutigen Stand widerlegt, Abschnitt 12):** das Übersprechen könnte von
+  inkonsistenten Raumcodes zwischen der `C:`-Konfiguration des Cube und seiner `M:`-Raumliste stammen
+  (siehe Abschnitt 5, 25.11.2026). Die Prüfung vom 04.12.2026 fand keine Abweichung; die Ursache liegt
+  daher heute nicht hier. Die Integration stellt die Raumzuordnung nicht als Attribut bereit; daher ist
+  das aus Home Assistant nicht prüfbar.
 
 Praktische Folge: die 60-s-Regel zwischen Raumänderungen beibehalten und bis zu ca. 3 min Wartezeit
 einplanen, bis ein Sollwert oder Istwert in Home Assistant bestätigt ist.
+
+## 12. Raumcode-Prüfung: `C:` gegen `M:` (04.12.2026)
+
+Methode: nur lesend, eine kurze Verbindung zum Cube (`<cube-ip>`, TCP 62910). Der Cube sendet seinen
+Zustand beim Verbindungsaufbau (`H:`, `M:`, je ein `C:` pro Gerät, `L:`); die Prüfung sendete keine
+Befehle. Byte 5 der dekodierten `C:`-Nutzlast jedes Geräts (Raumcode) wurde mit den Raum-IDs der
+`M:`-Liste verglichen. Die Verbindung wurde danach geschlossen; vor jeder weiteren Verbindung lagen
+mindestens 30 s. Der Byte-Offset stammt aus dem Skript der Prüfung; die Protokollspezifikation
+dokumentiert ihn noch nicht.
+
+Ergebnis: **0 Abweichungen bei den 9 Heizkörper- und Wandthermostaten.** Jeder Raumcode in `C:` stimmt
+mit einer Raum-ID in `M:` überein.
+
+- **Hypothese H1 (Raumcode-Abweichung als Ursache des Übersprechens) ist für den Stand vom
+  04.12.2026 widerlegt.** Der Befund aus Abschnitt 5 (fünf von neun Geräten, 25.11.2026) ist
+  historisch. Er bleibt im Verlauf erhalten, weil die Korrekturgeschichte wichtig ist, gilt aber nicht
+  mehr als aktueller Stand.
+- **Das Übersprechen bleibt beobachtet, seine Ursache ist offen** (drei Fälle am 04.12.2026, Abschnitt 11).
+  Noch nicht geprüfte Erklärungen: gerätseitige Raumzugehörigkeit, die im Protokoll nicht sichtbar ist,
+  Routing im Cube oder zeitgleich erfolgte Wochenprogramm-Wechsel. Der Vergleich `C:`/`M:` kann diese
+  nicht voneinander trennen.
+- Die Methode ist reproduzierbar und nicht-invasiv. Sie ist Schritt für Schritt in `RUNBOOK.md` beschrieben.
