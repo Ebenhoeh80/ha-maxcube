@@ -2,7 +2,7 @@
 
 This page records how the integration works, where its time goes, what can fail and how it
 recovers, what is checked automatically, and which options were rejected and why. Numbers are
-measured, with date and method. Last updated: 2026-11-25 (after the v1.8.5 live verification and the stale-cache write guards).
+measured, with date and method. Last updated: 2026-12-04 (room-code check in section 12; earlier: the v1.8.5 live verification and the stale-cache write guards).
 
 ## 1. Architecture and data flow
 
@@ -133,6 +133,8 @@ Not available locally: SonarQube, Semgrep, py-spy and Scalene. A live Cube test 
 in the log. It confirmed that RF flag `04` addresses a room and that five devices had wrong internal
 room IDs in their `C:` configuration, which coupled setpoint commands between rooms. Correcting those
 IDs with `0x22` is a Cube configuration change, not part of the integration code.
+**Historical (2026-11-25):** this describes the state of that day. The room-code check of 2026-12-04
+found no mismatch (section 12).
 
 ## 6. Decisions and rejected options
 
@@ -253,9 +255,30 @@ and the integration's entities.
   radiator thermostats first report no actual temperature (null) and deliver a value only 1 to 3 min
   later. The wall thermostat and the children's-room thermostat report an actual temperature without any
   command. This confirms the existing documentation in section 4 and the protocol specification.
-- **HYPOTHESIS (not proven):** the cross-talk may come from inconsistent room codes between the Cube's
-  `C:` configuration and its `M:` room list (see section 5, 2026-11-25). The integration does not expose
-  the room assignment as an attribute, so this cannot be checked from Home Assistant.
+- **HYPOTHESIS (refuted for the current state, section 12):** the cross-talk was thought to come from
+  inconsistent room codes between the Cube's `C:` configuration and its `M:` room list (see section 5,
+  2026-11-25). The check of 2026-12-04 found no mismatch, so this is not the cause today. The integration
+  does not expose the room assignment as an attribute, so this cannot be checked from Home Assistant.
 
 Practical consequence: keep the 60 s rule between room changes, and expect up to about 3 min before a
 setpoint or actual temperature is confirmed in Home Assistant.
+
+## 12. Room-code check: `C:` against `M:` (2026-12-04)
+
+Method: read-only, one short connection to the Cube (`<cube-ip>`, TCP 62910). The Cube sends its state
+on connect (`H:`, `M:`, one `C:` per device, `L:`); the check sent no commands. Byte 5 of each device's
+decoded `C:` payload (room code) was compared with the room IDs in the `M:` list. The connection was
+closed, and at least 30 s passed before any further connection. The byte offset is taken from the
+check's own script; the protocol specification does not yet document it.
+
+Result: **0 mismatches for the 9 radiator and wall thermostats.** Every room code in `C:` matches a
+room ID in `M:`.
+
+- **Hypothesis H1 (room-code mismatch as the cause of cross-talk) is refuted for the state of
+  2026-12-04.** The finding in section 5 (five of nine devices, 2026-11-25) is historical. It stays in
+  the record, because the correction history matters, but it is not a current fact.
+- **Cross-talk remains observed and its cause is open** (three cases on 2026-12-04, section 11).
+  Explanations not yet tested: room membership on the device side that the protocol does not show,
+  routing inside the Cube, or weekly-programme changes that happened at the same time. The `C:`/`M:`
+  comparison cannot tell these apart.
+- The method is reproducible and non-invasive. It is described step by step in `RUNBOOK.md`.

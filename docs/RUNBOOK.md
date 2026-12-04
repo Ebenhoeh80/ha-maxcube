@@ -43,17 +43,25 @@ The repair hint *MAX! Cube sends no device list* appears after three polls witho
 
 Each thermostat keeps its own room code in its `C:` answer; the Cube lists the
 rooms in the `M:` answer. These are two different sources. A deviation was
-observed on five of nine devices on one system; a correction with `0x22` worked
+observed on five of nine devices on one system (2026-11-25); a correction with `0x22` worked
 there, but its stability after a Cube restart or weekly-programme change is
-**not verified**.
+**not verified**. The check of 2026-12-04 on the same system found **no** mismatch (0 of 9).
 
-1. Take a raw protocol trace around a Cube restart or a weekly-programme write.
-2. Read the room code from each device's `C:` frame and compare it with the
-   room list from `M:`.
-3. If they differ, correct the device with the MAX! software and repeat the
-   comparison. Do not treat the correction as permanently verified.
-4. Do **not** switch group-addressed commands to one telegram per device just
+Method (read-only, no commands sent):
+
+1. Open **one** short connection to the Cube (`<cube-ip>`, TCP port 62910). Read only what the Cube
+   sends on connect: `H:`, `M:` and one `C:` per device. Do not send anything.
+2. Close the connection. Wait **at least 30 seconds** before any further connection, because the Cube
+   accepts a single client and the MAX! app needs it too.
+3. For each device, decode its `C:` payload and read **byte 5** (room code). Compare it with the room
+   IDs in the `M:` list. Record the device by a placeholder such as `<serial>` in any shared note.
+4. Any mismatch is a finding to verify, not yet a cause. Only then, if needed, correct the device with
+   the MAX! software and repeat the comparison. Do not treat the correction as permanently verified.
+5. Do **not** switch group-addressed commands to one telegram per device just
    because of this: group addressing deliberately saves radio budget.
+
+Repeat the check after a Cube restart or a weekly-programme write. Never publish device IDs,
+RF addresses, IP addresses or serial numbers in issues or pull requests.
 
 The integration reads room IDs from `M:` and does **not** write `C:` codes.
 Factory reset (`a:`) is intentionally not offered.
