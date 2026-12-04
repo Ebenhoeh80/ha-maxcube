@@ -156,7 +156,7 @@ The integration uses one dedicated worker thread for Cube I/O. Polls, commands a
 - Poll interval: 60 s default; range 30–600 s.
 - The connection is opened, state is read, and the connection is closed again.
 - The Cube is treated as a one-client gateway; a standing connection can block the MAX! app and discovery workflows.
-- Factory address `192.168.0.222` is not accepted as a persistent configured address merely because discovery sees it.
+- Factory address `192.0.2.1` is not accepted as a persistent configured address merely because discovery sees it.
 
 ### UDP discovery
 

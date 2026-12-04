@@ -72,7 +72,7 @@ measured, with date and method. Last updated: 2026-12-04 (room-code check in sec
 | Failure | Effect | Recovery / mitigation |
 |---|---|---|
 | Cube off or restarted | all devices unavailable | polls fail; the Cube is looked up by serial number (every 5 min) |
-| **Cube answers from its factory address `192.168.0.222`** (no DHCP lease yet) | 1.3.1 saved this unreachable address; the entry stayed in *retry* for good (observed 2026-11-20) | fixed in 1.3.2: an address is saved only if the data port answers there; the lookup also runs at setup |
+| **Cube answers from its factory address `192.0.2.1`** (no DHCP lease yet) | 1.3.1 saved this unreachable address; the entry stayed in *retry* for good (observed 2026-11-20) | fixed in 1.3.2: an address is saved only if the data port answers there; the lookup also runs at setup |
 | Cube got a new DHCP address | polls fail | found by serial number, saved, entry reloads |
 | MAX! app holds the single connection | a poll is refused | one repeat after 1 s (refused/reset only); timeouts are not repeated |
 | Poll and command overlap | one is refused | calls are serialised (see above) |
