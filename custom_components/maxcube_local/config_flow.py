@@ -198,17 +198,15 @@ class MaxCubeConfigFlow(ConfigFlow, domain=DOMAIN):
         """Handle a Cube found by the integration's own broadcast scan."""
         serial = discovery_info[CONF_CUBE_SERIAL]
         host = discovery_info[CONF_HOST]
-        # The broadcast reply is unauthenticated. Only a known entry can be redirected here, so
-        # check exactly that case: the device at the new address must report the claimed serial.
-        if self._entry_with_serial(serial) is not None:
-            try:
-                answering = await self.hass.async_add_executor_job(
-                    _try_connect, host, DEFAULT_PORT
-                )
-            except Exception:  # noqa: BLE001 - discovery is best effort
-                return self.async_abort(reason="cannot_connect")
-            if not answering or answering != serial:
-                return self.async_abort(reason="wrong_cube")
+        # The broadcast reply is unauthenticated, for a known Cube (it may be redirected) as well as
+        # for a new one (it would be offered under the claimed serial): the device at the announced
+        # address must report exactly that serial before the flow goes on.
+        try:
+            answering = await self.hass.async_add_executor_job(_try_connect, host, DEFAULT_PORT)
+        except Exception:  # noqa: BLE001 - discovery is best effort
+            return self.async_abort(reason="cannot_connect")
+        if not answering or answering != serial:
+            return self.async_abort(reason="wrong_cube")
         return await self._async_handle_discovery(serial, host)
 
     async def async_step_dhcp(self, discovery_info: DhcpServiceInfo) -> ConfigFlowResult:
