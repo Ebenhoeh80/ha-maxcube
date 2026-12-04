@@ -81,7 +81,7 @@ und warum. Zahlen sind gemessen, mit Datum und Methode angegeben. Letzte Aktuali
 | Fehler | Wirkung | Wiederherstellung / Abhilfe |
 |---|---|---|
 | Cube aus oder neu gestartet | alle Geräte nicht verfügbar | Polls schlagen fehl; der Cube wird über die Seriennummer gesucht (alle 5 min) |
-| **Cube antwortet von seiner Werksadresse `192.168.0.222`** (noch keine DHCP-Lease) | 1.3.1 speicherte diese unerreichbare Adresse; der Eintrag blieb dauerhaft in *retry* (beobachtet 2026-11-20) | behoben in 1.3.2: eine Adresse wird nur gespeichert, wenn dort der Datenport antwortet; die Suche läuft auch beim Setup |
+| **Cube antwortet von seiner Werksadresse `192.0.2.1`** (noch keine DHCP-Lease) | 1.3.1 speicherte diese unerreichbare Adresse; der Eintrag blieb dauerhaft in *retry* (beobachtet 2026-11-20) | behoben in 1.3.2: eine Adresse wird nur gespeichert, wenn dort der Datenport antwortet; die Suche läuft auch beim Setup |
 | Cube hat eine neue DHCP-Adresse | Polls schlagen fehl | über Seriennummer gefunden, gespeichert, Eintrag wird neu geladen |
 | MAX!-App hält die einzige Verbindung | ein Poll wird verweigert | eine Wiederholung nach 1 s (nur bei verweigertem/zurückgesetztem Zustand); Timeouts werden nicht wiederholt |
 | Poll und Befehl überlappen | einer wird verweigert | Aufrufe werden serialisiert (siehe oben) |

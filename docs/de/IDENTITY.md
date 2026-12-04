@@ -18,10 +18,10 @@ Installationen migriert wurden.
 | **Netzwerkadresse** | nur in `data["host"]` gespeichert | **nein**, sie sind Daten, keine Identität |
 
 Die Adresse eines Cube ändert sich: durch DHCP, einen neuen Router, und ein Cube, der ohne Lease
-startet, antwortet von seiner Werksadresse `192.168.0.222`. Vor 1.3.3 war die Adresse die Unique
+startet, antwortet von seiner Werksadresse `192.0.2.1`. Vor 1.3.3 war die Adresse die Unique
 ID und Teil des Titels, sodass jede solche Änderung die Identität brach (beobachtet am
-2026-11-20: der Eintrag behielt den Titel `MAX! Cube (192.168.10.60)`, obwohl er auf
-`192.168.0.222` zeigte).
+2026-11-20: der Eintrag behielt den Titel `MAX! Cube (192.0.2.2)`, obwohl er auf
+`192.0.2.1` zeigte).
 
 ## Regeln im Code
 

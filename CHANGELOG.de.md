@@ -311,7 +311,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **The Cube is found again after it was off or restarted.** A Cube that has no DHCP lease yet
-  answers the discovery broadcast from its factory address `192.168.0.222`. Version 1.3.1 saved that
+  answers the discovery broadcast from its factory address `192.0.2.1`. Version 1.3.1 saved that
   address, although it cannot be reached from the home network, and then stayed on it: the entry
   was stuck in *retry* and every device was unavailable. Now an address is only saved if the Cube's
   data port answers there, and the lookup by serial number also runs when Home Assistant starts or

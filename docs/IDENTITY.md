@@ -15,9 +15,9 @@ records what identifies what, the rules the code follows, and how existing insta
 | **Network address** | stored in `data["host"]` only | **no**, it is data, not identity |
 
 The address of a Cube changes: DHCP, a new router, and a Cube that starts without a lease answers from its
-factory address `192.168.0.222`. Before 1.3.3 the address was the unique id and part of the title, so
-every such change broke the identity (observed on 2026-11-20: the entry kept the title `MAX! Cube (192.168.10.60)`
-while it pointed at `192.168.0.222`).
+factory address `192.0.2.1`. Before 1.3.3 the address was the unique id and part of the title, so
+every such change broke the identity (observed on 2026-11-20: the entry kept the title `MAX! Cube (192.0.2.2)`
+while it pointed at `192.0.2.1`).
 
 ## Rules in the code
 
