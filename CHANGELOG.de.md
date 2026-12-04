@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Sollwert- und Modusbefehle adressieren das einzelne Thermostat (Kandidat für die Korrektur, mittlere Konfidenz).** Das Set-Temperatur-Telegramm nutzte RF-Flag `04`, das als Raumgruppenbefehl wirkt: Am 04.12.2026 verstellte es in mehreren Versuchen auch Thermostate anderer Räume. Das Telegramm nutzt jetzt Flag `00`, das das Gerät adressiert. Raum-ID und Modus-Bits bleiben unverändert, `MANUAL` bleibt also im Wert. Der Beleg ist eine kleine Stichprobe aus zwei Befehlen; siehe `docs/de/ENGINEERING.md`, Abschnitt 11.
+
 ### Documentation
 - **Gemessenes Steuerungsverhalten ist dokumentiert.** Messung vom 04.12.2026 (Büro und Wohnzimmer, alle Befehle auf die Ausgangswerte zurückgesetzt): Raumverbünde sind bestätigt (Thermostate im selben Raum folgen einander beim Sollwert nach 1 bis 3 min); Übersprechen über Raumgrenzen wurde in drei Fällen in einer Messreihe beobachtet (mittlere Konfidenz); Heizkörper-Thermostate liefern nach einem Sollwertbefehl 1 bis 3 min keinen Istwert. Die Ursache über Raumcodes ist eine nicht belegte Hypothese. Siehe `docs/de/ENGINEERING.md`, Abschnitt 11, und den Abschnitt Schreib-/Rücklesung der Protokollspezifikation. Das Laufzeitverhalten hat sich nicht geändert.
 - **Raumcode-Prüfung ist dokumentiert.** Eine nur lesende Prüfung vom 04.12.2026 verglich den Raumcode in der `C:`-Antwort jedes Geräts mit der Raumliste in `M:`: 0 Abweichungen bei 9 Heizkörper- und Wandthermostaten. Der frühere Befund von fünf abweichenden Geräten (25.11.2026) ist als historisch markiert; die Raumcode-Hypothese für das Übersprechen ist für den heutigen Stand widerlegt, die Ursache bleibt offen. `docs/de/ENGINEERING.md` Abschnitt 12 und `docs/de/RUNBOOK.md` beschreiben die Methode (eine kurze Verbindung, keine Befehle, 30 s Pause zwischen Verbindungen). Das Laufzeitverhalten hat sich nicht geändert.

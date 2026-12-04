@@ -62,8 +62,9 @@ Methode (nur lesend, keine Befehle senden):
 4. Jede Abweichung ist ein zu prüfender Befund, noch keine Ursache. Erst danach, falls nötig, das Gerät
    mit der MAX!-Software korrigieren und den Vergleich wiederholen. Die Korrektur darf nicht als dauerhaft
    verifiziert gelten.
-5. Gruppenadressierte Befehle **nicht** wegen dieser Abweichung auf ein
-   Telegramm je Gerät umstellen: Gruppenadressierung spart bewusst Funkbudget.
+5. Ändere die Adressierung wegen einer Abweichung allein **nicht**. Sollwertbefehle adressieren das einzelne
+   Gerät (Flag `00`). Das frühere Gruppen-Flag `04` hat Thermostate anderer Räume verstellt; siehe
+   `ENGINEERING.md`, Abschnitt 11.
 
 Wiederhole die Prüfung nach einem Cube-Neustart oder einem Wochenprogramm-Schreiben. Veröffentliche
 in Issues oder Pull Requests niemals Geräte-IDs, Funkadressen, IP-Adressen oder Seriennummern.

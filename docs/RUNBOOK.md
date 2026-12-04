@@ -57,8 +57,9 @@ Method (read-only, no commands sent):
    IDs in the `M:` list. Record the device by a placeholder such as `<serial>` in any shared note.
 4. Any mismatch is a finding to verify, not yet a cause. Only then, if needed, correct the device with
    the MAX! software and repeat the comparison. Do not treat the correction as permanently verified.
-5. Do **not** switch group-addressed commands to one telegram per device just
-   because of this: group addressing deliberately saves radio budget.
+5. Do **not** change the addressing because of a mismatch alone. Setpoint commands address the single
+   device (flag `00`). The earlier group flag `04` moved thermostats of other rooms; see
+   `ENGINEERING.md`, section 11.
 
 Repeat the check after a Cube restart or a weekly-programme write. Never publish device IDs,
 RF addresses, IP addresses or serial numbers in issues or pull requests.
