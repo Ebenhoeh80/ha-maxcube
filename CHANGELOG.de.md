@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_Noch keine Änderungen._
+### Documentation
+- **Gemessenes Steuerungsverhalten ist dokumentiert.** Messung vom 04.12.2026 (Büro und Wohnzimmer, alle Befehle auf die Ausgangswerte zurückgesetzt): Raumverbünde sind bestätigt (Thermostate im selben Raum folgen einander beim Sollwert nach 1 bis 3 min); Übersprechen über Raumgrenzen wurde in drei Fällen in einer Messreihe beobachtet (mittlere Konfidenz); Heizkörper-Thermostate liefern nach einem Sollwertbefehl 1 bis 3 min keinen Istwert. Die Ursache über Raumcodes ist eine nicht belegte Hypothese. Siehe `docs/de/ENGINEERING.md`, Abschnitt 11, und den Abschnitt Schreib-/Rücklesung der Protokollspezifikation. Das Laufzeitverhalten hat sich nicht geändert.
 
 ## [1.9.7] - 2026-12-03
 

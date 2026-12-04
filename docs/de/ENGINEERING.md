@@ -261,3 +261,29 @@ hatten, wodurch Sollwert-Befehle zwischen Räumen gekoppelt wurden. Das Korrigie
   daher `todo`.
 - **Runbook (P2-5):** `RUNBOOK.md` beschreibt den `C:`↔`M:`-Vergleich und die 60-s-Regel. Die
   `0x22`-Korrektur wurde einmal beobachtet; ihre Stabilität ist unverifiziert.
+
+## 11. Steuerungsverhalten: Raumverbünde, Übersprechen und Rücklesung (gemessen 04.12.2026)
+
+Methode: Messung am 04.12.2026 in Büro und Wohnzimmer. Jeder Befehl wurde danach auf den
+Ausgangswert zurückgesetzt, anschließend wurde der Endstand geprüft. Die Werte stammen aus dem
+regulären Poll des Cube und aus den Entitäten der Integration.
+
+- **Raumverbünde bestätigt (hohe Konfidenz, mehrfach gemessen):** Büro-Heizkörper-Thermostat und
+  Büro-Wandthermostat folgen einander nach 1 bis 3 min beim Sollwert. Die Wohnzimmer-Thermostate
+  (WZ links, WZ rechts) und das Wohnzimmer-Wandthermostat folgen einander ebenso.
+- **Übersprechen über Raumgrenzen (mittlere Konfidenz; drei Fälle, eine Messreihe, beide Richtungen):**
+  ein Büro-Befehl 19 → 19,5 °C brachte den Schlafzimmer-Thermostat nach ca. 2 min von 19 auf 19,5 °C;
+  nach der Rücksetzung stand er wieder auf 19 °C. Ein Wohnzimmer-Befehl (WZ links) 21 → 21,5 °C brachte
+  den Büro-Thermostat nach ca. 3 min auf 21,5 °C; nach der Rücksetzung stand er wieder auf 21 °C. Das
+  Büro-Wandthermostat blieb in beiden Fällen auf seinem Sollwert.
+- **Istwert hinkt dem Sollwertbefehl nach (hohe Konfidenz, mehrfach gemessen):** nach einem
+  Sollwertbefehl liefern die Heizkörper-Thermostate zunächst keinen Istwert (null) und erst 1 bis 3 min
+  später einen Wert. Das Wandthermostat und das Kinderzimmer-Thermostat melden ohne Befehl einen Istwert.
+  Das bestätigt die bestehende Dokumentation in Abschnitt 4 und der Protokollspezifikation.
+- **HYPOTHESE (nicht belegt):** das Übersprechen könnte von inkonsistenten Raumcodes zwischen der
+  `C:`-Konfiguration des Cube und seiner `M:`-Raumliste stammen (siehe Abschnitt 5, 25.11.2026). Die
+  Integration stellt die Raumzuordnung nicht als Attribut bereit; daher ist das aus Home Assistant
+  nicht prüfbar.
+
+Praktische Folge: die 60-s-Regel zwischen Raumänderungen beibehalten und bis zu ca. 3 min Wartezeit
+einplanen, bis ein Sollwert oder Istwert in Home Assistant bestätigt ist.
