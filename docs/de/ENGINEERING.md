@@ -141,10 +141,11 @@ zusätzlich Hassfest und HACS `validate` aus, beide grün für 1.8.5 (1.8.6 auss
 
 Lokal nicht verfügbar: SonarQube, Semgrep, py-spy und Scalene. Ein Live-Cube-Test war am
 2026-11-25 möglich: die Integration ist in HAOS geladen (Log-Level nach der Untersuchung jetzt
-`WARNING`), und rohe `s:`-Telegramme wurden im Log beobachtet. Es bestätigte, dass RF-Flag `04`
-einen Raum adressiert und dass fünf Geräte falsche interne Raum-IDs in ihrer `C:`-Konfiguration
+`WARNING`), und rohe `s:`-Telegramme wurden im Log beobachtet. Es zeigte, dass fünf Geräte falsche interne Raum-IDs in ihrer `C:`-Konfiguration
 hatten, wodurch Sollwert-Befehle zwischen Räumen gekoppelt wurden. Das Korrigieren dieser IDs mit
-`0x22` ist eine Cube-Konfigurationsänderung, kein Teil des Integrationscodes.
+`0x22` ist eine Cube-Konfigurationsänderung, kein Teil des Integrationscodes. Die Deutung von
+RF-Flag `04` als Raumadresse in diesem Abschnitt wurde am 04.12.2026 korrigiert: Flag `04` wirkt als
+Raumgruppenbefehl (Abschnitt 11).
 **Historisch (2026-11-25):** Das beschreibt den Stand dieses Tages. Die Raumcode-Prüfung vom
 2026-12-04 fand keine Abweichung (Abschnitt 12).
 
@@ -287,6 +288,16 @@ regulären Poll des Cube und aus den Entitäten der Integration.
   (siehe Abschnitt 5, 25.11.2026). Die Prüfung vom 04.12.2026 fand keine Abweichung; die Ursache liegt
   daher heute nicht hier. Die Integration stellt die Raumzuordnung nicht als Attribut bereit; daher ist
   das aus Home Assistant nicht prüfbar.
+
+- **Adressierungs-Flag (Kandidat für die Korrektur, mittlere Konfidenz):** bis 1.9.7 sendete der
+  Sollwertbefehl RF-Flag `04`. Am 04.12.2026 verstellte dieses Flag in mehreren Versuchen Thermostate
+  anderer Räume (2 bis 4 min später), was zu einem Raumgruppenbefehl passt. Der Befehl nutzt jetzt
+  Flag `00`, das nur das einzelne Gerät adressiert. Raum-ID und Modus-Anteil bleiben im Wert: `MANUAL`
+  (1 << 6) muss bleiben, weil ein Test mit Modus 0 das Gerät auf Automatik gesetzt hat. Der Beleg ist
+  klein: zwei Befehle mit Flag `00` (Büro auf 17 °C, Schlafzimmer auf 19,5 °C). Der Cube nahm beide an,
+  das Zielgerät übernahm den Wert, und kein anderer Raum änderte seinen Sollwert in 6 min nach der
+  Wiederverbindung. Das ist ein Kandidat, keine belegte Korrektur; vor einer Bewertung als gelöst ist
+  eine längere Messreihe nötig.
 
 Praktische Folge: die 60-s-Regel zwischen Raumänderungen beibehalten und bis zu ca. 3 min Wartezeit
 einplanen, bis ein Sollwert oder Istwert in Home Assistant bestätigt ist.

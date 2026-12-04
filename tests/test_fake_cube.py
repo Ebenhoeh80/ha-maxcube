@@ -339,8 +339,16 @@ def test_a_change_between_two_polls_arrives(cube: FakeCube) -> None:
 def test_a_radio_command_is_sent_and_answered(cube: FakeCube) -> None:
     linked = connect(cube)
     assert linked.set_mode(device_at(linked, "0A1B01"), MODE_AUTO) is True
-    # Set-temperature command: flags 0000 0440 0000, RF address, room 01, target 00 (auto).
-    assert cube.radio_messages == ["000440000000" + "0A1B01" + "01" + "00"]
+    # Set-temperature command: flag 00 (single device), RF address, room 01, target 00 (auto).
+    assert cube.radio_messages == ["000040000000" + "0A1B01" + "01" + "00"]
+
+
+def test_a_setpoint_command_addresses_the_device_and_keeps_manual_mode(cube: FakeCube) -> None:
+    linked = connect(cube)
+    assert linked.set_temperature_mode(device_at(linked, "0A1B01"), 21.5, MODE_MANUAL) is True
+    # 21.5 * 2 = 43, plus MANUAL (1 << 6 = 64) = 107 = 0x6B.
+    assert cube.radio_messages[-1] == "000040000000" + "0A1B01" + "01" + f"{int(21.5 * 2) + 64:02X}"
+    assert cube.radio_messages[-1][-2:] == "6B"
 
 
 def test_the_programme_of_a_thermostat_is_read_from_the_c_line() -> None:

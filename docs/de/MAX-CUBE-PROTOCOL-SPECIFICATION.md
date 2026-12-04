@@ -355,6 +355,12 @@ Mode:
 | 2 | Vacation |
 | 3 | Boost |
 
+Flag-Bytes bestimmen die Adressierung: `000440000000` (Flag `04`) wirkt als Raumgruppenbefehl und erreicht alle
+Thermostate mit dieser Raum-ID; `000040000000` (Flag `00`) adressiert das einzelne Gerät. Die Integration nutzt
+in der nicht veröffentlichten Version Flag `00` (Kandidat für die Korrektur, mittlere Konfidenz: zwei Befehle
+in einer kleinen Stichprobe, kein anderer Raum änderte sich in 6 min; siehe `ENGINEERING.md`, Abschnitt 11).
+Die Modus-Bits bleiben im Wert, zum Beispiel 21,5 °C Manuell ist 43 + 64 = 107 (`6B`).
+
 ### Programm
 
 Ein 16-Bit Wort besteht aus:
@@ -413,7 +419,7 @@ Wohnzimmer; beide Reihen auf die Ausgangswerte zurückgesetzt):
 - nach einem Sollwertbefehl meldet das Heizkörper-Thermostat ohne Istwert (null) für 1 bis 3 min, danach
   einen Wert; Wand- und Kinderzimmer-Thermostat melden ohne Befehl einen Wert;
 - ein Sollwertbefehl kann den Sollwert eines Thermostats in einem anderen Raum verändern (drei Fälle,
-  eine Messreihe, beide Richtungen; mittlere Konfidenz). Die Ursache ist unbekannt; eine Raumcode-
+  eine Messreihe, beide Richtungen; mittlere Konfidenz). Ein Kandidat ist das Gruppen-Flag `04` (siehe Ausgehende Radiobefehle); eine Raumcode-
   Abweichung zwischen `C:` und `M:` ist nur eine Hypothese. Siehe `ENGINEERING.md`, Abschnitt 11.
 
 **Vertrauen:** hoch für das Implementierungsverhalten und die Istwert-Lücke; mittel für das physische

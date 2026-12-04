@@ -130,9 +130,10 @@ both green for 1.8.5 (1.8.6 pending).
 
 Not available locally: SonarQube, Semgrep, py-spy and Scalene. A live Cube test was possible on
 2026-11-25: the integration is loaded in HAOS (log level now `WARNING` after the investigation), and raw `s:` telegrams were observed
-in the log. It confirmed that RF flag `04` addresses a room and that five devices had wrong internal
-room IDs in their `C:` configuration, which coupled setpoint commands between rooms. Correcting those
-IDs with `0x22` is a Cube configuration change, not part of the integration code.
+in the log. It showed that five devices had wrong internal room IDs in their `C:` configuration, which coupled
+setpoint commands between rooms. Correcting those IDs with `0x22` is a Cube configuration change, not
+part of the integration code. The reading of flag `04` as a room address in this section was corrected
+on 2026-12-04: flag `04` acts as a room group command (section 11).
 **Historical (2026-11-25):** this describes the state of that day. The room-code check of 2026-12-04
 found no mismatch (section 12).
 
@@ -259,6 +260,15 @@ and the integration's entities.
   inconsistent room codes between the Cube's `C:` configuration and its `M:` room list (see section 5,
   2026-11-25). The check of 2026-12-04 found no mismatch, so this is not the cause today. The integration
   does not expose the room assignment as an attribute, so this cannot be checked from Home Assistant.
+
+- **Addressing flag (candidate fix, medium confidence):** up to 1.9.7 the set-temperature command used RF
+  flag `04`. On 2026-12-04 that flag moved thermostats of other rooms in several attempts (2 to 4 min
+  later), which fits a room group command. The command now uses flag `00`, which addresses the single
+  device. The room ID and the mode bits stay in the value: `MANUAL` (1 << 6) must stay, because a test
+  with mode 0 switched the device to automatic. Evidence is small: two commands with flag `00` (office to
+  17 °C, bedroom to 19.5 °C). The Cube accepted both, each target took its value, and no other room changed
+  its setpoint within 6 min after reconnection. This is a candidate, not a proven fix; a longer series is
+  needed before the cross-talk counts as solved.
 
 Practical consequence: keep the 60 s rule between room changes, and expect up to about 3 min before a
 setpoint or actual temperature is confirmed in Home Assistant.

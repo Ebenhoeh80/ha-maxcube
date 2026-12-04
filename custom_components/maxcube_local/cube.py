@@ -219,8 +219,9 @@ class MaxCubeWithStatus(MaxCube):
             else temperature
         )
         value = int(resolved_temperature * 2) + (resolved_mode << 6)
+        # Flag 00 addresses this device; flag 04 acts as a room group command.
         message = (
-            "000440000000"
+            "000040000000"
             + thermostat.rf_address.upper()
             + f"{thermostat.room_id:02X}"
             + f"{value:02X}"
@@ -247,7 +248,7 @@ class MaxCubeWithStatus(MaxCube):
         )
         value = int(temperature * 2) + (mode << 6)
         message = (
-            "000440000000"
+            "000040000000"
             + thermostat.rf_address.upper()
             + f"{thermostat.room_id:02X}"
             + f"{value:02X}"

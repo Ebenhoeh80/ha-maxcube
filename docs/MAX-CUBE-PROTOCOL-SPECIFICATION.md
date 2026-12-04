@@ -565,6 +565,12 @@ Command `82` changes what a wall thermostat displays:
 
 The integration cannot confirm the currently shown mode by readback.
 
+Flag bytes select the addressing: `000440000000` (flag `04`) acts as a room group command and reaches all
+thermostats with that room ID; `000040000000` (flag `00`) addresses the single device. The integration uses
+flag `00` in the unreleased version (candidate fix, medium confidence: two commands in a small sample, no
+other room changed within 6 minutes; see `ENGINEERING.md`, section 11). The mode bits stay in the value,
+for example 21.5 °C in Manual is 43 + 64 = 107 (`6B`).
+
 ### Weekly programme
 
 Command `10` writes a day. A 16-bit temperature/time word is:
@@ -675,7 +681,7 @@ both series restored to their starting values):
 - after a setpoint command, the radiator thermostat reports no actual temperature (null) for 1 to 3 min,
   then a value; the wall and children's-room thermostats report one without a command;
 - a setpoint command can change the setpoint of a thermostat in another room (three cases, one series,
-  both directions; medium confidence). The cause is unknown; a room-code mismatch between `C:` and `M:`
+  both directions; medium confidence). A candidate cause is the group flag `04` (see Outgoing radio commands); a room-code mismatch between `C:` and `M:`
   is a hypothesis only. See `ENGINEERING.md`, section 11.
 
 **Trust:** high for implementation behavior and the actual-temperature gap; medium for physical radio
