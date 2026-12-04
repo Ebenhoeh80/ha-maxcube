@@ -666,7 +666,20 @@ A manual registry deletion stays available while the list is untrusted.
 - commands are merged for 2 s to avoid rapid stale snapshots;
 - the Cube may take several seconds to reflect a command.
 
-**Trust:** high for implementation behavior, medium for physical radio timing.
+Observed behaviour after a command (2026-11-25, one thermostat, and 2026-12-04, office and living room;
+both series restored to their starting values):
+
+- a setpoint change is visible in the read-back after about 2 s to 4 s on 2026-11-25, but on
+  2026-12-04 the radiator thermostats needed about 1 to 3 min for the setpoint and the actual temperature
+  to appear in the regular poll;
+- after a setpoint command, the radiator thermostat reports no actual temperature (null) for 1 to 3 min,
+  then a value; the wall and children's-room thermostats report one without a command;
+- a setpoint command can change the setpoint of a thermostat in another room (three cases, one series,
+  both directions; medium confidence). The cause is unknown; a room-code mismatch between `C:` and `M:`
+  is a hypothesis only. See `ENGINEERING.md`, section 11.
+
+**Trust:** high for implementation behavior and the actual-temperature gap; medium for physical radio
+timing and for cross-room effects.
 
 ---
 

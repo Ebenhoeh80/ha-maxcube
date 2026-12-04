@@ -234,3 +234,28 @@ IDs with `0x22` is a Cube configuration change, not part of the integration code
   is **not yet wired into the coordinator**. `async-dependency` therefore remains `todo`.
 - **Runbook (P2-5):** `RUNBOOK.md` documents the `C:`↔`M:` comparison and the 60 s rule. The
   `0x22` correction was observed once; its stability is unverified.
+
+## 11. Control behaviour: room coupling, cross-talk and read-back delay (measured 2026-12-04)
+
+Method: bench test on 2026-12-04 in the office and the living room. Each command was reset to its
+starting value afterwards, and the final state was checked. Values come from the Cube's regular poll
+and the integration's entities.
+
+- **Room coupling confirmed (high confidence, repeated):** the office radiator thermostat and the office
+  wall thermostat follow each other's setpoint after 1 to 3 min. The living-room thermostats (WZ left,
+  WZ right) and the living-room wall thermostat follow each other in the same way.
+- **Cross-talk across room boundaries (medium confidence; three cases, one series, both directions):**
+  an office command of 19 → 19.5 °C moved the bedroom thermostat from 19 to 19.5 °C after about 2 min;
+  after the reset it returned to 19 °C. A living-room command (WZ left) of 21 → 21.5 °C moved the office
+  thermostat to 21.5 °C after about 3 min; after the reset it returned to 21 °C. The office wall
+  thermostat kept its setpoint in both cases.
+- **Actual temperature lags a setpoint command (high confidence, repeated):** after a setpoint command the
+  radiator thermostats first report no actual temperature (null) and deliver a value only 1 to 3 min
+  later. The wall thermostat and the children's-room thermostat report an actual temperature without any
+  command. This confirms the existing documentation in section 4 and the protocol specification.
+- **HYPOTHESIS (not proven):** the cross-talk may come from inconsistent room codes between the Cube's
+  `C:` configuration and its `M:` room list (see section 5, 2026-11-25). The integration does not expose
+  the room assignment as an attribute, so this cannot be checked from Home Assistant.
+
+Practical consequence: keep the 60 s rule between room changes, and expect up to about 3 min before a
+setpoint or actual temperature is confirmed in Home Assistant.

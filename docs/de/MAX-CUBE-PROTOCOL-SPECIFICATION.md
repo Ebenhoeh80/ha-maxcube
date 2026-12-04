@@ -404,6 +404,21 @@ M-Stabilität:
 - Schreib-Rücklese invalidiert den Stabilitätszähler;
 - ein leerer oder fragmentierter M-Frame setzt ihn zurück.
 
+Beobachtetes Verhalten nach einem Befehl (25.11.2026, ein Thermostat, und 04.12.2026, Büro und
+Wohnzimmer; beide Reihen auf die Ausgangswerte zurückgesetzt):
+
+- eine Sollwertänderung ist am 25.11.2026 nach ca. 2 s bis 4 s in der Rücklesung sichtbar; am
+  04.12.2026 brauchten die Heizkörper-Thermostate dagegen ca. 1 bis 3 min, bis Sollwert und Istwert im
+  regulären Poll erschienen;
+- nach einem Sollwertbefehl meldet das Heizkörper-Thermostat ohne Istwert (null) für 1 bis 3 min, danach
+  einen Wert; Wand- und Kinderzimmer-Thermostat melden ohne Befehl einen Wert;
+- ein Sollwertbefehl kann den Sollwert eines Thermostats in einem anderen Raum verändern (drei Fälle,
+  eine Messreihe, beide Richtungen; mittlere Konfidenz). Die Ursache ist unbekannt; eine Raumcode-
+  Abweichung zwischen `C:` und `M:` ist nur eine Hypothese. Siehe `ENGINEERING.md`, Abschnitt 11.
+
+**Vertrauen:** hoch für das Implementierungsverhalten und die Istwert-Lücke; mittel für das physische
+Funk-Timing und für Effekte über Räume hinweg.
+
 ## Fehlerhandling und Recovery
 
 | Fehler | Recovery |
