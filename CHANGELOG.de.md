@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.8] - 2026-12-04
+
 ### Fixed
 - **Sollwert- und Modusbefehle adressieren das einzelne Thermostat (Kandidat für die Korrektur, mittlere Konfidenz).** Das Set-Temperatur-Telegramm nutzte RF-Flag `04`, das als Raumgruppenbefehl wirkt: Am 04.12.2026 verstellte es in mehreren Versuchen auch Thermostate anderer Räume. Das Telegramm nutzt jetzt Flag `00`, das das Gerät adressiert. Raum-ID und Modus-Bits bleiben unverändert, `MANUAL` bleibt also im Wert. Der Beleg ist eine kleine Stichprobe aus zwei Befehlen; siehe `docs/de/ENGINEERING.md`, Abschnitt 11.
 
