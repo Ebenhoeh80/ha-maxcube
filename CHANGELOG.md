@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.9] - 2026-12-04
+
+### Fixed
+- **A discovered Cube is verified before it is offered.** The integration's own broadcast scan is unauthenticated, so an announcement can name a serial that the device at that address does not report. Every discovery now connects once and compares the reported serial with the announced one, both for a known Cube that is being redirected and for a new one. A mismatch aborts with `wrong_cube` instead of creating an entry for the wrong device.
+
+### Documentation
+- LAN addresses in the documentation are replaced with TEST-NET placeholders (`192.0.2.0/24`). No runtime behaviour changed.
+
 ## [1.9.8] - 2026-12-04
 
 ### Fixed

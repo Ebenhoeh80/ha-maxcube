@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.9] - 2026-12-04
+
+### Behoben
+- **Ein gefundener Cube wird vor dem Angebot geprüft.** Der eigene Broadcast-Scan der Integration ist nicht authentifiziert; eine Ankündigung kann daher eine Seriennummer nennen, die das Gerät an dieser Adresse nicht meldet. Jede Discovery verbindet sich jetzt einmal und vergleicht die gemeldete mit der angekündigten Seriennummer – sowohl bei einem bekannten Cube, der umgeleitet wird, als auch bei einem neuen. Bei Abweichung bricht der Flow mit `wrong_cube` ab, statt einen Eintrag für das falsche Gerät anzulegen.
+
+### Dokumentation
+- LAN-Adressen in der Dokumentation sind durch TEST-NET-Platzhalter (`192.0.2.0/24`) ersetzt. Kein Laufzeitverhalten geändert.
+
 ## [1.9.8] - 2026-12-04
 
 ### Fixed
