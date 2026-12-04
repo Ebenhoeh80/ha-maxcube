@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.8] - 2026-12-04
+
 ### Fixed
 - **Setpoint and mode commands address the single thermostat (candidate fix, medium confidence).** The set-temperature telegram used RF flag `04`, which acts as a room group command: on 2026-12-04 it also changed thermostats of other rooms in several attempts. The telegram now uses flag `00`, which addresses the device. The room ID and the mode bits are unchanged, so `MANUAL` stays in the value. The evidence is a small sample of two commands; see `docs/ENGINEERING.md`, section 11.
 
