@@ -18,7 +18,7 @@ from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.maxcube_local.const import DOMAIN
 from custom_components.maxcube_local.coordinator import MaxCubeCoordinator
-from custom_components.maxcube_local.schedule import ScheduleError
+from custom_components.maxcube_local.schedule import WEEK_DAYS, ScheduleError
 
 from .conftest import RADIATOR, FakeCube
 
@@ -123,6 +123,33 @@ async def test_an_unchanged_mode_does_not_use_radio(
     await hass.async_block_till_done()
 
     assert len(cube.temperature_modes) == commands
+
+
+async def test_automatic_mode_shows_the_programmed_setpoint_instead_of_the_cubes_zero(
+    hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube
+) -> None:
+    """In automatic mode the Cube reports 0 °C; the entity shows what the weekly programme sets now."""
+    device = cube.devices[0]
+    device.mode = MAX_DEVICE_MODE_AUTOMATIC
+    device.target_temperature = 0.0
+    device.schedule = {day: [{"until": "24:00", "temp": 19.0}] for day in WEEK_DAYS}
+    await _setup(hass, config_entry)
+
+    state = hass.states.get(_entity_id(hass))
+    assert state.state == HVACMode.AUTO
+    assert state.attributes["temperature"] == 19.0
+
+
+async def test_automatic_mode_without_a_programme_shows_no_setpoint_instead_of_zero(
+    hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube
+) -> None:
+    device = cube.devices[0]
+    device.mode = MAX_DEVICE_MODE_AUTOMATIC
+    device.target_temperature = 0.0
+    device.schedule = {}
+    await _setup(hass, config_entry)
+
+    assert hass.states.get(_entity_id(hass)).attributes["temperature"] is None
 
 
 @pytest.mark.parametrize(("given", "sent"), [(21.4, 21.5), (21.9, 22.0)])

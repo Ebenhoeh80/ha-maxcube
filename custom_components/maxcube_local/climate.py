@@ -232,10 +232,21 @@ class MaxCubeClimate(MaxCubeEntity, ClimateEntity):
         return temp if temp else None
 
     def _target_temperature(self) -> float | None:
-        """Return the target, showing a just-sent setpoint until the Cube confirms it."""
+        """Return the target, showing a just-sent setpoint until the Cube confirms it.
+
+        In automatic mode the Cube reports a setpoint of 0 °C, which is no temperature the thermostat
+        is heading for. The setpoint of the weekly programme is shown instead, the same value that
+        ``scheduled_temperature`` gives as an attribute. Without a programme, a 0 is shown as unknown.
+        """
         if self._pending_temperature is not None:
             return self._pending_temperature
-        return self._device_state.target_temperature
+        state = self._device_state
+        if state.mode == MAX_DEVICE_MODE_AUTOMATIC:
+            scheduled = scheduled_temperature(schedule_as_dict(self._schedule), dt_util.now())
+            if scheduled is not None:
+                return scheduled
+            return state.target_temperature or None
+        return state.target_temperature
 
     if _NATIVE_TEMPERATURES:
 
