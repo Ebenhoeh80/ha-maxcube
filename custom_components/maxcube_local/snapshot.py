@@ -21,7 +21,7 @@ from maxcube.device import (
     MaxDevice,
 )
 
-from .linkstatus import DeviceStatus, LinkStatusMaxCube
+from .linkstatus import DeviceStatus, LinkLossState, LinkLossWatch, LinkStatusMaxCube
 
 # The weekly programme of a thermostat: per day (in the order of the programme) its setpoints as
 # ``(until "HH:MM", temperature)``. A tuple, so that nothing can change it after the poll.
@@ -90,6 +90,7 @@ class CubeSnapshot:
     queue_status: int | None = None
     pending_telegrams: int = 0
     rejected_commands: int = 0
+    link_loss: LinkLossState = LinkLossState()
 
     def device(self, rf_address: str) -> DeviceState:
         """Return the state of one device; a device that is not in this snapshot is unknown."""
@@ -103,16 +104,23 @@ def take_snapshot(
     cube: LinkStatusMaxCube,
     stale_after: float,
     held_battery: Callable[[str, bool], bool],
+    link_watch: LinkLossWatch | None = None,
 ) -> CubeSnapshot:
     """Copy the values of the library objects; call it in the executor, right after a poll.
 
     ``held_battery(rf_address, raw_low)`` returns the low-battery state to show (the coordinator
     feeds its ``BatteryHold`` with it, so it is called once per device and poll, in order).
+    ``link_watch`` is fed with the link flags of this poll (it keeps the poll before for comparison).
 
     The stale flag of a device is decided at this moment (``stale_after`` seconds after the last
     frame of that device). While the Cube cannot be read, the snapshot of the last successful poll
     stays in place: the entities are unavailable then, and their stale flags are not updated.
     """
+    link_loss = LinkLossState()
+    if link_watch is not None:
+        link_loss = link_watch.update(
+            getattr(cube, "initialized", {}), getattr(cube, "raw_flags", {})
+        )
     devices: dict[str, DeviceState] = {}
     for device in cube.devices:
         rf_address = device.rf_address
@@ -136,6 +144,7 @@ def take_snapshot(
         queue_status=queue.get("status"),
         pending_telegrams=counts.get("pending", 0),
         rejected_commands=log.rejected_count if log is not None else 0,
+        link_loss=link_loss,
     )
 
 

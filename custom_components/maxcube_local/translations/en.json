@@ -273,6 +273,10 @@
     "m_message_missing": {
       "title": "MAX! Cube sends no device list",
       "description": "The Cube does not send its list of rooms and devices. The integration uses the last list it saved. Room and device names, and devices paired since then, are taken over only after a valid answer. The cause is unknown; restarting the Cube (disconnect its power supply for 10 seconds) or the MAX! software may help. The hint goes away by itself as soon as the Cube sends a valid list."
+    },
+    "link_status_lost": {
+      "title": "MAX! Cube lost the link status of several thermostats",
+      "description": "{title} reported at the same time that several MAX! thermostats no longer have an initialised radio link. In the cases observed, the Cube then reported those thermostats in automatic mode with a setpoint of 0 °C, and it sometimes did not answer for 7 to 42 minutes afterwards. The integration does not change any thermostat. Check each thermostat by hand (its display, its valve and its setpoint) and set it again if needed. If the Cube stays silent, restart it at the device (disconnect its power supply for 10 seconds). The hint goes away by itself once all devices report their link status again."
     }
   }
 }
