@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.10] - 2026-12-05
+
 ### Hinzugefügt
 - **Ein cubeweiter Verlust des Funkstatus wird erkannt und gemeldet.** Verlieren im selben Abruf mindestens drei Geräte ihr `initialized`-Bit oder liest jedes Gerät, das Flags sendet, `0000`, schreibt die Integration eine Warnung ins Log und zeigt den Reparaturhinweis *MAX! Cube hat den Funkstatus mehrerer Thermostate verloren*. Der Hinweis verschwindet von selbst, sobald alle Geräte wieder ihren Funkstatus melden. Die Integration ändert in diesem Fall kein Thermostat. Siehe `docs/de/RUNBOOK.md`, Abschnitt „Verlust des Funkstatus“.
 

@@ -2,7 +2,7 @@
 
 **Status:** Technical reference — living document
 
-**Version:** 1.9.6
+**Version:** 1.9.10
 
 **Date:** 2026-12-03
 **Language:** English; German counterpart: [MAX-CUBE-PROTOCOL-SPECIFICATION.de.md](de/MAX-CUBE-PROTOCOL-SPECIFICATION.md)

@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.10] - 2026-12-05
+
 ### Added
 - **A Cube-wide loss of the link status is detected and reported.** When at least three devices lose their `initialized` bit in the same poll, or every device that sends flags reads `0000`, the integration writes one warning to the log and shows the repair hint *MAX! Cube lost the link status of several thermostats*. The hint clears by itself once all devices report their link status again. The integration changes no thermostat in this case. See `docs/RUNBOOK.md`, section "Link-status loss".
 
