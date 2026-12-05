@@ -800,6 +800,15 @@ async def test_the_reboot_button_sends_a_datagram_and_survives_a_network_error(
     assert sock.return_value.close.called
 
 
+async def test_no_reboot_button_without_a_valid_serial_number(
+    hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube
+) -> None:
+    cube.serial = ""
+    await _setup(hass, config_entry)
+    assert er.async_get(hass).async_get_entity_id("button", DOMAIN, f"{CUBE_SERIAL}_reboot") is None
+    assert er.async_get(hass).async_get_entity_id("button", DOMAIN, "_reboot") is None
+
+
 async def test_a_serial_of_the_wrong_length_is_not_sent(
     hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube
 ) -> None:

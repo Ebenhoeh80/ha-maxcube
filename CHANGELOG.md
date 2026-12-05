@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **The reboot button is created only with a valid serial number.** The reboot datagram is addressed by the serial number. Without a valid one, the button is no longer created, so no entity without an identity is registered.
+
+### Documentation
+- **Identity checks documented.** `docs/ENGINEERING.md`, section 14, describes the verification of discovery candidates (since 1.9.9, issue #67) and the rule for the reboot button. New tests cover an unanswered discovery candidate and a Cube without a valid serial number.
+
 ## [1.9.10] - 2026-12-05
 
 ### Added

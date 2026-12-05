@@ -328,3 +328,14 @@ Open points:
 - The cause on the Cube side. The warning and the repair hint make the next events countable.
 - Whether the events recur, and how often. The hint is shown in Home Assistant, the warning in the log.
 - Whether an automatic restore of the setpoints is worth doing. It is not, until the cause is known.
+
+## 14. Identity checks for discovery and the reboot button (Unreleased)
+
+- **Discovery candidates are verified.** Broadcast replies are not authenticated. Every candidate from the
+  integration's scan or from DHCP connects once and must report the announced serial number. A mismatch
+  aborts with `wrong_cube`; no answer aborts with `cannot_connect`. No entry is created for an unverified
+  serial, and no confirmation form is shown. The rule has applied since 1.9.9 (issue #67, closed by #68);
+  the tests in `tests_ha/test_identity.py` cover the unknown serial, the matching serial and the error path.
+- **The reboot button needs a valid serial number.** The reboot datagram carries the serial number, so the
+  button is created only when the Cube reports one that passes `discovery.is_valid_serial`. Otherwise no
+  button is created (`tests_ha/test_integration.py`).

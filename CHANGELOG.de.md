@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Behoben
+- **Der Reboot-Button wird nur mit gültiger Seriennummer angelegt.** Das Reboot-Datagramm wird über die Seriennummer adressiert. Ohne gültige Seriennummer wird der Button nicht mehr angelegt, damit keine Entität ohne Identität registriert wird.
+
+### Dokumentation
+- **Identitätsprüfungen dokumentiert.** `docs/de/ENGINEERING.md`, Abschnitt 14, beschreibt die Prüfung der Discovery-Kandidaten (seit 1.9.9, Issue #67) und die Regel für den Reboot-Button. Neue Tests decken einen nicht antwortenden Discovery-Kandidaten und einen Cube ohne gültige Seriennummer ab.
+
 ## [1.9.10] - 2026-12-05
 
 ### Hinzugefügt

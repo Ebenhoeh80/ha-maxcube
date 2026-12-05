@@ -362,3 +362,15 @@ Offene Punkte:
 - Ob die Ereignisse wiederkehren und wie oft. Der Hinweis erscheint in Home Assistant, die Warnung im Log.
 - Ob ein automatisches Wiederherstellen der Sollwerte sinnvoll ist. Solange die Ursache unbekannt ist,
   nicht.
+
+## 14. Identitätsprüfungen für Discovery und Reboot-Button (Unreleased)
+
+- **Discovery-Kandidaten werden geprüft.** Broadcast-Antworten sind nicht authentifiziert. Jeder Kandidat aus
+  dem eigenen Scan der Integration oder aus DHCP verbindet sich einmal und muss die angekündigte
+  Seriennummer melden. Bei Abweichung bricht der Flow mit `wrong_cube` ab, ohne Antwort mit
+  `cannot_connect`. Für eine ungeprüfte Seriennummer entsteht kein Eintrag und kein Bestätigungsformular.
+  Die Regel gilt seit 1.9.9 (Issue #67, geschlossen durch #68); die Tests in `tests_ha/test_identity.py`
+  decken unbekannte, passende Seriennummer und den Fehlerpfad ab.
+- **Der Reboot-Button braucht eine gültige Seriennummer.** Das Reboot-Datagramm enthält die Seriennummer. Der
+  Button wird nur angelegt, wenn der Cube eine meldet, die `discovery.is_valid_serial` besteht. Sonst entsteht
+  kein Button (`tests_ha/test_integration.py`).
