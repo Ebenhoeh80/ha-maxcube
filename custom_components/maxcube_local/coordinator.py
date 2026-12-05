@@ -289,13 +289,7 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
             self._raise_if_shutting_down()
             self._sync_device_names(snapshot)
             self._apply_stable_device_confirmation(snapshot)
-            if snapshot.link_loss.started:
-                _LOGGER.warning(
-                    "The MAX! Cube reports the link status of %d devices as lost at the same time. "
-                    "Check the thermostats by hand; the integration does not change them. "
-                    "See the repair hint of the integration",
-                    len(snapshot.link_loss.devices),
-                )
+            self._log_link_loss(snapshot)
             return snapshot
         except WrongCubeError as err:
             if await self._async_rediscover():
@@ -350,6 +344,16 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
             if device is None or device.name_by_user is not None or device.name == state.name:
                 continue
             registry.async_update_device(device.id, name=state.name)
+
+    def _log_link_loss(self, snapshot: CubeSnapshot) -> None:
+        """Log one warning when a Cube event of lost link status opens (not once per device)."""
+        if snapshot.link_loss.started:
+            _LOGGER.warning(
+                "The MAX! Cube reports the link status of %d devices as lost at the same time. "
+                "Check the thermostats by hand; the integration does not change them. "
+                "See the repair hint of the integration",
+                len(snapshot.link_loss.devices),
+            )
 
     def _remember_m_message(self, cube: LinkStatusMaxCube) -> None:
         """Count the polls without a readable M message and save a new one when it changes.

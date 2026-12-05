@@ -199,17 +199,24 @@ class LinkLossWatch:
 
     def update(self, initialized: Mapping[str, bool], raw_flags: Mapping[str, str]) -> LinkLossState:
         """Feed the link flags of one successful poll and return the state after it."""
-        dropped = {
-            rf_address
-            for rf_address, ok in initialized.items()
-            if not ok and self._previous.get(rf_address) is True
-        }
-        zero = {rf_address for rf_address, raw in raw_flags.items() if raw == _ZERO_FLAGS}
-        all_zero = len(zero) >= self._minimum and len(zero) == len(raw_flags)
-        started = not self._lost and (len(dropped) >= self._minimum or all_zero)
-        if started:
-            self._lost = frozenset((dropped | zero) if all_zero else dropped)
+        opened = None if self._lost else self._opening_devices(initialized, raw_flags)
+        if opened is not None:
+            self._lost = opened
         else:
             self._lost = frozenset(a for a in self._lost if initialized.get(a) is not True)
         self._previous = dict(initialized)
-        return LinkLossState(active=bool(self._lost), started=started, devices=self._lost)
+        return LinkLossState(
+            active=bool(self._lost), started=opened is not None, devices=self._lost
+        )
+
+    def _opening_devices(
+        self, initialized: Mapping[str, bool], raw_flags: Mapping[str, str]
+    ) -> frozenset[str] | None:
+        """Return the devices that open an event in this poll, or ``None`` if none does."""
+        dropped = {a for a, ok in initialized.items() if not ok and self._previous.get(a) is True}
+        zero = {a for a, raw in raw_flags.items() if raw == _ZERO_FLAGS}
+        if len(zero) >= self._minimum and len(zero) == len(raw_flags):
+            return frozenset(dropped | zero)
+        if len(dropped) >= self._minimum:
+            return frozenset(dropped)
+        return None
