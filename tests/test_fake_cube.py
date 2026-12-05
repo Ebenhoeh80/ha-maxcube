@@ -27,7 +27,7 @@ from maxcube.device import (
 from maxcube.windowshutter import MaxWindowShutter
 from maxcube_local import cube as cube_module
 from maxcube_local import schedule
-from maxcube_local.linkstatus import LinkStatusMaxCube
+from maxcube_local.linkstatus import LinkLossWatch, LinkStatusMaxCube
 
 STALE_AFTER = 90.0
 
@@ -349,6 +349,86 @@ def test_a_setpoint_command_addresses_the_device_and_keeps_manual_mode(cube: Fak
     # 21.5 * 2 = 43, plus MANUAL (1 << 6 = 64) = 107 = 0x6B.
     assert cube.radio_messages[-1] == "000040000000" + "0A1B01" + "01" + f"{int(21.5 * 2) + 64:02X}"
     assert cube.radio_messages[-1][-2:] == "6B"
+
+
+@pytest.mark.parametrize(("temperature", "value"), [(5.0, "4A"), (17.0, "62"), (21.5, "6B"), (30.0, "7C")])
+def test_the_manual_mode_bit_is_64_plus_twice_the_temperature(
+    cube: FakeCube, temperature: float, value: str
+) -> None:
+    linked = connect(cube)
+    assert linked.set_temperature_mode(device_at(linked, "0A1B01"), temperature, MODE_MANUAL)
+    assert cube.radio_messages[-1][-2:] == value
+    # The Cube reads the same mode and setpoint back from the value.
+    reread = device_at(connect(cube), "0A1B01")
+    assert (reread.mode, reread.target_temperature) == (MODE_MANUAL, temperature)
+
+
+def send_radio(fake: FakeCube, message: str) -> None:
+    """Send one radio telegram (hex) the way the integration does (``s:``) and wait for the answer."""
+    payload = base64.b64encode(bytes.fromhex(message)).decode("ascii")
+    with socket.create_connection(("127.0.0.1", fake.port), timeout=5) as sock:
+        sock.sendall(f"s:{payload}\r\n".encode("ascii"))
+        answer = b""
+        while b"S:" not in answer:
+            chunk = sock.recv(4096)
+            if not chunk:
+                break
+            answer += chunk
+
+
+def test_a_single_device_command_leaves_the_other_thermostats_of_its_room_alone(
+    cube: FakeCube,
+) -> None:
+    """Flag 00 addresses one device: the wall thermostat in the same room keeps its setpoint."""
+    linked = connect(cube)
+    assert linked.set_temperature_mode(device_at(linked, "0A1B01"), 17.0, MODE_MANUAL) is True
+
+    after = connect(cube)
+    assert device_at(after, "0A1B01").target_temperature == 17.0
+    wall = device_at(after, "0A1B04")
+    assert (wall.mode, wall.target_temperature) == (MODE_AUTO, 19.0)
+
+
+def test_a_room_group_command_reaches_every_thermostat_of_that_room(cube: FakeCube) -> None:
+    """Flag 04 is a group command: the living room thermostat and the wall thermostat both change.
+
+    The bedroom thermostat (another room ID) must not change. The bedroom setpoint is 17.0 and the
+    group value is 17.5, so an unchanged bedroom shows that the room ID was respected.
+    """
+    # 00 04 40 00 00 00 | address of the living room thermostat | room 01 | 17.5 * 2 + 64 = 99 = 0x63
+    send_radio(cube, "000440000000" + "0A1B01" + "01" + f"{int(17.5 * 2) + 64:02X}")
+
+    after = connect(cube)
+    living = device_at(after, "0A1B01")
+    wall = device_at(after, "0A1B04")
+    bedroom = device_at(after, "0A1B03")
+    assert (living.mode, living.target_temperature) == (MODE_MANUAL, 17.5)
+    assert (wall.mode, wall.target_temperature) == (MODE_MANUAL, 17.5)
+    assert (bedroom.mode, bedroom.target_temperature) == (MODE_AUTO, 17.0)
+
+
+def test_a_link_status_loss_of_three_devices_in_one_poll_starts_one_event(cube: FakeCube) -> None:
+    """End to end: three devices lose ``initialized`` in one poll; the event starts once and ends on recovery."""
+    flagged = ("0A1B01", "0A1B03", "0A1B04")
+    watch = LinkLossWatch()
+    linked = connect(cube)
+    assert watch.update(linked.initialized, linked.raw_flags).active is False
+
+    for rf_address in flagged:
+        cube.set_flags(rf_address, initialized=False)
+    linked.update()
+    started = watch.update(linked.initialized, linked.raw_flags)
+    assert (started.started, started.active, started.devices) == (True, True, frozenset(flagged))
+
+    linked.update()
+    again = watch.update(linked.initialized, linked.raw_flags)
+    assert (again.started, again.active) == (False, True)
+
+    for rf_address in flagged:
+        cube.set_flags(rf_address, initialized=True)
+    linked.update()
+    recovered = watch.update(linked.initialized, linked.raw_flags)
+    assert (recovered.started, recovered.active) == (False, False)
 
 
 def test_the_programme_of_a_thermostat_is_read_from_the_c_line() -> None:

@@ -26,6 +26,12 @@ MODE_MANUAL = 1
 MODE_VACATION = 2
 MODE_BOOST = 3
 
+# Radio telegram (``s:``): byte 1 is the RF flag, byte 2 the command, bytes 6-8 the device address,
+# byte 9 the room ID and byte 10 the value (setpoint in half degrees, mode in bits 6-7).
+_CMD_SET_TEMPERATURE = 0x40
+_FLAG_SINGLE_DEVICE = 0x00  # addresses the device at bytes 6-8 only
+_FLAG_ROOM_GROUP = 0x04  # a group command: every device with the room ID at byte 9
+
 _TYPE_CODES = {"thermostat": 1, "wall": 3, "window": 4}
 # Days in the order the C message uses (Saturday first).
 _CUBE_DAYS = ("saturday", "sunday", "monday", "tuesday", "wednesday", "thursday", "friday")
@@ -377,6 +383,28 @@ class FakeCube:
         except OSError:
             return  # the client went away
 
+    def _apply_radio(self, payload: bytes) -> None:
+        """Change the devices that a set-temperature telegram reaches (the caller holds the lock).
+
+        Flag ``00`` changes only the addressed device. Flag ``04`` is a room group command: it
+        changes every device with the room ID, in whichever room the address points to.
+        """
+        if len(payload) < 11 or payload[2] != _CMD_SET_TEMPERATURE:
+            return
+        flag, address, room, value = payload[1], payload[6:9].hex().upper(), payload[9], payload[10]
+        if flag == _FLAG_SINGLE_DEVICE:
+            reached = [d for d in self.devices if d.rf_address == address]
+        elif flag == _FLAG_ROOM_GROUP:
+            reached = [d for d in self.devices if d.room_id == room]
+        else:
+            return
+        for device in reached:
+            if device.kind == "window":
+                continue
+            device.mode = (value >> 6) & 3
+            if device.mode != MODE_AUTO:
+                device.setpoint = (value & 0x3F) / 2
+
     def _answer(self, connection: socket.socket, line: str) -> bool:
         """Answer one command of the client; ``False`` closes the connection."""
         command, _, argument = line.partition(":")
@@ -387,8 +415,10 @@ class FakeCube:
                 reply = build_l_line(self.devices)
             connection.sendall(_wire([reply]))
         elif command == "s":
+            payload = base64.b64decode(argument)
             with self._lock:
-                self.radio_messages.append(base64.b64decode(argument).hex().upper())
+                self.radio_messages.append(payload.hex().upper())
+                self._apply_radio(payload)
                 reply = f"S:{self.duty_cycle:02X},0,{self.free_slots:02X}"
             connection.sendall(_wire([reply]))
         return True
