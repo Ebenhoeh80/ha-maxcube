@@ -463,6 +463,17 @@ async def test_a_new_cube_not_reporting_the_announced_serial_is_not_offered(
     assert hass.config_entries.async_entries(DOMAIN) == []
 
 
+async def test_a_new_cube_that_does_not_answer_is_not_offered(hass: HomeAssistant) -> None:
+    with patch(CONNECT, side_effect=OSError("refused")):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN,
+            context={"source": SOURCE_INTEGRATION_DISCOVERY},
+            data={CONF_HOST: HOST, CONF_CUBE_SERIAL: CUBE_SERIAL},
+        )
+    assert result["type"] is FlowResultType.ABORT and result["reason"] == "cannot_connect"
+    assert hass.config_entries.async_entries(DOMAIN) == []
+
+
 async def test_a_new_cube_reporting_the_announced_serial_is_offered(hass: HomeAssistant) -> None:
     with patch(CONNECT, return_value=CUBE_SERIAL) as connect:
         result = await hass.config_entries.flow.async_init(

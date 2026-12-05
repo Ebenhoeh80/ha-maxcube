@@ -56,7 +56,9 @@ async def async_setup_entry(
 ) -> None:
     """Set up the reboot button for a MAX! Cube."""
     coordinator = entry.runtime_data
-    async_add_entities([MaxCubeRebootButton(coordinator)])
+    # Without a valid serial number the reboot datagram has no address: the button is not created.
+    if is_valid_serial(coordinator.data.serial or ""):
+        async_add_entities([MaxCubeRebootButton(coordinator)])
     async_add_devices_as_they_appear(entry, async_add_entities, _display_buttons)
 
 
