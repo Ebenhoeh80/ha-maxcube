@@ -192,6 +192,9 @@ class FakeCube:
         self.displays: list[tuple[str, bool]] = []  # (rf address, show actual temperature)
         # (rf address, temperature, mode) of combined commands, as sent by the library.
         self.temperature_modes: list[tuple[str, float | None, int | None]] = []
+        # Link flags as ``LinkStatusMaxCube`` keeps them (per RF address); empty until a test sets them.
+        self.initialized: dict[str, bool] = {}
+        self.raw_flags: dict[str, str] = {}
 
     @contextmanager
     def _in_use(self) -> Iterator[None]:

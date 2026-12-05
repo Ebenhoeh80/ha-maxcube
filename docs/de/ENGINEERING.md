@@ -323,3 +323,42 @@ mit einer Raum-ID in `M:` überein.
   Routing im Cube oder zeitgleich erfolgte Wochenprogramm-Wechsel. Der Vergleich `C:`/`M:` kann diese
   nicht voneinander trennen.
 - Die Methode ist reproduzierbar und nicht-invasiv. Sie ist Schritt für Schritt in `RUNBOOK.md` beschrieben.
+
+## 13. Ereignisse mit Verlust des Funkstatus (beobachtet 04.12.2026 und 05.12.2026)
+
+Beobachtungen aus drei Läufen, je ein Ereignis pro Lauf (hier stehen keine Adressen oder Seriennummern):
+
+- Bei jedem Ereignis verloren alle Heizkörperthermostate ihren Funkstatus im selben Abruf: das
+  `initialized`-Bit war gelöscht, die Roh-Flags lauteten `0000`.
+- Die Integration zeigte die Thermostate danach als nicht initialisiert. Der Cube meldete sie im
+  Automatikmodus mit einem Sollwert von 0 °C.
+- In den drei Läufen antwortete der Cube danach zwischen 7 und 42 Minuten lang nicht.
+- Die Ursache im Cube ist unbekannt. Andere Erklärungen wurden nicht geprüft. Die Integration liest die
+  Bits so, wie `linkstatus.py` das Layout beschreibt (`MAX-CUBE-PROTOCOL-SPECIFICATION.md`, Abschnitt
+  „Flags1/flags2“).
+
+Verhalten der Integration (Unreleased):
+
+- **Erkennung** (`linkstatus.LinkLossWatch`): jeder Abruf wird mit dem vorherigen verglichen. Ein Ereignis
+  beginnt, wenn im selben Abruf mindestens drei Geräte ihr `initialized`-Bit verlieren oder wenn jedes
+  Gerät, das Flags sendet, `0000` liest. Es gibt eine Warnung ins Log und zeigt den Reparaturhinweis
+  `link_status_lost`. Das Ereignis endet, wenn alle betroffenen Geräte wieder `initialized` melden; dann
+  verschwindet der Hinweis.
+- **Keine automatische Aktion.** Die Integration schreibt keinen Sollwert und sendet keinen Neustart.
+  Ein automatisches Wiederherstellen der Sollwerte ist eine eigene Entscheidung und in dieser Änderung
+  nicht getroffen.
+- **Automatikmodus.** Die Zieltemperatur der Entität ist der Sollwert des Wochenprogramms für die
+  aktuelle Zeit, nicht der 0 °C des Cube. Ohne Programm wird kein Ziel angezeigt. Das Attribut
+  `scheduled_temperature` bleibt unverändert.
+- **Regressionstests.** Der Fake-Cube (`tests/fake_cube.py`) bildet Flag `00` (ein Gerät, Bytes 6 bis 8)
+  und Flag `04` (Raumgruppe, Raum-ID in Byte 9) ab. `tests/test_fake_cube.py` prüft, dass ein Einzelbefehl
+  die übrigen Thermostate seines Raums unverändert lässt und ein Gruppenbefehl alle Thermostate seines
+  Raums, aber keine eines anderen Raums erreicht. Das Modusbit (Wert = 2 × Temperatur + 64) ist für
+  mehrere Temperaturen getestet.
+
+Offene Punkte:
+
+- Die Ursache im Cube. Warnung und Reparaturhinweis machen die nächsten Ereignisse zählbar.
+- Ob die Ereignisse wiederkehren und wie oft. Der Hinweis erscheint in Home Assistant, die Warnung im Log.
+- Ob ein automatisches Wiederherstellen der Sollwerte sinnvoll ist. Solange die Ursache unbekannt ist,
+  nicht.

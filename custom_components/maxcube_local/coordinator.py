@@ -41,7 +41,7 @@ from .const import (
 )
 from .discovery import discover_cubes, hosts_for_serial, is_reachable
 from .health import BatteryHold
-from .linkstatus import LinkStatusMaxCube
+from .linkstatus import LinkLossWatch, LinkStatusMaxCube
 from .reconnect import ConnectBackoff
 from .schedule import ScheduleError, changed_days, check_radio_budget, source_programme
 from .snapshot import CubeSnapshot, DeviceState, schedule_as_dict, take_snapshot
@@ -138,6 +138,8 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
         self._cube: LinkStatusMaxCube | None = None
         # Low-battery reports are held for a while (see ``BatteryHold``); the held value is in the snapshot.
         self._battery_hold = BatteryHold()
+        # Cube-wide loss of the link status, compared poll by poll (see ``linkstatus.LinkLossWatch``).
+        self._link_loss = LinkLossWatch()
         # The last readable M message, saved between restarts (see ``_remember_m_message``).
         self._store: Store[dict[str, str]] = Store(
             hass, STORAGE_VERSION, m_message_storage_key(entry.entry_id)
@@ -287,6 +289,7 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
             self._raise_if_shutting_down()
             self._sync_device_names(snapshot)
             self._apply_stable_device_confirmation(snapshot)
+            self._log_link_loss(snapshot)
             return snapshot
         except WrongCubeError as err:
             if await self._async_rediscover():
@@ -341,6 +344,16 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
             if device is None or device.name_by_user is not None or device.name == state.name:
                 continue
             registry.async_update_device(device.id, name=state.name)
+
+    def _log_link_loss(self, snapshot: CubeSnapshot) -> None:
+        """Log one warning when a Cube event of lost link status opens (not once per device)."""
+        if snapshot.link_loss.started:
+            _LOGGER.warning(
+                "The MAX! Cube reports the link status of %d devices as lost at the same time. "
+                "Check the thermostats by hand; the integration does not change them. "
+                "See the repair hint of the integration",
+                len(snapshot.link_loss.devices),
+            )
 
     def _remember_m_message(self, cube: LinkStatusMaxCube) -> None:
         """Count the polls without a readable M message and save a new one when it changes.
@@ -800,4 +813,5 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
             cube,
             self.stale_after,
             lambda rf_address, low: self._battery_hold.update(rf_address, low, now),
+            self._link_loss,
         )

@@ -54,7 +54,7 @@ from __future__ import annotations
 
 import base64
 import binascii
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
@@ -72,6 +72,10 @@ BIT_LINK_ERROR = 1 << 6
 # The library never flags a submessage shorter than this as malformed; it just
 # indexes into it.  A length byte of 6 is the minimum that carries bits2 (offset +6).
 MIN_SUBMESSAGE_LENGTH = 6
+
+# Devices that must lose their link status in the same poll for it to count as a Cube event.
+MASS_LINK_LOSS_MIN_DEVICES = 3
+_ZERO_FLAGS = "0000"
 
 
 @dataclass(frozen=True, slots=True)
@@ -163,3 +167,56 @@ class LinkStatusMaxCube(MaxCubeWithStatus):
             stale=stale,
             raw_flags=self.raw_flags.get(rf_address),
         )
+
+
+@dataclass(frozen=True, slots=True)
+class LinkLossState:
+    """Whether a Cube event is active in which several devices lost their link status together.
+
+    ``started`` is True only for the poll that opened the event, so a warning is logged once.
+    ``devices`` are the RF addresses that have not reported ``initialized`` again since then.
+    """
+
+    active: bool = False
+    started: bool = False
+    devices: frozenset[str] = frozenset()
+
+
+class LinkLossWatch:
+    """Detects the Cube event in which several devices lose their link status in the same poll.
+
+    Each poll is compared with the previous one: a device counts as lost when its ``initialized``
+    bit goes from set to clear. The event also starts when every device that sends flags reads
+    ``0000``. The event ends once all of its devices report ``initialized`` again. Nothing is
+    changed on the Cube or in the thermostats; the watch only reports.
+    """
+
+    def __init__(self, minimum: int = MASS_LINK_LOSS_MIN_DEVICES) -> None:
+        """Set how many devices must be lost in the same poll to start an event."""
+        self._minimum = minimum
+        self._previous: dict[str, bool] = {}
+        self._lost: frozenset[str] = frozenset()
+
+    def update(self, initialized: Mapping[str, bool], raw_flags: Mapping[str, str]) -> LinkLossState:
+        """Feed the link flags of one successful poll and return the state after it."""
+        opened = None if self._lost else self._opening_devices(initialized, raw_flags)
+        if opened is not None:
+            self._lost = opened
+        else:
+            self._lost = frozenset(a for a in self._lost if initialized.get(a) is not True)
+        self._previous = dict(initialized)
+        return LinkLossState(
+            active=bool(self._lost), started=opened is not None, devices=self._lost
+        )
+
+    def _opening_devices(
+        self, initialized: Mapping[str, bool], raw_flags: Mapping[str, str]
+    ) -> frozenset[str] | None:
+        """Return the devices that open an event in this poll, or ``None`` if none does."""
+        dropped = {a for a, ok in initialized.items() if not ok and self._previous.get(a) is True}
+        zero = {a for a, raw in raw_flags.items() if raw == _ZERO_FLAGS}
+        if len(zero) >= self._minimum and len(zero) == len(raw_flags):
+            return frozenset(dropped | zero)
+        if len(dropped) >= self._minimum:
+            return frozenset(dropped)
+        return None

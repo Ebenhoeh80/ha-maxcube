@@ -292,3 +292,39 @@ room ID in `M:`.
   routing inside the Cube, or weekly-programme changes that happened at the same time. The `C:`/`M:`
   comparison cannot tell these apart.
 - The method is reproducible and non-invasive. It is described step by step in `RUNBOOK.md`.
+
+## 13. Link-status loss events (observed 2026-12-04 and 2026-12-05)
+
+Observations from three runs, one event in each (no addresses or serial numbers are recorded here):
+
+- In each event, all radiator thermostats lost their link status within one poll: the `initialized` bit
+  went clear, and the raw flags read `0000`.
+- The integration then showed the thermostats as not initialised. The Cube reported them in automatic
+  mode with a setpoint of 0 °C.
+- In the three runs the Cube then did not answer for between 7 and 42 minutes.
+- The cause on the Cube side is unknown. No other explanation has been tested. The integration reads the
+  bits as the layout in `linkstatus.py` describes them (`MAX-CUBE-PROTOCOL-SPECIFICATION.md`, section
+  "Flags1/flags2").
+
+Behaviour of the integration (Unreleased):
+
+- **Detection** (`linkstatus.LinkLossWatch`): each poll is compared with the one before. An event starts
+  when at least three devices lose `initialized` in the same poll, or when every device that sends flags
+  reads `0000`. It logs one warning and shows the repair hint `link_status_lost`. The event ends when all
+  of its devices report `initialized` again, and then the hint is removed.
+- **No automatic action.** The integration writes no setpoint and sends no restart. Restoring setpoints
+  automatically is a separate decision, not taken in this change.
+- **Automatic mode.** The entity's target temperature is the setpoint of the weekly programme for the
+  current time, not the Cube's 0 °C. Without a programme no target is shown. The attribute
+  `scheduled_temperature` is unchanged.
+- **Regression tests.** The fake Cube (`tests/fake_cube.py`) models flag `00` (one device, bytes 6 to 8)
+  and flag `04` (room group, room ID in byte 9). `tests/test_fake_cube.py` checks that a single-device
+  command leaves the other thermostats of its room unchanged, and that a group command reaches all
+  thermostats of its room but none in another room. The manual mode bit (value = 2 × temperature + 64)
+  is tested for several temperatures.
+
+Open points:
+
+- The cause on the Cube side. The warning and the repair hint make the next events countable.
+- Whether the events recur, and how often. The hint is shown in Home Assistant, the warning in the log.
+- Whether an automatic restore of the setpoints is worth doing. It is not, until the cause is known.

@@ -273,6 +273,10 @@
     "m_message_missing": {
       "title": "MAX! Cube liefert keine Geräteliste",
       "description": "Der Cube liefert seine Geräte- und Raumliste nicht. Die Integration nutzt die zuletzt gespeicherte Liste. Raum- und Gerätenamen sowie seitdem neu gekoppelte Geräte werden erst nach einer gültigen Antwort übernommen. Die Ursache ist unbekannt; ein Neustart des Cube (Netzteil 10 Sekunden lang trennen) oder die MAX!-Software kann helfen. Der Hinweis verschwindet von selbst, sobald der Cube wieder eine gültige Liste sendet."
+    },
+    "link_status_lost": {
+      "title": "MAX! Cube hat den Funkstatus mehrerer Thermostate verloren",
+      "description": "{title} hat gleichzeitig gemeldet, dass mehrere MAX!-Thermostate keine gültige Funkverbindung mehr haben. In den beobachteten Fällen meldete der Cube diese Thermostate danach im Automatikmodus mit einem Sollwert von 0 °C, und er antwortete teils 7 bis 42 Minuten lang nicht. Die Integration ändert kein Thermostat. Prüfen Sie jedes Thermostat von Hand (Anzeige, Ventil und Sollwert) und stellen Sie es bei Bedarf neu ein. Schweigt der Cube weiterhin, starten Sie ihn am Gerät neu (Netzteil 10 Sekunden lang trennen). Der Hinweis verschwindet von selbst, sobald alle Geräte wieder ihren Funkstatus melden."
     }
   }
 }

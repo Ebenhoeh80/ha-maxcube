@@ -1394,6 +1394,31 @@ async def test_the_missing_m_message_gets_a_repair_hint_after_three_polls(
     assert "m_message_missing_cube" not in _cube_issues(hass)
 
 
+async def test_several_devices_losing_their_link_status_at_once_get_one_repair_hint(
+    hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube
+) -> None:
+    await _setup(hass, config_entry)
+    coordinator = config_entry.runtime_data
+    addresses = (RADIATOR, WALL, WINDOW)
+    cube.initialized = dict.fromkeys(addresses, True)
+    cube.raw_flags = dict.fromkeys(addresses, "1201")
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert "link_status_lost_cube" not in _cube_issues(hass)
+
+    cube.initialized = dict.fromkeys(addresses, False)
+    cube.raw_flags = dict.fromkeys(addresses, "1000")
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert "link_status_lost_cube" in _cube_issues(hass)
+
+    cube.initialized = dict.fromkeys(addresses, True)
+    cube.raw_flags = dict.fromkeys(addresses, "1201")
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert "link_status_lost_cube" not in _cube_issues(hass)
+
+
 async def test_removing_the_entry_deletes_the_saved_m_message(
     hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube, hass_storage: dict
 ) -> None:

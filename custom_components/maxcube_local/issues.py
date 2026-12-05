@@ -22,6 +22,8 @@ from .health import (
 # The hint about the M message appears after this many polls in a row without a readable one.
 ISSUE_M_MESSAGE = "m_message_missing"
 M_MESSAGE_HINT_AFTER = 3
+# Several devices lost their link status in the same poll (see ``linkstatus.LinkLossWatch``).
+ISSUE_LINK_LOSS = "link_status_lost"
 
 
 def _issue_id(entry: MaxCubeConfigEntry, kind: str, rf_address: str) -> str:
@@ -41,6 +43,7 @@ class _IssueKeeper:
         self._unreachable = False
         self._busy = False
         self._m_message = False
+        self._link_loss = False
 
     @callback
     def update(self) -> None:
@@ -51,6 +54,7 @@ class _IssueKeeper:
             duty = self._coordinator.data.duty_cycle
             self._set_busy(self._watch.update(duty, monotonic()))
             self._set_m_message(self._coordinator.m_missing_polls >= M_MESSAGE_HINT_AFTER)
+            self._set_link_loss(self._coordinator.data.link_loss.active)
         elif self._cancel_timer is None and not self._unreachable:
             # Listeners hear about the first failure only, so the clock runs from here.
             self._cancel_timer = async_call_later(
@@ -68,6 +72,7 @@ class _IssueKeeper:
         self._set_unreachable(False)
         self._set_busy(False)
         self._set_m_message(False)
+        self._set_link_loss(False)
 
     def _clear_timer(self) -> None:
         cancel, self._cancel_timer = self._cancel_timer, None
@@ -90,6 +95,10 @@ class _IssueKeeper:
     def _set_m_message(self, wanted: bool) -> None:
         self._set_cube_issue(ISSUE_M_MESSAGE, self._m_message, wanted)
         self._m_message = wanted
+
+    def _set_link_loss(self, wanted: bool) -> None:
+        self._set_cube_issue(ISSUE_LINK_LOSS, self._link_loss, wanted)
+        self._link_loss = wanted
 
     def _set_cube_issue(self, kind: str, present: bool, wanted: bool) -> None:
         """Create or delete one of the hints about the Cube itself (only on a change)."""

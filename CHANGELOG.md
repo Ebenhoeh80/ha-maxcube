@@ -11,6 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **A Cube-wide loss of the link status is detected and reported.** When at least three devices lose their `initialized` bit in the same poll, or every device that sends flags reads `0000`, the integration writes one warning to the log and shows the repair hint *MAX! Cube lost the link status of several thermostats*. The hint clears by itself once all devices report their link status again. The integration changes no thermostat in this case. See `docs/RUNBOOK.md`, section "Link-status loss".
+
+### Changed
+- **Automatic mode shows the programme setpoint.** In automatic mode the target temperature of a thermostat is the setpoint of its weekly programme for the current time, instead of the 0 °C that the Cube reports. Without a programme no target is shown. The setpoint is still the Cube's value in manual, boost and vacation mode.
+
+### Documentation
+- **Link-status loss events documented.** Three events on 2026-12-04 and 2026-12-05 (one event per run) are described in `docs/ENGINEERING.md`, section 13, with the integration's behaviour and the steps for the user in `docs/RUNBOOK.md`. The cause on the Cube side is unknown.
+
 ## [1.9.9] - 2026-12-04
 
 ### Fixed
