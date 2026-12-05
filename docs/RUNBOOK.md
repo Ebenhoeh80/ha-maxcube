@@ -67,6 +67,24 @@ RF addresses, IP addresses or serial numbers in issues or pull requests.
 The integration reads room IDs from `M:` and does **not** write `C:` codes.
 Factory reset (`a:`) is intentionally not offered.
 
+## Link-status loss: several thermostats at once
+
+Rarely, the Cube reports the link status of all its radio thermostats as lost in the same poll. The
+integration then logs one warning and shows the repair hint *MAX! Cube lost the link status of several
+thermostats*. The cause is in the Cube and is not known yet; the integration does not fix it and does not
+change any setpoint. The observations are in `ENGINEERING.md`, section 13.
+
+What to do:
+
+1. Check every thermostat by hand, on the device or in the MAX! software: display, valve and setpoint. In
+   the observed cases the Cube reported the thermostats in automatic mode with a setpoint of 0 °C.
+2. Set the setpoints again where needed. The integration does not restore them.
+3. Wait for the hint to go away. It clears by itself once all devices report their link status again.
+4. If the Cube stays silent for more than 30 minutes, restart it at the device: disconnect its power
+   supply for 10 seconds. The integration does not restart the Cube.
+5. For a support case, note the time of the warning and the diagnostics download. No addresses or
+   serial numbers are needed.
+
 ## What stays open
 
 - The root cause of setpoint deviations after a Home Assistant restart and of the case reported in discussion #53; deferring registry cleanup since 1.9.2 is a safeguard, not an established cause.

@@ -72,6 +72,27 @@ in Issues oder Pull Requests niemals Geräte-IDs, Funkadressen, IP-Adressen oder
 Die Integration liest Raum-IDs aus `M:` und schreibt **keine** `C:`-Codes. Ein
 Werksreset (`a:`) wird bewusst nicht angeboten.
 
+## Verlust des Funkstatus: mehrere Thermostate gleichzeitig
+
+Selten meldet der Cube den Funkstatus aller Heizkörperthermostate im selben Abruf als verloren. Die
+Integration schreibt dann eine Warnung ins Log und zeigt den Reparaturhinweis *MAX! Cube hat den
+Funkstatus mehrerer Thermostate verloren*. Die Ursache liegt im Cube und ist noch nicht bekannt; die
+Integration behebt sie nicht und ändert keinen Sollwert. Die Beobachtungen stehen in `ENGINEERING.md`,
+Abschnitt 13.
+
+Was zu tun ist:
+
+1. Prüfen Sie jedes Thermostat von Hand, am Gerät oder in der MAX!-Software: Anzeige, Ventil und
+   Sollwert. In den beobachteten Fällen meldete der Cube die Thermostate im Automatikmodus mit einem
+   Sollwert von 0 °C.
+2. Stellen Sie die Sollwerte bei Bedarf neu ein. Die Integration stellt sie nicht wieder her.
+3. Warten Sie, bis der Hinweis verschwindet. Er verschwindet von selbst, sobald alle Geräte wieder
+   ihren Funkstatus melden.
+4. Schweigt der Cube länger als 30 Minuten, starten Sie ihn am Gerät neu: Netzteil 10 Sekunden lang
+   trennen. Die Integration startet den Cube nicht neu.
+5. Für einen Supportfall notieren Sie den Zeitpunkt der Warnung und den Diagnosebericht. Adressen und
+   Seriennummern werden dafür nicht gebraucht.
+
 ## Weiterhin offen
 
 - Die Ursache von Sollwert-Abweichungen nach einem Home-Assistant-Neustart und des in Diskussion #53 gemeldeten Falls; die Registry-Pause seit 1.9.2 ist eine Schutzmaßnahme, keine geklärte Ursache.

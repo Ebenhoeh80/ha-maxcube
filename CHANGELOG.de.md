@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Hinzugefügt
+- **Ein cubeweiter Verlust des Funkstatus wird erkannt und gemeldet.** Verlieren im selben Abruf mindestens drei Geräte ihr `initialized`-Bit oder liest jedes Gerät, das Flags sendet, `0000`, schreibt die Integration eine Warnung ins Log und zeigt den Reparaturhinweis *MAX! Cube hat den Funkstatus mehrerer Thermostate verloren*. Der Hinweis verschwindet von selbst, sobald alle Geräte wieder ihren Funkstatus melden. Die Integration ändert in diesem Fall kein Thermostat. Siehe `docs/de/RUNBOOK.md`, Abschnitt „Verlust des Funkstatus“.
+
+### Geändert
+- **Der Automatikmodus zeigt den Sollwert des Wochenprogramms.** Im Modus Automatik ist die Zieltemperatur eines Thermostats der Sollwert seines Wochenprogramms für die aktuelle Zeit, statt der 0 °C, die der Cube meldet. Ohne Programm wird kein Ziel angezeigt. Im Manuell-, Boost- und Urlaubsmodus bleibt der Sollwert des Cube maßgeblich.
+
+### Dokumentation
+- **Ereignisse mit Verlust des Funkstatus sind dokumentiert.** Drei Ereignisse vom 04.12.2026 und 05.12.2026 (je ein Ereignis pro Lauf) stehen in `docs/de/ENGINEERING.md`, Abschnitt 13, mit dem Verhalten der Integration; die Schritte für Nutzer stehen in `docs/de/RUNBOOK.md`. Die Ursache im Cube ist unbekannt.
+
 ## [1.9.9] - 2026-12-04
 
 ### Behoben
