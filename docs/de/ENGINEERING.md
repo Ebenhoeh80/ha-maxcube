@@ -388,7 +388,7 @@ Offene Punkte:
   wieder her, und Abrufe ohne M-Zeile auf einer dauerhaften Verbindung lassen die Geräteliste unverändert. Beide
   nutzen einen synthetischen Cube ohne Hardware.
 
-## 16. Programmwiederholung und leere `L`-Antworten während eines Ereignisses mit Verlust des Funkstatus (Unreleased)
+## 16. Programmwiederholung und leere `L`-Antworten während eines Ereignisses mit Verlust des Funkstatus (1.9.12)
 
 - **Sperre der Wiederholung.** Die eine automatische Wiederholung eines Programms, das der Cube weiter als alt
   anzeigt (siehe `coordinator._async_verify_schedule`), entfällt, solange ein Ereignis mit Verlust des
