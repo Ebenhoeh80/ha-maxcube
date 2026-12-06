@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.12] - 2026-12-06
+
 ### Added
 - **Empty `L` answers are counted in the diagnostics.** The diagnostics show how many `L:` messages of the Cube carried no device entry, and when the last one came. Only the count and the time are shown. Processing is unchanged.
 

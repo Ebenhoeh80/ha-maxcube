@@ -352,7 +352,7 @@ Open points:
   devices, and polls without an M line on a persistent connection leave the device list unchanged. Both use
   a synthetic Cube, no hardware.
 
-## 16. Programme retry and empty `L` answers during a link-status event (Unreleased)
+## 16. Programme retry and empty `L` answers during a link-status event (1.9.12)
 
 - **Gate on the retry.** The one automatic resend of a programme that the Cube still shows as old (see
   `coordinator._async_verify_schedule`) is skipped while a Cube event of lost link status is active (section

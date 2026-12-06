@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.12] - 2026-12-06
+
 ### Hinzugefügt
 - **Leere `L`-Antworten werden in der Diagnose gezählt.** Die Diagnose zeigt, wie viele `L:`-Meldungen des Cube keinen Geräteeintrag enthielten, und wann die letzte kam. Es werden nur Anzahl und Zeitpunkt gezeigt. Die Verarbeitung bleibt unverändert.
 
