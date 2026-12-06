@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 - README in English (primary), German, French and Spanish, with a language bar at the top of each file.
+- The support badges in the README files link to their targets again. A stray closing `</a>` had no opening tag in all four READMEs.
 
 ## [1.9.11] - 2026-12-06
 
