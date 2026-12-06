@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Dokumentation
+- README in Englisch (Primärfassung), Deutsch, Französisch und Spanisch, mit einer Sprachleiste ganz oben in jeder Datei.
+
 ## [1.9.11] - 2026-12-06
 
 ### Behoben

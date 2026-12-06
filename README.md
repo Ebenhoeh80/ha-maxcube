@@ -1,3 +1,5 @@
+[Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md)
+
 # eQ-3 MAX! Cube — Home Assistant Integration
 
 [![Sponsor on GitHub](https://img.shields.io/badge/%E2%9D%A4%20Sponsor%20on%20GitHub-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Ebenhoeh80)
@@ -9,8 +11,6 @@
 [![GitHub Release](https://img.shields.io/github/v/release/Ebenhoeh80/ha-maxcube)](https://github.com/Ebenhoeh80/ha-maxcube/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2025.3+-41BDF5.svg?logo=home-assistant&logoColor=white)](https://www.home-assistant.io)
-
-[English](README.md) · [Deutsch](README.de.md)
 
 A modern, UI-configurable Home Assistant integration for the **eQ-3 / ELV MAX!**
 heating system. It talks **locally** to the original **MAX! Cube LAN gateway**
