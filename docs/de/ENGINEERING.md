@@ -374,3 +374,16 @@ Offene Punkte:
 - **Der Reboot-Button braucht eine gültige Seriennummer.** Das Reboot-Datagramm enthält die Seriennummer. Der
   Button wird nur angelegt, wenn der Cube eine meldet, die `discovery.is_valid_serial` besteht. Sonst entsteht
   kein Button (`tests_ha/test_integration.py`).
+
+## 15. Gespeicherte Räume und Geräte, wenn der Cube keine M-Zeile sendet (Unreleased)
+
+- Jede Verbindung beginnt mit einer `H:`-Zeile. Enthält dieser Abruf keine `M:`-Zeile, wendet die Integration
+  die gespeicherte M-Konfiguration (`last_m_message`) an, bevor sie `C:` und `L:` liest. Bisher wurde die
+  gespeicherte Konfiguration nur genutzt, wenn eine `M:`-Zeile leer oder unlesbar war. Ein Cube ohne jede
+  `M:`-Zeile zeigte daher keine Geräte.
+- Die Prüfung läuft einmal pro Verbindung. Eine dauerhafte Verbindung sendet bei jedem Abruf nur `L:`, daher
+  wird die Geräteliste im Normalbetrieb nicht neu aufgebaut. `m_message_missing` wird wie bei einer leeren
+  Zeile gesetzt.
+- Regressionstests in `tests/test_m_message.py`: Eine Verbindung ohne M-Zeile stellt die gespeicherten Geräte
+  wieder her, und Abrufe ohne M-Zeile auf einer dauerhaften Verbindung lassen die Geräteliste unverändert. Beide
+  nutzen einen synthetischen Cube ohne Hardware.

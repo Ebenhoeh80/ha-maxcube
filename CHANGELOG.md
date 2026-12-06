@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **Rooms and devices are restored when the Cube sends no M line.** A connection that starts without an `M:` line now uses the remembered configuration, as it already did for an empty line. Before, such a Cube showed no devices after a restart. Normal polls on a persistent connection are unchanged.
 - **The reboot button is created only with a valid serial number.** The reboot datagram is addressed by the serial number. Without a valid one, the button is no longer created, so no entity without an identity is registered.
 
 ### Documentation

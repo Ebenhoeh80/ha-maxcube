@@ -187,6 +187,49 @@ def test_remembered_m_keeps_the_values_already_read() -> None:
     assert thermostat.mode == MODE_MANUAL
 
 
+class NoMCube(FakeCube):
+    """A Cube that sends H, C and L on connect, but no M line at all."""
+
+    def frames(self) -> list[str]:
+        return [line for line in super().frames() if not line.startswith("M:")]
+
+
+def test_a_connection_without_m_line_uses_the_remembered_message() -> None:
+    with FakeCube() as fake:
+        fake.add_room(1, "Living room")
+        fake.add_device("0A1B01", "Thermostat living", room_id=1)
+        first = LinkStatusMaxCube(host="127.0.0.1", port=fake.port)
+        first.disconnect()
+        remembered = first.last_m_message
+    assert remembered
+    with NoMCube() as fake:
+        fake.add_room(1, "Living room")
+        fake.add_device("0A1B01", "Thermostat living", room_id=1)
+        second = LinkStatusMaxCube(host="127.0.0.1", port=fake.port, last_m_message=remembered)
+        second.disconnect()
+    assert names(second) == {"0A1B01": "Thermostat living"}
+    assert second.m_message_missing is True
+
+
+def test_persistent_polls_without_m_line_keep_the_device_list() -> None:
+    with FakeCube() as fake:
+        fake.add_room(1, "Living room")
+        fake.add_device("0A1B01", "Thermostat living", room_id=1)
+        cube = LinkStatusMaxCube(host="127.0.0.1", port=fake.port)
+        try:
+            devices = list(cube.devices)
+            cube.last_m_message = m_argument(
+                [FakeDevice("0A1B01", "Kitchen", "ZZZ0000010", 1, "thermostat")], ROOMS
+            ).split(",")[2]
+            cube.update()
+            cube.update()
+        finally:
+            cube.disconnect()
+    assert cube.devices == devices
+    assert names(cube) == {"0A1B01": "Thermostat living"}
+    assert cube.m_message_missing is False
+
+
 def test_the_missing_flag_follows_each_poll() -> None:
     cube = bare_cube()
     cube.parse_m_message(m_argument(DEVICES, ROOMS))

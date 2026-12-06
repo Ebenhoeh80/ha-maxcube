@@ -173,7 +173,15 @@ class MaxCubeWithStatus(MaxCube):
         The library silently ignores ``S:``, which is the only real-time hint that
         the Cube discarded a command.  We do not replace its dispatch: the same
         message list is passed on unchanged after the ``S:`` values are recorded.
+
+        Every connection starts with ``H:``. If that batch has no ``M:`` line, the remembered
+        rooms and devices are applied before ``C:`` and ``L:`` are read, so the status reaches them.
+        Batches of a persistent connection (``L:`` only) never trigger this.
         """
+        messages = list(messages)
+        cmds = {getattr(msg, "cmd", "") for msg in messages}
+        if "H" in cmds and "M" not in cmds:
+            self.parse_m_message("")
         for msg in messages:
             if getattr(msg, "cmd", "") == "S":
                 self._parse_s_message(getattr(msg, "arg", ""))

@@ -339,3 +339,15 @@ Open points:
 - **The reboot button needs a valid serial number.** The reboot datagram carries the serial number, so the
   button is created only when the Cube reports one that passes `discovery.is_valid_serial`. Otherwise no
   button is created (`tests_ha/test_integration.py`).
+
+## 15. Remembered rooms and devices when the Cube sends no M line (Unreleased)
+
+- Every connection starts with an `H:` line. If that batch has no `M:` line, the integration applies the
+  remembered M configuration (`last_m_message`) before it reads `C:` and `L:`. Before this, the remembered
+  configuration was used only when an `M:` line was present but empty or unreadable, so a Cube that sent no
+  `M:` line at all showed no devices.
+- The check runs once per connection. A persistent connection sends only `L:` on each poll, so the device
+  list is not rebuilt during normal operation. `m_message_missing` is set as it is for an empty line.
+- Regression tests in `tests/test_m_message.py`: a connection without an M line restores the remembered
+  devices, and polls without an M line on a persistent connection leave the device list unchanged. Both use
+  a synthetic Cube, no hardware.
