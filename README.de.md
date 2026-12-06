@@ -1,7 +1,9 @@
+[English](README.md) · [Français](README.fr.md) · [Español](README.es.md)
+
 # eQ-3 MAX! Cube — Home-Assistant-Integration
 
-[![Sponsor auf GitHub](https://img.shields.io/badge/%E2%9D%A4%20Sponsor%20auf%20GitHub-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Ebenhoeh80)
-[![Über PayPal spenden](https://img.shields.io/badge/%E2%9D%A4%20Über%20PayPal%20spenden-00457C.svg?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/pool/9p84qTHCFr?sr=wccr)
+[![Sponsor on GitHub](https://img.shields.io/badge/%E2%9D%A4%20Sponsor%20on%20GitHub-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Ebenhoeh80)
+[![Donate via PayPal](https://img.shields.io/badge/%E2%9D%A4%20Donate-PayPal-00457C.svg?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/pool/9p84qTHCFr?sr=wccr)
 [![Buy Me a Coffee](https://img.shields.io/badge/%E2%98%95%20Buy%20me%20a%20coffee-FFDD00.svg?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/daneben)
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/default)
@@ -9,8 +11,6 @@
 [![GitHub Release](https://img.shields.io/github/v/release/Ebenhoeh80/ha-maxcube)](https://github.com/Ebenhoeh80/ha-maxcube/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2025.3+-41BDF5.svg?logo=home-assistant&logoColor=white)](https://www.home-assistant.io)
-
-[English](README.md) · [Deutsch](README.de.md)
 
 Eine moderne, per UI einrichtbare Home-Assistant-Integration für das
 **eQ-3-/ELV-MAX!**-Heizsystem. Sie spricht **lokal** mit dem originalen
@@ -38,13 +38,14 @@ Sie ist ein Config-Flow-Ersatz für die veraltete, nur per YAML konfigurierbare
   Dienst `maxcube_local.get_schedule` gibt es als Antwort zurück.
 - **Sensoren**: gemessene Temperatur je Thermostat und Ventilöffnung (%) je
   Heizkörperthermostat.
+- **Binärsensoren**: Fenster-/Türkontakte (offen/geschlossen, wo der Cube es meldet, sonst `unknown`)
+  und Batterie-schwach-Warnungen je Gerät.
 - **Cube-Diagnose**: die **Funkauslastung** (%) und die Zahl der **freien Speicherplätze**, bei jeder
   Abfrage gelesen. Der Cube darf nur einen begrenzten Teil der Funkzeit nutzen; bei 100 % sendet er etwa
   eine Stunde lang keine Funkbefehle, achte darauf besonders beim Ändern vieler Einstellungen.
 - **Findet den Cube nach einem IP-Wechsel** (DHCP) wieder: Er wird über die Seriennummer gesucht, die neue
   Adresse wird automatisch gespeichert.
 - **Dienst `maxcube_local.reconnect`** trennt die Verbindung zum Cube und liest alles erneut aus.
-- **Binärsensoren**: Fenster-/Türkontakte und Batterie-schwach-Warnung je Gerät.
 - Der **Cube** erscheint als Hub-Gerät mit Firmware-Version; alle Geräte werden
   darunter gruppiert und ihrem MAX!-Raum zugeordnet.
 - **Optionen**: einstellbares Abfrageintervall (30–600 s).
@@ -227,12 +228,12 @@ Namen und Verlauf bleiben erhalten.
 | MAX! Cube LAN-Gateway | ja (Hub-Gerät, Firmware, Funkauslastung, freie Speicherplätze) |
 | Heizkörperthermostat / Thermostat+ | ja (Klima, Temperatur, Ventilstellung, Batterie, Wochenprogramm lesen und schreiben) |
 | Wandthermostat | ja (Klima, Temperatur, Batterie; das Programm wird angezeigt, nicht geschrieben) |
-| Fenster-/Türkontakt | ja (offen/geschlossen, Batterie) |
+| Fenster-/Türkontakt | ja (offen/geschlossen, wo gemeldet; Batterie) |
 | Eco-Taster | noch nicht |
 
 ## 🔧 Unterstützte Funktionen
 
-Lesen: Soll- und Isttemperatur, Modus, Voreinstellungen, Ventilstellung, Fensterzustand, Batterie, Wochenprogramm,
+Lesen: Soll- und Isttemperatur, Modus, Voreinstellungen, Ventilstellung, Fensterzustand (`unknown`, wenn der Cube kein Statusbit sendet), Batterie, Wochenprogramm,
 Funkauslastung, freie Speicherplätze. Schreiben: Solltemperatur, HVAC-Modus, Voreinstellung, Wochenprogramm
 (Heizkörperthermostate). Nicht unterstützt: Geräte koppeln, Komfort-/Eco-/Fenster-Temperaturen ändern, Urlaubsmodus.
 
@@ -309,7 +310,7 @@ herangezogen — es hat keine Lizenz, und es ist kein Code daraus enthalten.
 Geplant und in Prüfung — **gib dem ein 👍, was dir wichtig ist**, und bring eigene Ideen ein:
 
 - ✅ Wochenprogramm: Heizplan anzeigen (1.2.0) und setzen (1.3.0)
-- 💡 Reparatur-Hinweis, wenn der Cube nicht erreichbar ist
+- ✅ Reparatur-Hinweise: Cube seit sechs Stunden nicht erreichbar, Funkzeit fast aufgebraucht (1.5.0)
 - 💡 Diagnose-Sensoren (Komfort-/Eco-/Min-/Max-Sollwerte)
 
 ➡️ Alle Ideen & Abstimmung: **[Discussions → Ideas](https://github.com/Ebenhoeh80/ha-maxcube/discussions/categories/ideas)**
@@ -326,11 +327,11 @@ Wenn sie dir Zeit oder Ärger erspart, hilft eine kleine freiwillige Spende, das
 
 Sponsoring ist freiwillig und begründet keinen Anspruch auf Support, Funktionen oder Antwortzeiten.
 
-  <img src="https://img.shields.io/badge/%E2%9D%A4%20Auf%20GitHub%20sponsern-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="GitHub Sponsors" height="42">
+  <img src="https://img.shields.io/badge/%E2%9D%A4%20Sponsor%20on%20GitHub-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="GitHub Sponsors" height="42">
 </a>
-  <img src="https://img.shields.io/badge/%E2%9D%A4%20Spenden%20via%20PayPal-PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white" alt="Spenden via PayPal" height="42">
+  <img src="https://img.shields.io/badge/%E2%9D%A4%20Donate%20via%20PayPal-PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white" alt="Donate via PayPal" height="42">
 </a>
-  <img src="https://img.shields.io/badge/%E2%98%95%20Spendier%20mir%20einen%20Kaffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee" height="42">
+  <img src="https://img.shields.io/badge/%E2%98%95%20Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee" height="42">
 </a>
 
 </div>
