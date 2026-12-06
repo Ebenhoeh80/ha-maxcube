@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Dokumentation
 - README in Englisch (Primärfassung), Deutsch, Französisch und Spanisch, mit einer Sprachleiste ganz oben in jeder Datei.
+- Die Support-Badges in den README-Dateien verlinken wieder auf ihre Ziele. In allen vier READMEs fehlte bisher das öffnende `<a>` zu einem `</a>`.
 
 ## [1.9.11] - 2026-12-06
 
