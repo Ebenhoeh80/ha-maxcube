@@ -102,6 +102,10 @@ class LinkStatusMaxCube(MaxCubeWithStatus):
     must exist before that call.
     """
 
+    # Diagnostics only: ``L`` messages that carried no device entry, and when the last one came.
+    empty_l_messages: int = 0
+    last_empty_l_at: datetime | None = None
+
     def __init__(
         self,
         host: str,
@@ -127,10 +131,15 @@ class LinkStatusMaxCube(MaxCubeWithStatus):
         except (binascii.Error, ValueError):
             return
 
+        entries = split_l_entries(data)
+        if not entries:
+            self.empty_l_messages += 1
+            self.last_empty_l_at = self._now().astimezone(UTC)
+
         super().parse_l_message(message)
 
         stamp = self._now().astimezone(UTC)
-        for entry in split_l_entries(data):
+        for entry in entries:
             rf_address = self.parse_rf_address(entry[1:4])
             self.last_heard[rf_address] = stamp
             if entry[0] >= MIN_SUBMESSAGE_LENGTH:

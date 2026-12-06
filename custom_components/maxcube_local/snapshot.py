@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from datetime import datetime
 from types import MappingProxyType
 from typing import Any
 
@@ -91,6 +92,9 @@ class CubeSnapshot:
     pending_telegrams: int = 0
     rejected_commands: int = 0
     link_loss: LinkLossState = LinkLossState()
+    # ``L`` messages without any device entry, and when the last one came (diagnostics only).
+    empty_l_messages: int = 0
+    last_empty_l_at: datetime | None = None
 
     def device(self, rf_address: str) -> DeviceState:
         """Return the state of one device; a device that is not in this snapshot is unknown."""
@@ -145,6 +149,8 @@ def take_snapshot(
         pending_telegrams=counts.get("pending", 0),
         rejected_commands=log.rejected_count if log is not None else 0,
         link_loss=link_loss,
+        empty_l_messages=getattr(cube, "empty_l_messages", 0),
+        last_empty_l_at=getattr(cube, "last_empty_l_at", None),
     )
 
 

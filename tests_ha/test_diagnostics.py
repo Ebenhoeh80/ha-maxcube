@@ -65,6 +65,26 @@ async def test_diagnostics_show_queue_and_connection_observation(
     assert "queue_status" in report["cube"]
 
 
+async def test_diagnostics_show_the_empty_l_message_count(
+    hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube
+) -> None:
+    """Empty L answers are counted with the time of the last one; no content is added."""
+    from datetime import UTC, datetime
+
+    await _setup(hass, config_entry)
+    report = await async_get_config_entry_diagnostics(hass, config_entry)
+    assert report["cube"]["empty_l_messages"] == 0
+    assert report["cube"]["last_empty_l_at"] is None
+
+    stamp = datetime(2026, 12, 6, 9, 30, tzinfo=UTC)
+    cube.empty_l_messages = 2
+    cube.last_empty_l_at = stamp
+    await config_entry.runtime_data.async_refresh()
+    report = await async_get_config_entry_diagnostics(hass, config_entry)
+    assert report["cube"]["empty_l_messages"] == 2
+    assert report["cube"]["last_empty_l_at"] == stamp.isoformat()
+
+
 async def test_diagnostics_show_the_registry_guard_inputs(
     hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube
 ) -> None:

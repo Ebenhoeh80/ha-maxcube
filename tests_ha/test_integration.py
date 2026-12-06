@@ -1632,6 +1632,62 @@ async def test_a_retry_is_skipped_when_the_radio_duty_cycle_is_high(
     assert not coordinator._verify_timers
 
 
+async def test_a_retry_is_skipped_while_a_cube_link_event_lasts(
+    hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube, freezer
+) -> None:
+    from pytest_homeassistant.common import async_fire_time_changed
+
+    from custom_components.maxcube_local.const import SCHEDULE_VERIFY_DELAY
+
+    await _setup(hass, config_entry)
+    cube.store_writes = False  # the Cube keeps showing the old programme
+    coordinator = config_entry.runtime_data
+    addresses = (RADIATOR, WALL, WINDOW)
+    cube.initialized = dict.fromkeys(addresses, True)
+    cube.raw_flags = dict.fromkeys(addresses, "1201")
+    await coordinator.async_refresh()
+    await _write_monday(hass, _entity_id(hass, "climate", RADIATOR), 20.0)
+    assert len(cube.written) == 1
+
+    cube.initialized = dict.fromkeys(addresses, False)
+    cube.raw_flags = dict.fromkeys(addresses, "1000")
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert coordinator.data.link_loss.active
+
+    with patch("custom_components.maxcube_local.coordinator._LOGGER.debug") as debug:
+        freezer.tick(timedelta(seconds=SCHEDULE_VERIFY_DELAY))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+
+    assert len(cube.written) == 1  # no resend while the event lasts
+    assert not coordinator._verify_timers
+    assert any("Not retrying" in str(call) for call in debug.call_args_list)
+
+
+async def test_a_retry_is_skipped_when_the_last_poll_failed(
+    hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube, freezer
+) -> None:
+    from pytest_homeassistant.common import async_fire_time_changed
+
+    from custom_components.maxcube_local.const import SCHEDULE_VERIFY_DELAY
+
+    await _setup(hass, config_entry)
+    cube.store_writes = False
+    coordinator = config_entry.runtime_data
+    await _write_monday(hass, _entity_id(hass, "climate", RADIATOR), 20.0)
+    assert len(cube.written) == 1
+
+    cube.fail_updates = 10_000  # every poll fails, also the one before the check
+    with patch(NO_CUBES_FOUND[0], return_value=NO_CUBES_FOUND[1]):
+        freezer.tick(timedelta(seconds=SCHEDULE_VERIFY_DELAY))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+
+    assert coordinator.last_update_success is False
+    assert len(cube.written) == 1  # no resend on a failed poll
+
+
 async def test_shutdown_guard_blocks_writes_and_new_verification_timers(
     hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube
 ) -> None:
