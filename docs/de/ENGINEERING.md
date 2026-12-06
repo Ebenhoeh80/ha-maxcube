@@ -337,7 +337,7 @@ Beobachtungen aus drei Läufen, je ein Ereignis pro Lauf (hier stehen keine Adre
   Bits so, wie `linkstatus.py` das Layout beschreibt (`MAX-CUBE-PROTOCOL-SPECIFICATION.md`, Abschnitt
   „Flags1/flags2“).
 
-Verhalten der Integration (Unreleased):
+Verhalten der Integration (seit 1.9.10):
 
 - **Erkennung** (`linkstatus.LinkLossWatch`): jeder Abruf wird mit dem vorherigen verglichen. Ein Ereignis
   beginnt, wenn im selben Abruf mindestens drei Geräte ihr `initialized`-Bit verlieren oder wenn jedes
@@ -363,7 +363,7 @@ Offene Punkte:
 - Ob ein automatisches Wiederherstellen der Sollwerte sinnvoll ist. Solange die Ursache unbekannt ist,
   nicht.
 
-## 14. Identitätsprüfungen für Discovery und Reboot-Button (Unreleased)
+## 14. Identitätsprüfungen für Discovery und Reboot-Button (1.9.11)
 
 - **Discovery-Kandidaten werden geprüft.** Broadcast-Antworten sind nicht authentifiziert. Jeder Kandidat aus
   dem eigenen Scan der Integration oder aus DHCP verbindet sich einmal und muss die angekündigte
@@ -375,7 +375,7 @@ Offene Punkte:
   Button wird nur angelegt, wenn der Cube eine meldet, die `discovery.is_valid_serial` besteht. Sonst entsteht
   kein Button (`tests_ha/test_integration.py`).
 
-## 15. Gespeicherte Räume und Geräte, wenn der Cube keine M-Zeile sendet (Unreleased)
+## 15. Gespeicherte Räume und Geräte, wenn der Cube keine M-Zeile sendet (1.9.11)
 
 - Jede Verbindung beginnt mit einer `H:`-Zeile. Enthält dieser Abruf keine `M:`-Zeile, wendet die Integration
   die gespeicherte M-Konfiguration (`last_m_message`) an, bevor sie `C:` und `L:` liest. Bisher wurde die

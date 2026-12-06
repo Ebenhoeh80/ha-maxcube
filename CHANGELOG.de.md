@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.11] - 2026-12-06
+
 ### Behoben
 - **Räume und Geräte werden wiederhergestellt, wenn der Cube keine M-Zeile sendet.** Beginnt eine Verbindung ohne `M:`-Zeile, nutzt die Integration die gespeicherte Konfiguration, wie bisher schon bei einer leeren Zeile. Vorher zeigte ein solcher Cube nach einem Neustart keine Geräte. Normale Abrufe auf einer dauerhaften Verbindung bleiben unverändert.
 - **Der Reboot-Button wird nur mit gültiger Seriennummer angelegt.** Das Reboot-Datagramm wird über die Seriennummer adressiert. Ohne gültige Seriennummer wird der Button nicht mehr angelegt, damit keine Entität ohne Identität registriert wird.
