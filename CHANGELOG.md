@@ -11,7 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Empty `L` answers are counted in the diagnostics.** The diagnostics show how many `L:` messages of the Cube carried no device entry, and when the last one came. Only the count and the time are shown. Processing is unchanged.
+
+### Changed
+- **A programme is not resent automatically during a link-status event.** While the Cube reports the link status of several thermostats as lost, or when the last poll failed, the one automatic resend of a programme that the Cube still shows as old is skipped; it is logged at debug level only. Manual commands, including frost protection, are not affected. Normal operation keeps the resend.
+
 ### Documentation
+- **Retry gate and empty `L` answers documented.** `docs/ENGINEERING.md`, section 16, describes the gate, the counter and the limits of the observation. New tests cover the gate during an event and after a failed poll, and the counter.
 - README in English (primary), German, French and Spanish, with a language bar at the top of each file.
 - The support badges in the README files link to their targets again. A stray closing `</a>` had no opening tag in all four READMEs.
 

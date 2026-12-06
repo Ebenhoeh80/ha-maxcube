@@ -84,6 +84,19 @@ def test_malformed_input_is_ignored() -> None:
     assert cube.last_heard == {}
 
 
+def test_an_l_message_without_entries_is_counted_with_its_time() -> None:
+    cube = make_cube()
+    stamp = datetime(2026, 12, 6, 9, 30, tzinfo=UTC)
+    cube._now = lambda: stamp
+    assert cube.empty_l_messages == 0
+    feed(cube)
+    assert (cube.empty_l_messages, cube.last_empty_l_at) == (1, stamp)
+    cube.parse_l_message("!!! not base64 !!!")
+    assert cube.empty_l_messages == 1
+    feed(cube, submessage(ADDR, 0, 0))
+    assert cube.empty_l_messages == 1
+
+
 def test_a_truncated_submessage_does_not_crash() -> None:
     cube = make_cube()
     feed(cube, bytes([11]) + ADDR)

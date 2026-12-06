@@ -64,6 +64,11 @@ async def async_get_config_entry_diagnostics(
                 "queue_status": snapshot.queue_status,
                 "pending_telegrams": snapshot.pending_telegrams,
                 "rejected_commands": snapshot.rejected_commands,
+                # L answers without a device entry: a count and the time of the last one, no content.
+                "empty_l_messages": snapshot.empty_l_messages,
+                "last_empty_l_at": (
+                    snapshot.last_empty_l_at.isoformat() if snapshot.last_empty_l_at else None
+                ),
             },
             # Only telegram hex and RF addresses: no room names, titles or cube serial.
             # ``getattr`` keeps the download useful for a Cube object that does not

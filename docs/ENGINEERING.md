@@ -351,3 +351,18 @@ Open points:
 - Regression tests in `tests/test_m_message.py`: a connection without an M line restores the remembered
   devices, and polls without an M line on a persistent connection leave the device list unchanged. Both use
   a synthetic Cube, no hardware.
+
+## 16. Programme retry and empty `L` answers during a link-status event (Unreleased)
+
+- **Gate on the retry.** The one automatic resend of a programme that the Cube still shows as old (see
+  `coordinator._async_verify_schedule`) is skipped while a Cube event of lost link status is active (section
+  13), and when the last poll failed. The skip is logged at debug level and gives no warning. Manual commands,
+  including frost protection, are not gated. Outside an event the resend is unchanged.
+- **Counter for empty `L` answers.** An `L:` message that carries no device entry increments
+  `empty_l_messages`, and `last_empty_l_at` records when the last one came. The diagnostics show both under
+  `cube`. Undecodable input is not counted. The counter only observes; processing is unchanged.
+- **Limits of the observation.** Empty answers shortly before link events were seen in a small sample, after
+  the fact. This is not yet confirmed as a precursor. The counter is there to test it on more events.
+- Regression tests: `tests/test_linkstatus.py` (counter), `tests_ha/test_integration.py` (gate during an event
+  and after a failed poll; the normal resend is covered by the existing test), `tests_ha/test_diagnostics.py`
+  (counter in the report).

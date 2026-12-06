@@ -755,15 +755,7 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
                 2 * SCHEDULE_VERIFY_DELAY,
             )
             return
-        try:
-            check_radio_budget(getattr(self.cube, "duty_cycle", None), len(differing))
-        except ScheduleError as err:
-            _LOGGER.warning(
-                "Not retrying the weekly programme of %s for %s: %s",
-                name,
-                ", ".join(differing),
-                err,
-            )
+        if not self._may_retry(name, differing):
             return
         _LOGGER.info(
             "Retrying the weekly programme of %s for %s once: the Cube still shows the old one",
@@ -782,6 +774,33 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
             )
             return
         self._warn_about_retry_result(name, result)
+
+    def _may_retry(self, name: str, days: dict[str, list[dict]]) -> bool:
+        """Say whether the one retry may be sent now.
+
+        During a Cube event of lost link status, or when this poll failed, one more telegram adds radio
+        load to a Cube that is not reliable now; the retry is skipped and logged at debug level. The
+        radio budget is checked as before. Manual commands are not affected by this check.
+        """
+        if self.data.link_loss.active or not self.last_update_success:
+            _LOGGER.debug(
+                "Not retrying the weekly programme of %s for %s: the link status of the Cube is "
+                "lost or the last poll failed",
+                name,
+                ", ".join(days),
+            )
+            return False
+        try:
+            check_radio_budget(getattr(self.cube, "duty_cycle", None), len(days))
+        except ScheduleError as err:
+            _LOGGER.warning(
+                "Not retrying the weekly programme of %s for %s: %s",
+                name,
+                ", ".join(days),
+                err,
+            )
+            return False
+        return True
 
     def _warn_about_retry_result(self, name: str, result: dict[str, str]) -> None:
         """Report a refused retry, unless the coordinator is already shutting down."""

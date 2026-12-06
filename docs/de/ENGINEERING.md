@@ -387,3 +387,19 @@ Offene Punkte:
 - Regressionstests in `tests/test_m_message.py`: Eine Verbindung ohne M-Zeile stellt die gespeicherten Geräte
   wieder her, und Abrufe ohne M-Zeile auf einer dauerhaften Verbindung lassen die Geräteliste unverändert. Beide
   nutzen einen synthetischen Cube ohne Hardware.
+
+## 16. Programmwiederholung und leere `L`-Antworten während eines Ereignisses mit Verlust des Funkstatus (Unreleased)
+
+- **Sperre der Wiederholung.** Die eine automatische Wiederholung eines Programms, das der Cube weiter als alt
+  anzeigt (siehe `coordinator._async_verify_schedule`), entfällt, solange ein Ereignis mit Verlust des
+  Funkstatus aktiv ist (Abschnitt 13), und wenn der letzte Abruf fehlschlug. Der Verzicht wird auf Debug-Ebene
+  protokolliert und gibt keine Warnung aus. Manuelle Befehle, auch der Frostschutz, sind nicht gesperrt.
+  Außerhalb eines Ereignisses bleibt die Wiederholung unverändert.
+- **Zähler für leere `L`-Antworten.** Eine `L:`-Meldung ohne Geräteeintrag erhöht `empty_l_messages`;
+  `last_empty_l_at` hält den Zeitpunkt der letzten fest. Die Diagnose zeigt beides unter `cube`. Nicht
+  dekodierbare Eingaben werden nicht gezählt. Der Zähler beobachtet nur; die Verarbeitung bleibt unverändert.
+- **Grenzen der Beobachtung.** Leere Antworten kurz vor Ereignissen wurden in einer kleinen Stichprobe nachträglich
+  beobachtet. Das ist als Vorläufer noch nicht bestätigt. Der Zähler dient dazu, dies an mehr Ereignissen zu prüfen.
+- Regressionstests: `tests/test_linkstatus.py` (Zähler), `tests_ha/test_integration.py` (Sperre während eines
+  Ereignisses und nach einem fehlgeschlagenen Abruf; die normale Wiederholung deckt der bestehende Test ab),
+  `tests_ha/test_diagnostics.py` (Zähler im Bericht).

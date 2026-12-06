@@ -9,7 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Hinzugefügt
+- **Leere `L`-Antworten werden in der Diagnose gezählt.** Die Diagnose zeigt, wie viele `L:`-Meldungen des Cube keinen Geräteeintrag enthielten, und wann die letzte kam. Es werden nur Anzahl und Zeitpunkt gezeigt. Die Verarbeitung bleibt unverändert.
+
+### Geändert
+- **Ein Programm wird während eines Ereignisses mit Verlust des Funkstatus nicht automatisch erneut gesendet.** Solange der Cube den Funkstatus mehrerer Thermostate als verloren meldet, oder wenn der letzte Abruf fehlschlug, entfällt die eine automatische Wiederholung eines Programms, das der Cube weiter als alt anzeigt; sie wird nur auf Debug-Ebene protokolliert. Manuelle Befehle, auch der Frostschutz, sind nicht betroffen. Im Normalbetrieb bleibt die Wiederholung wie bisher.
+
 ### Dokumentation
+- **Wiederholungssperre und leere `L`-Antworten dokumentiert.** `docs/de/ENGINEERING.md`, Abschnitt 16, beschreibt die Sperre, den Zähler und die Grenzen der Beobachtung. Neue Tests decken die Sperre während eines Ereignisses und nach einem fehlgeschlagenen Abruf sowie den Zähler ab.
 - README in Englisch (Primärfassung), Deutsch, Französisch und Spanisch, mit einer Sprachleiste ganz oben in jeder Datei.
 - Die Support-Badges in den README-Dateien verlinken wieder auf ihre Ziele. In allen vier READMEs fehlte bisher das öffnende `<a>` zu einem `</a>`.
 
