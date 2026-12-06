@@ -2,7 +2,7 @@
 
 **Status:** Technische Referenz — lebendes Dokument
 
-**Version:** 1.9.10
+**Version:** 1.9.11
 
 **Datum:** 2026-12-03
 **Sprache:** Deutsch; englische Hauptfassung: [MAX-CUBE-PROTOCOL-SPECIFICATION.md](../MAX-CUBE-PROTOCOL-SPECIFICATION.md)

@@ -306,7 +306,7 @@ Observations from three runs, one event in each (no addresses or serial numbers 
   bits as the layout in `linkstatus.py` describes them (`MAX-CUBE-PROTOCOL-SPECIFICATION.md`, section
   "Flags1/flags2").
 
-Behaviour of the integration (Unreleased):
+Behaviour of the integration (since 1.9.10):
 
 - **Detection** (`linkstatus.LinkLossWatch`): each poll is compared with the one before. An event starts
   when at least three devices lose `initialized` in the same poll, or when every device that sends flags
@@ -329,7 +329,7 @@ Open points:
 - Whether the events recur, and how often. The hint is shown in Home Assistant, the warning in the log.
 - Whether an automatic restore of the setpoints is worth doing. It is not, until the cause is known.
 
-## 14. Identity checks for discovery and the reboot button (Unreleased)
+## 14. Identity checks for discovery and the reboot button (1.9.11)
 
 - **Discovery candidates are verified.** Broadcast replies are not authenticated. Every candidate from the
   integration's scan or from DHCP connects once and must report the announced serial number. A mismatch
@@ -340,7 +340,7 @@ Open points:
   button is created only when the Cube reports one that passes `discovery.is_valid_serial`. Otherwise no
   button is created (`tests_ha/test_integration.py`).
 
-## 15. Remembered rooms and devices when the Cube sends no M line (Unreleased)
+## 15. Remembered rooms and devices when the Cube sends no M line (1.9.11)
 
 - Every connection starts with an `H:` line. If that batch has no `M:` line, the integration applies the
   remembered M configuration (`last_m_message`) before it reads `C:` and `L:`. Before this, the remembered
