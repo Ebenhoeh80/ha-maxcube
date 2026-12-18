@@ -140,6 +140,33 @@ async def test_automatic_mode_shows_the_programmed_setpoint_instead_of_the_cubes
     assert state.attributes["temperature"] == 19.0
 
 
+async def test_missing_l_mode_uses_a_readable_week_programme(
+    hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube
+) -> None:
+    """A missing L mode must not hide a valid C programme as an unknown target."""
+    device = cube.devices[0]
+    device.mode = None
+    device.target_temperature = None
+    device.schedule = {day: [{"until": "24:00", "temp": 19.5}] for day in WEEK_DAYS}
+    await _setup(hass, config_entry)
+
+    state = hass.states.get(_entity_id(hass))
+    assert state.state == HVACMode.AUTO
+    assert state.attributes["temperature"] == 19.5
+
+
+async def test_missing_l_mode_without_a_programme_shows_no_setpoint(
+    hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube
+) -> None:
+    device = cube.devices[0]
+    device.mode = None
+    device.target_temperature = None
+    device.schedule = {}
+    await _setup(hass, config_entry)
+
+    assert hass.states.get(_entity_id(hass)).attributes["temperature"] is None
+
+
 async def test_automatic_mode_without_a_programme_shows_no_setpoint_instead_of_zero(
     hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube
 ) -> None:

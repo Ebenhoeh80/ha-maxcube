@@ -241,7 +241,7 @@ class MaxCubeClimate(MaxCubeEntity, ClimateEntity):
         if self._pending_temperature is not None:
             return self._pending_temperature
         state = self._device_state
-        if state.mode == MAX_DEVICE_MODE_AUTOMATIC:
+        if state.mode in (None, MAX_DEVICE_MODE_AUTOMATIC):
             scheduled = scheduled_temperature(schedule_as_dict(self._schedule), dt_util.now())
             if scheduled is not None:
                 return scheduled
