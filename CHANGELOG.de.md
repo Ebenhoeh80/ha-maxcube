@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Hardware
 
-- Die rein lesende Live-Verifikation am 18.12.2026 bestätigte TCP-Erreichbarkeit und Firmware 275. Ein 60-s-Inclusionfenster fand kein neues Gerät; ein vollständiger Zustandsreload fand keine Geräte und eine spätere TCP-Probe erhielt keine H/M/C/L-Daten. Re-Pairing ist für eine dauerhaft verlorene Cube-Geräteliste nötig. Es wurden keine Cube-Schreib-, Reset- oder Rebootbefehle gesendet.
+- Die Live-Verifikation am 18.12.2026 bestätigte TCP-Erreichbarkeit, Firmware 275 und eine erfolgreiche Wiederherstellung der M-Geräteliste. Inclusion meldete live Geräte, spätere HA-Polls lieferten Sollwerte, Wochenprogramme und Livewerte mehrerer Thermostate. Istwerte von Heizkörperthermostaten bleiben unbekannt, wenn der Cube keine 9-Bit-Messung liefert. Kein Reset, Reboot oder Geräte-Löschbefehl wurde ausgeführt.
 
 ### Dokumentation
 

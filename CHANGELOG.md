@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Hardware
 
-- Read-only live verification on 18.12.2026 confirmed TCP reachability and firmware 275. A 60-second inclusion window found no new device; a full state reload found no devices, and a later TCP probe received no H/M/C/L frames. Re-pairing is required for a genuinely lost Cube device list. No Cube write, reset or reboot command was sent.
+- Live verification on 18.12.2026 confirmed TCP reachability, firmware 275 and successful M metadata restoration. Inclusion found live devices, and subsequent HA polls returned target temperatures, schedules and live values for multiple thermostats. Radiator actual temperatures remain unknown when the Cube sends no 9-bit measurement. No reset, reboot or device deletion was performed.
 
 ### Documentation
 
