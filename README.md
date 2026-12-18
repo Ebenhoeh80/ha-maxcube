@@ -19,6 +19,10 @@ over TCP — the Cube stays in its original state (no flashing, no CUL/CUN, no c
 It is a config-flow replacement for the deprecated, YAML-only `maxcube`
 integration that ships with Home Assistant Core.
 
+> **Status:** Community-maintained public integration for Home Assistant 2025.3+. It uses the local Cube LAN gateway and has no cloud component. Supported devices and explicit limits are listed under [Supported devices](#-supported-devices).
+
+> **Scope:** Keep TCP port `62910` and UDP discovery port `23272` on a trusted home LAN or VLAN. The integration supports reading and limited writing; pairing, firmware updates and several wall-thermostat settings are not supported.
+
 ---
 
 ## ✨ Features
@@ -157,12 +161,14 @@ current setting, so the integration shows no state for it. Radiator thermostats 
 
 ---
 
-## ⬇️ Installation (HACS)
+## 🚀 Quick start (HACS)
 
 1. In HACS, search for **eQ-3 MAX! Cube** and install it.
 2. Restart Home Assistant.
 3. **Settings → Devices & Services → Add Integration → eQ-3 MAX! Cube**, and enter
    the Cube's IP address (it is pre-filled when the Cube is found automatically).
+
+**Success check:** the integration entry appears, and climate or sensor entities are created for the paired Cube devices.
 
 If you do not find it in HACS yet, add it as a custom repository instead: HACS →
 three-dot menu → **Custom repositories**, add
@@ -281,6 +287,14 @@ Home Assistant; nothing is changed on the Cube itself. Then remove the integrati
 - Wall thermostats cannot be programmed here, and pairing or deleting devices needs the MAX! software.
 - Home Assistant does not store a thermostat's programme; it is read from the Cube.
 - A device paired with the Cube appears at the next poll. A device removed from the Cube disappears from Home Assistant after three consecutive complete `M:` device lists with the same device set; while that list is untrustworthy it stays and can be deleted manually.
+
+## Documentation and community
+
+- [Documentation index](docs/README.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Support](SUPPORT.md)
+- [Changelog](CHANGELOG.md)
 
 ---
 

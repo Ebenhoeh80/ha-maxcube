@@ -20,6 +20,10 @@ LAN **MAX! Cube** original a través de TCP: el Cube permanece en su estado orig
 Es un sustituto con config flow de la integración `maxcube`, obsoleta y configurable
 solo mediante YAML, que incluye Home Assistant Core.
 
+> **Estado:** Integración pública mantenida por la comunidad para Home Assistant 2025.3+. Utiliza la pasarela LAN local del Cube y no tiene componente en la nube. Los dispositivos compatibles y los límites explícitos aparecen en [Dispositivos compatibles](#-dispositivos-compatibles).
+
+> **Alcance:** Mantenga el puerto TCP `62910` y el puerto UDP de descubrimiento `23272` en una LAN doméstica o VLAN de confianza. La integración permite leer y realizar escrituras limitadas; no admite emparejar dispositivos, actualizar firmware ni varios ajustes de termostatos de pared.
+
 ---
 
 ## ✨ Características
@@ -157,12 +161,14 @@ de radiador no tienen este ajuste.
 
 ---
 
-## ⬇️ Instalación (HACS)
+## 🚀 Inicio rápido (HACS)
 
 1. En HACS, busque **eQ-3 MAX! Cube** e instálelo.
 2. Reinicie Home Assistant.
 3. **Ajustes → Dispositivos y servicios → Añadir integración → eQ-3 MAX! Cube**, e introduzca la dirección IP
    del Cube (aparece rellenada cuando el Cube se encuentra automáticamente).
+
+**Comprobación de éxito:** aparece la entrada de integración y se crean entidades climate o sensor para los dispositivos emparejados con el Cube.
 
 Si todavía no la encuentra en HACS, añádala como repositorio personalizado: HACS → menú de tres puntos →
 **Repositorios personalizados**, añada `https://github.com/Ebenhoeh80/ha-maxcube` con la categoría **Integration**

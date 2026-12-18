@@ -20,6 +20,10 @@ Eine moderne, per UI einrichtbare Home-Assistant-Integration für das
 Sie ist ein Config-Flow-Ersatz für die veraltete, nur per YAML konfigurierbare
 `maxcube`-Integration aus Home Assistant Core.
 
+> **Status:** Gemeinschaftlich gepflegte öffentliche Integration für Home Assistant 2025.3+. Sie nutzt das lokale Cube-LAN-Gateway und hat keine Cloud-Komponente. Unterstützte Geräte und ausdrückliche Grenzen stehen unter [Unterstützte Geräte](#-unterstützte-geräte).
+
+> **Umfang:** TCP-Port `62910` und UDP-Erkennungsport `23272` nur in einem vertrauenswürdigen Heimnetz oder VLAN betreiben. Die Integration unterstützt Lesen und begrenzte Schreibzugriffe; Kopplung, Firmware-Updates und mehrere Wandthermostat-Funktionen werden nicht unterstützt.
+
 ---
 
 ## ✨ Funktionen
@@ -161,12 +165,14 @@ diese Einstellung nicht.
 
 ---
 
-## ⬇️ Installation (HACS)
+## 🚀 Schnellstart (HACS)
 
 1. In HACS nach **eQ-3 MAX! Cube** suchen und installieren.
 2. Home Assistant neu starten.
 3. **Einstellungen → Geräte & Dienste → Integration hinzufügen → eQ-3 MAX! Cube**,
    IP-Adresse des Cubes eingeben (sie ist vorausgefüllt, wenn der Cube automatisch gefunden wird).
+
+**Erfolgskontrolle:** Der Integrations-Eintrag erscheint, und für die gekoppelten Cube-Geräte werden Climate- oder Sensor-Entitäten erstellt.
 
 Findest du die Integration in HACS noch nicht, füge sie als benutzerdefiniertes
 Repository hinzu: HACS → Drei-Punkte-Menü → **Benutzerdefinierte Repositories**,

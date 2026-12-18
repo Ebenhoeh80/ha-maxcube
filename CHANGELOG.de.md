@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.13] - 2026-12-18
+
+### Behoben
+
+- **Leere oder fehlende `M:`-Nachrichten behalten das gemerkte Cube-Layout.** Verbindungen mit einer wörtlichen `M:`-Zeile oder ganz ohne `M:`-Zeile verwenden nach Neustarts und dauerhaften Abfragen weiter die letzte lesbare, vollständige Konfiguration. Der aktuelle Fehlzustand bleibt in der Diagnose sichtbar.
+- **Fragmente oder unlesbare Nutzlasten ersetzen die gemerkte Konfiguration nicht.** Nur eine vollständige, lesbare M-Konfiguration wird in den dauerhaften Cache übernommen.
+
+### Tests
+
+- Regressionsabdeckung für wörtliche `M:`-Zeile, fehlende M-Zeile, unlesbare Nutzlasten, Neustart-Fallback und dauerhafte Abfragen ohne M-Nachricht ergänzt und gestärkt.
+- Windows-Verifikation: 249 Tests bestanden, 2 xfailed; Ruff bestanden. Es wurden keine Hardware-Schreibbefehle gesendet.
+
+### Dokumentation
+
+- `docs/de/ENGINEERING.md`, Abschnitt 17, dokumentiert den Hardwarebefund und die rein lesende Verifikation des leeren M-Falls.
+
 ## [1.9.12] - 2026-12-06
 
 ### Hinzugefügt
