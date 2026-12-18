@@ -10,7 +10,7 @@ Installationen migriert wurden.
 
 | Sache | Identität | Stabil? |
 |---|---|---|
-| Config Entry (`unique_id`) | Seriennummer des Cube (zum Beispiel `JEQ0355273`) | ja, auf dem Cube aufgedruckt |
+| Config Entry (`unique_id`) | Seriennummer des Cube (zum Beispiel `<serial>`) | ja, auf dem Cube aufgedruckt |
 | In der Integrationsliste angezeigter Titel | `MAX! Cube <serial>` (ein vom Nutzer gewählter Name bleibt erhalten) | ja |
 | Hub-Gerät in der Geräte-Registry | Kennung `(maxcube_local, <serial>)` | ja (unverändert seit 1.1) |
 | Thermostate, Kontakte, Wandthermostate | Kennung `(maxcube_local, <radio address>)` | ja, Funkadressen ändern sich nicht |

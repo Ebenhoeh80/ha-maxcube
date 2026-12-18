@@ -104,3 +104,13 @@ Was zu tun ist:
 - Die Bedeutung des zweiten der 13 Wochenprogramm-Slots („7 + 6").
 
 Nichts davon gilt als gelöst. Bekannte Grenzen stehen in `ENGINEERING.md`.
+
+## Live-M/C/L-Wiederherstellung (v1.9.14)
+
+1. Nur einen Cube-TCP-Client gleichzeitig nutzen. Während Pairing und Metadaten-Wiederherstellung keine parallelen HA-/MAX!-Abrufe.
+2. Das gemerkte M-Layout nur mit der serialgebundenen Begleit-App und gültigem Cache wiederherstellen; kein Metadaten-Schreiben bei unbekanntem Cube.
+3. Inclusionfenster in der MAX!-Software öffnen, wenn ein Gerät neu gemeldet werden muss. Eine gefundene Adresse ist ein live N:-Ergebnis, keine Aussage über die gesamte Liste.
+4. Nach dem Pairing mindestens 60 s warten und H/M/C/L einmal vollständig lesen. Recovery gilt erst mit lesbarer M-Liste oder nutzbarem C/L-Fallback plus HA-Climate-Entitäten.
+5. Sollwert, Zeitplan und Ventil nur aus dem Cube-Snapshot übernehmen. Einen fehlenden 9-Bit-Heizkörper-Istwert als unbekannt belassen.
+6. Mindestens zwei aufeinanderfolgende Abrufe verifizieren. Bei Timeout oder unlesbarem M die gemerkte Liste erhalten und die automatische Registry-Bereinigung pausieren.
+7. v1.9.14 erst installieren, wenn der HACS-Repository-Cache die neue Release-ZIP erkannt hat.
