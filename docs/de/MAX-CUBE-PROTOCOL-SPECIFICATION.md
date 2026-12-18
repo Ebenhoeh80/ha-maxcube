@@ -4,7 +4,7 @@
 
 **Version:** 1.9.14
 
-**Datum:** 2026-12-03
+**Datum:** 2026-12-18
 **Sprache:** Deutsch; englische Hauptfassung: [MAX-CUBE-PROTOCOL-SPECIFICATION.md](../MAX-CUBE-PROTOCOL-SPECIFICATION.md)
 
 > **Geltungsbereich:** Diese Spezifikation beschreibt das lokal implementierte eQ-3-/ELV-MAX!-Cube-Protokoll und das Verhalten dieser Integration. Sie ist keine offizielle eQ-3-Spezifikation. Die Vendor-Dokumentation ist lückenhaft und Firmwarefelder können unterschiedlich interpretiert werden. Jede Aussage ist als **Hersteller-/Vendorquelle**, **implementierungsabgeleitet**, **live getestet** oder **Annahme/offene Lücke** gekennzeichnet. Keine Secrets, Stream-URLs, privaten IP-Adressen, Seriennummern oder Geräte-IDs werden veröffentlicht.
@@ -512,6 +512,32 @@ Unvollständig oder firmwareabhängig:
 - **Hoch:** Netz, H/M/L/S, M rebuild, C schedule parsing, mode/setpoint commands, worker serialisation, identity guard.
 - **Mittel:** C unknown fields, wall actual temperature, 8–13 schedule points, some flag layouts.
 - **Niedrig:** Pairing, crypto, cloud, reset/delete, vendor firmware differences.
+
+## Live-Wiederherstellung bei M-Verlust und C/L-Fallback (18.12.2026)
+
+### Beobachteter Verlauf
+
+1. Der Cube war auf TCP-Port 62910 mit Firmware 275 erreichbar.
+2. Eine rein lesende Probe fand eine leere oder fehlende M-Konfiguration und keine nutzbare Geräteliste.
+3. Die Begleit-App stellte das serialgebundene Cache-Layout mit 6 Räumen und 9 Geräten über bestätigte Metadatenblöcke wieder her.
+4. Anschließende H/M/C/L-Lesevorgänge meldeten wieder eine live M-Konfiguration.
+5. Home-Assistant-Polls lieferten Sollwerte, Wochenprogramme, Ventilwerte und verfügbare Istwerte, wenn das L-Frame das 9-Bit-Feld enthielt.
+
+### Protokollinterpretation
+
+- `M:` bleibt maßgeblich für Namen sowie Raum-/Geräte-Topologie.
+- `C:` liefert Typ-, Raum- und Serienhinweise im Recovery-Fallback.
+- `L:` liefert Livezustände und kann Soll-, Ventil-, Modus- und Isttemperaturfelder enthalten.
+- Leere oder unbekannte L-Felder bleiben unbekannt. Eine 0 am Heizkörper-Istwert wird nicht als gemessene 0 °C ausgegeben.
+- Ein Fallback-Gerät darf ein vorhandenes M-Geräteobjekt nicht ersetzen oder mutieren.
+- Pairing (`N:`/`n:`/`x:`) wird aus C/L nicht abgeleitet und nicht als automatischer Recovery-Pfad ausgeführt.
+
+### Nachweis und Release
+
+- Live-M/C/L-Recovery ist Hardware-Evidenz, kein Anspruch auf vollständige 9-Bit-Istwerte jedes Heizkörpers.
+- HA v1.9.14 dokumentiert und implementiert den konservativen C/L-Fallback.
+- app-maxcube v1.1.3 bietet den geschützten serialgebundenen M-Restore-Pfad.
+- Der HACS-Installationsstand kann hinter dem GitHub-Release liegen, bis der HACS-Repository-Cache aktualisiert wurde.
 
 ## Referenzstatus
 

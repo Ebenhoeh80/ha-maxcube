@@ -96,3 +96,13 @@ What to do:
 - The meaning of the second of the 13 weekly-programme slots ("7 + 6").
 
 None of these are asserted as solved. See `ENGINEERING.md` for the known limits.
+
+## Live M/C/L recovery procedure (v1.9.14)
+
+1. Keep one Cube TCP client at a time. Do not run HA polling and the MAX! app in parallel during pairing or metadata recovery.
+2. Restore the remembered M layout only with the serial-bound companion app cache; do not write metadata into an unknown or mismatched Cube.
+3. Open inclusion windows in the MAX! software when a device must be paired again. A found device is a live N: result, not an assumption about the whole list.
+4. After pairing, wait at least 60 s, then read the complete H/M/C/L state once. A successful recovery requires a readable M list or a usable C/L fallback plus HA climate entities.
+5. Accept target temperature, schedule and valve values only from the Cube's snapshot. A missing 9-bit radiator actual temperature remains unknown; never substitute a guessed value.
+6. Verify at least two consecutive polls. If the Cube times out or M becomes unreadable, preserve the remembered list and pause automatic registry cleanup.
+7. v1.9.14 may be installed by HACS only after the HACS repository cache has refreshed the release.

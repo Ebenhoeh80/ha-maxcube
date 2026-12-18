@@ -277,6 +277,8 @@ wie `C:`- und `M:`-Raumcodes verglichen werden und welche Fragen weiterhin offen
 
 Manche Cubes senden ihre Raum- und Geräteliste leer oder nur als unvollständiges `M:`-Fragment. Seit 1.9.14 kann die Integration konservative Geräteobjekte aus C/L-Adressen ableiten, solange M fehlt; eine vollständige M-Nachricht ersetzt Namen und Räume. Die Integration nutzt dann die zuletzt gespeicherte Liste; sie wird mit dem Eintrag gespeichert und mit ihm gelöscht. Raum- und Gerätenamen sowie seitdem neu gekoppelte Geräte werden übernommen, sobald der Cube wieder eine vollständige, lesbare Liste sendet. Bleibt der Reparaturhinweis *MAX! Cube liefert keine Geräteliste*, den Cube neu starten (Netzteil 10 Sekunden lang trennen) oder den Cube in der MAX!-Software prüfen.
 
+Live-Recovery-Nachweis für v1.9.14: Am 18.12.2026 wurde die gemerkte M-Layoutliste für 6 Räume und 9 Geräte wiederhergestellt; anschließende H/M/C/L-Abrufe lieferten Sollwerte, Wochenprogramme und verfügbare Ist-/Ventilwerte. Fehlende 9-Bit-Heizkörper-Istwerte bleiben unbekannt statt erfunden.
+
 Solange die Geräteliste als unverlässig gilt, entfernt die Integration **keine** Geräte automatisch aus Home Assistant. Das verhindert, dass ein nur teilweise gelesenes `M:` noch gekoppelte Thermostate löscht. Ein Gerät, das du tatsächlich nicht mehr am Cube hast, kannst du in dieser Zeit selbst entfernen: **Einstellungen → Geräte & Dienste → Gerät auswählen → ⋮ → Löschen**. Nach drei aufeinanderfolgenden vollständigen `M:`-Abfragen mit identischer Geräteliste läuft die automatische Bereinigung wieder; Geräte, die der Cube dann nicht mehr meldet, werden entfernt.
 
 Die Ursache des gemeldeten Falls aus Diskussion #53 ist damit **weiter unbelegt**; der Reparaturhinweis bleibt bestehen.

@@ -1,5 +1,7 @@
 # Engineering notes: architecture, failure modes, measurements, quality gates
 
+**Release status:** v1.9.14 published 18.12.2026. Live M/C/L recovery is documented in section 20.
+
 This page records how the integration works, where its time goes, what can fail and how it
 recovers, what is checked automatically, and which options were rejected and why. Numbers are
 measured, with date and method. Last updated: 2026-12-04 (room-code check in section 12; earlier: the v1.8.5 live verification and the stale-cache write guards).
@@ -115,7 +117,7 @@ poll corrects it. No code change was made (P3 closed as documented behaviour).
 |---|---|---|
 | Ruff (E, W, F, I, B, C4, UP, SIM, RET, PL, C901, ANN) | no findings | pass (tests are exempt from PLR2004, PLC0415 and ANN) |
 | MyPy with the real Home Assistant types | no errors | pass |
-| pytest, unit tests (Python 3.12, 3.13) | all pass | 175 passed, 2 xfailed (local recheck 2026-11-25) |
+| pytest, unit tests (Python 3.12, 3.13) | all pass | 253 passed, 2 xfailed (v1.9.14 recheck 2026-12-18); 175 passed, 2 xfailed (historical local recheck 2026-11-25) |
 | pytest in a real Home Assistant core (2025.3 and 2026.2) | all pass | 128 passed in each for 1.8.3; 147 passed locally for 1.8.6 (HA 2026.10.4, 2026-11-25) |
 | Coverage (both suites combined) | at least 95 % | 96.43 % |
 | hassfest, HACS validation | valid | pass |
@@ -442,5 +444,19 @@ Open points:
   until a complete, stable M list arrives.
 - **Security:** No reset, pairing, delete or metadata write is introduced. No private address or serial is
   written to docs or diagnostics.
-- **Release gate:** 1.9.14 requires full unit/HA tests, HACS/Hassfest/CodeQL, the same live readback and
-  a release gremium. A live hardware re-pair remains open until the Cube sends a complete M list.
+- **Release gate:** the live gate was closed on 18.12.2026 after M metadata recovery and HA climate readback.
+  HACS/Hassfest/CodeQL and the live 6-room/9-device recovery were verified. The released 1.9.14 build remains
+  a conservative fallback, not a guarantee of every radiator actual temperature.
+
+## 20. Live recovery and release verification (18.12.2026)
+
+- **Observed:** the Cube restored 6 rooms and 9 devices after the serial-bound companion cache layout was sent.
+  A subsequent batch inclusion window found known devices repeatedly, and Home Assistant returned target,
+  schedule, valve and available actual temperatures for multiple climate entities.
+- **M authority:** a complete M message remains authoritative. C/L fallback does not overwrite M-derived objects.
+  The integration preserves unknown temperatures instead of inventing 0 °C or a cached current-temperature value.
+- **HACS/Release:** v1.9.14 is published as manifest 1.9.14 and the release ZIP is attached at
+  `maxcube_local.zip`. HACS may retain v1.9.13 until its repository cache refreshes.
+- **Live limits:** missing 9-bit radiator measurements remain unknown. A live HACS install status is separate
+  from a real Cube L-frame readback. Neither is inferred from CI or release asset existence alone.
+- **Verdict:** live and CI evidence support v1.9.14. No reset, reboot, delete or pairing reset was used.

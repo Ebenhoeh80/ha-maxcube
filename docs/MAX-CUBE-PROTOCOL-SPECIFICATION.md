@@ -4,7 +4,7 @@
 
 **Version:** 1.9.14
 
-**Date:** 2026-12-03
+**Date:** 2026-12-18
 **Language:** English; German counterpart: [MAX-CUBE-PROTOCOL-SPECIFICATION.de.md](de/MAX-CUBE-PROTOCOL-SPECIFICATION.md)
 
 > **Scope note:** This document describes the locally implemented eQ-3/ELV MAX! Cube TCP/UDP protocol and the behaviour of this integration. It is not an official eQ-3 specification. Vendor documentation is incomplete and some fields differ between firmware versions. An item is labelled **Official/vendor-derived**, **implementation-derived**, **live-tested**, or **assumption/unknown**. No secrets, stream URLs, private IP addresses, device serial numbers or personal identifiers are included.
@@ -834,6 +834,32 @@ An implementation should never assume that another MAX! client leaves the Cube c
 - **High:** TCP/UDP core, M rebuild, L submessage framing, S status, identity, registry guard, poll serialization.
 - **Medium:** C schedule offsets, wall actual temperature, H firmware/free slots, rare L status flags.
 - **Low:** pairing, A/D/E/F/J/P/Q/T/U/V/W/a/r/z and all vendor cloud/crypto flows.
+
+## Live recovery case: M loss and C/L fallback (18.12.2026)
+
+### Observed transition
+
+1. The Cube was reachable on TCP port 62910 with firmware 275.
+2. A short read-only probe found an empty or missing M configuration and no usable device list.
+3. The companion app restored the serial-bound cache layout (6 rooms and 9 devices) with a confirmed metadata write.
+4. Subsequent H/M/C/L reads again reported a live M configuration.
+5. Home Assistant polls returned target temperatures, schedules, valve positions and actual temperatures where the L frame supplied the 9-bit value.
+
+### Protocol interpretation
+
+- `M:` remains authoritative for names and room/device topology.
+- `C:` supplies type/room/serial hints during fallback recovery.
+- `L:` supplies live status and may supply target, valve, mode and actual-temperature fields.
+- Empty or unknown L fields must remain unknown. A zero radiator actual temperature is not converted into a measured 0 °C.
+- A fallback device must never replace or mutate an existing M-derived device object.
+- Pairing (`N:`/`n:`/`x:`) is not inferred from C/L and is not implemented as an automatic recovery action.
+
+### Evidence and release
+
+- Live M/C/L recovery is implementation evidence, not a claim that every radiator sends all values.
+- HA v1.9.14 is the integration release that documents and implements conservative C/L fallback.
+- app-maxcube v1.1.3 provides the guarded, serial-bound remembered-M restore path.
+- HACS installation status may lag the GitHub release until HACS refreshes the repository cache.
 
 ## Conclusion
 

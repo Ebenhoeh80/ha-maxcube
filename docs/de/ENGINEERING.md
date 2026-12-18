@@ -2,6 +2,8 @@
 
 # Technische Notizen: Architektur, Fehlerbilder, Messungen, Qualitätsprüfungen
 
+**Release-Stand:** v1.9.14 am 18.12.2026 veröffentlicht. Live-M/C/L-Wiederherstellung ist in Abschnitt 20 dokumentiert.
+
 Diese Seite beschreibt, wie die Integration funktioniert, wohin ihre Zeit fließt, was schiefgehen
 kann und wie sie sich erholt, was automatisch geprüft wird und welche Optionen verworfen wurden
 und warum. Zahlen sind gemessen, mit Datum und Methode angegeben. Letzte Aktualisierung: 2026-12-04 (Raumcode-Prüfung in Abschnitt 12; zuvor: nach der Live-Prüfung v1.8.5 und den Schutzmaßnahmen gegen veraltete Cache-Werte).
@@ -126,7 +128,7 @@ Wert bei der ersten Lesung ist erwartbar und der spätere Poll korrigiert ihn. E
 |---|---|---|
 | Ruff (E, W, F, I, B, C4, UP, SIM, RET, PL, C901, ANN) | keine Befunde | bestanden (Tests sind von PLR2004, PLC0415 und ANN ausgenommen) |
 | MyPy mit den echten Home-Assistant-Typen | keine Fehler | bestanden |
-| pytest, Unit-Tests (Python 3.12, 3.13) | alle bestanden | 175 bestanden, 2 xfailed (lokale Nachprüfung 2026-11-25) |
+| pytest, Unit-Tests (Python 3.12, 3.13) | alle bestanden | 253 bestanden, 2 xfailed (v1.9.14-Nachprüfung 2026-12-18); historisch 175 bestanden, 2 xfailed (2026-11-25) |
 | pytest in echtem Home-Assistant-Core (2025.3 und 2026.2) | alle bestanden | 128 bestanden jeweils für 1.8.3; 147 lokal bestanden für 1.8.6 (HA 2026.10.4, 2026-11-25) |
 | Coverage (beide Suiten zusammen) | mindestens 95 % | 96,43 % |
 | hassfest, HACS-Validierung | gültig | bestanden |
@@ -479,5 +481,18 @@ Offene Punkte:
   gesperrt, bis eine vollständige, stabile M-Liste einläuft.
 - **Security:** Kein Reset-, Pairing-, Lösch- oder Metadaten-Schreibbefehl wird eingeführt. Keine private Adresse
   oder Seriennummer wird in Dokumentation oder Diagnostics ausgegeben.
-- **Release-Gate:** 1.9.14 benötigt vollständige Unit-/HA-Tests, HACS/Hassfest/CodeQL, denselben Live-Readback
-  und ein Releasegremium. Das Live-Neu-Pairing bleibt offen, bis der Cube wieder eine vollständige M-Liste sendet.
+- **Release-Gate:** Das Live-Gate wurde am 18.12.2026 nach M-Wiederherstellung und HA-Climate-Readback geschlossen.
+  HACS/Hassfest/CodeQL sowie die Live-Wiederherstellung von 6 Räumen/9 Geräten sind belegt. Der Release 1.9.14 bleibt
+  ein konservativer Fallback, kein Garant für jeden Heizkörper-Istwert.
+
+## 20. Live-Wiederherstellung und Release-Verifikation (18.12.2026)
+
+- **Beobachtung:** Der Cube stellte 6 Räume und 9 Geräte wieder her, nachdem das serialgebundene Begleit-App-Cachelayout gesendet wurde.
+  Ein anschließendes Batch-Inclusionfenster meldete bekannte Geräte; Home Assistant erhielt Sollwerte, Zeitpläne, Ventilwerte
+  und verfügbare Istwerte für mehrere Climate-Entitäten.
+- **M-Autorität:** Eine vollständige M-Nachricht bleibt maßgeblich. Der C/L-Fallback überschreibt keine M-basierten Geräteobjekte.
+  Fehlende Temperaturen bleiben unbekannt; 0 °C oder ein erfundener Cache-Istwert werden nicht eingesetzt.
+- **HACS/Release:** v1.9.14 ist als Manifest 1.9.14 veröffentlicht und das Release-ZIP ist als `maxcube_local.zip` angehängt.
+  HACS kann bis zum Repository-Cache-Refresh weiterhin v1.9.13 anzeigen.
+- **Live-Grenzen:** Fehlende 9-Bit-Heizkörpermessungen bleiben unbekannt. HACS-Installstatus und echte Cube-L-Livedaten sind getrennte Nachweise.
+- **Urteil:** Live- und CI-Befunde stützen v1.9.14. Kein Reset, Reboot, Lösch- oder Pairing-Reset wurde ausgeführt.
