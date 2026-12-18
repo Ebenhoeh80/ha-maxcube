@@ -32,7 +32,7 @@ def test_the_m_index_is_checked_before_a_message_is_accepted() -> None:
 
 def test_a_fragmented_m_message_is_not_mistaken_for_a_complete_cache() -> None:
     assert cube.is_complete_m_message("0,3,AAAA") is False
-    assert cube.is_complete_m_message("2,3,AAAA") is True
+    assert cube.is_complete_m_message("2,3,AAAA") is False
     assert cube.is_complete_m_message("00,01,AAAA") is True
     assert cube.is_complete_m_message("broken") is False
 

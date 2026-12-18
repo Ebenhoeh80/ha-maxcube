@@ -203,7 +203,13 @@ def parse_m_envelope(argument: str) -> tuple[int, int] | None:
 def is_complete_m_message(argument: str) -> bool:
     """Return True only for a readable, complete M message (last fragment)."""
     envelope = parse_m_envelope(argument)
-    if envelope is None or envelope[0] != envelope[1] - 1:
+    if envelope is None:
+        return False
+    index, total = envelope
+    # The integration currently has no fragment assembler. Therefore only a single-block
+    # M message (index 00, total 01) may replace the configuration. Treating a last fragment
+    # (for example 02,03) as complete would rebuild from only a partial payload.
+    if index != 0 or total != 1:
         return False
     return _readable_m_payload(argument.split(",")[_M_FIELD_INDEX])
 

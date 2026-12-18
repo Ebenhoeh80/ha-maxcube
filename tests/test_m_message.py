@@ -205,6 +205,17 @@ def test_a_complete_m_rebuilds_the_device_and_room_lists() -> None:
     assert thermostat.target_temperature == 21.5
 
 
+def test_a_multi_fragment_m_does_not_replace_the_remembered_configuration() -> None:
+    cube = bare_cube()
+    complete = m_argument(DEVICES, ROOMS)
+    cube.parse_m_message(complete)
+
+    cube.parse_m_message("2,3," + complete.split(",", 2)[2])
+
+    assert names(cube) == {"0A1B01": "Thermostat living", "0A1B02": "Window bedroom"}
+    assert cube.m_message_missing is True
+
+
 def test_a_fragment_does_not_replace_the_remembered_configuration() -> None:
     cube = bare_cube()
     complete = m_argument(DEVICES, ROOMS)
