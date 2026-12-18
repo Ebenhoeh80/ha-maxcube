@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Hardware
 
-- Die rein lesende Live-Verifikation am 18.12.2026 bestätigte TCP-Erreichbarkeit und Firmware 275, aber wiederholte M-Proben fanden weiterhin keine Metadaten und keine L-Einträge. Re-Pairing ist für eine dauerhaft verlorene Cube-Geräteliste nötig. Es wurden keine Cube-Schreib-, Reset- oder Rebootbefehle gesendet.
+- Die rein lesende Live-Verifikation am 18.12.2026 bestätigte TCP-Erreichbarkeit und Firmware 275. Ein 60-s-Inclusionfenster fand kein neues Gerät; ein vollständiger Zustandsreload fand keine Geräte und eine spätere TCP-Probe erhielt keine H/M/C/L-Daten. Re-Pairing ist für eine dauerhaft verlorene Cube-Geräteliste nötig. Es wurden keine Cube-Schreib-, Reset- oder Rebootbefehle gesendet.
 
 ### Dokumentation
 

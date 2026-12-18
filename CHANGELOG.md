@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Hardware
 
-- Read-only live verification on 18.12.2026 confirmed TCP reachability and firmware 275, but repeated M probes still found no metadata and no L entries. Re-pairing is required for a genuinely lost Cube device list. No Cube write, reset or reboot command was sent.
+- Read-only live verification on 18.12.2026 confirmed TCP reachability and firmware 275. A 60-second inclusion window found no new device; a full state reload found no devices, and a later TCP probe received no H/M/C/L frames. Re-pairing is required for a genuinely lost Cube device list. No Cube write, reset or reboot command was sent.
 
 ### Documentation
 
