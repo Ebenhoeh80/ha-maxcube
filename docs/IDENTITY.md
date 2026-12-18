@@ -7,7 +7,7 @@ records what identifies what, the rules the code follows, and how existing insta
 
 | Thing | Identity | Stable? |
 |---|---|---|
-| Config entry (`unique_id`) | serial number of the Cube (for example `JEQ0355273`) | yes, printed on the Cube |
+| Config entry (`unique_id`) | serial number of the Cube (for example `<serial>`) | yes, printed on the Cube |
 | Title shown in the integration list | `MAX! Cube <serial>` (a name chosen by the user is kept) | yes |
 | Hub device in the device registry | identifier `(maxcube_local, <serial>)` | yes (unchanged since 1.1) |
 | Thermostats, contacts, wall thermostats | identifier `(maxcube_local, <radio address>)` | yes, radio addresses do not change |

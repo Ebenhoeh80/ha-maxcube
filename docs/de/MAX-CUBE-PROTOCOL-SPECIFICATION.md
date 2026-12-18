@@ -176,7 +176,7 @@ Die Antwortadresse wird nur übernommen, wenn:
 Beispiel:
 
 ```text
-H:KEQ0523864,097f2c,0113,00000000,477719c0,00,32,0d0c09,1404,03,0000
+H:<serial>,097f2c,0113,00000000,477719c0,00,32,0d0c09,1404,03,0000
 ```
 
 Lokaler Parser liest:
