@@ -385,6 +385,12 @@ Open points:
 - **Unknown / risk:** Whether the Cube lost its configuration permanently or only omits metadata in this
   session is unknown. A genuinely deleted room would be restored from the remembered message until a
   complete `M:` replaces it.
+- **Live readback (18.12.2026):** HACS reports `installed_version=v1.9.13`, `available_version=v1.9.13`,
+  no pending upgrade. The integration config entry is `loaded`. `maxcube_local.reconnect` succeeded and no
+  new Cube timeout appeared after one poll interval. A repeat read-only TCP probe still returned
+  `complete=True`, `metadataBlocks=0`, `rooms=0`, `devices=0` with firmware 275. This is a persistent
+  Cube-side missing-M configuration, not a HACS or parser failure. Re-pairing through the MAX! software
+  is the first complete recovery action; the integration cannot recreate paired devices.
 
 <details>
 <summary>Deutsche Fassung</summary>
@@ -423,3 +429,18 @@ Open points:
 - **Overall: APPROVE.** Issue 78's missing-M failure is already addressed in 1.9.11 and remains protected
   by the 1.9.13 release metadata, documentation and tests. The residual is a genuinely lost Cube layout,
   which requires re-pairing and cannot be recreated by the integration.
+
+## 19. C/L recovery fallback 1.9.14 (18.12.2026)
+
+- **Fact:** A valid M configuration remains Source of Truth. When M is empty, unreadable or missing, C and L
+  entries can now synthesize conservative device objects, preserve live values and keep known room/type hints.
+  A complete M message replaces generic names and remains authoritative.
+- **Fact:** Live readback showed no M blocks and no L entries in repeated read-only probes. C/L fallback can
+  recover devices only if C/L still carry addresses and status; it cannot recreate a Cube that no longer
+  reports them.
+- **Integration:** Generic fallback devices are not a replacement for M pairing. Registry cleanup stays gated
+  until a complete, stable M list arrives.
+- **Security:** No reset, pairing, delete or metadata write is introduced. No private address or serial is
+  written to docs or diagnostics.
+- **Release gate:** 1.9.14 requires full unit/HA tests, HACS/Hassfest/CodeQL, the same live readback and
+  a release gremium. A live hardware re-pair remains open until the Cube sends a complete M list.

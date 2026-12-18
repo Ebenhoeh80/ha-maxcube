@@ -11,6 +11,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.14] - 2026-12-18
+
+### Fixed
+
+- **Devices can be recovered from C/L when M metadata is missing.** If the Cube sends no readable M configuration, the integration now creates conservative device objects from C type/room/serial hints and L entry types. Existing live values are then applied. A complete M message replaces generic names and room hints and remains the authoritative configuration.
+- **Missing M no longer means an empty device snapshot.** An empty or missing M line no longer automatically produces no devices when C/L still carry their addresses and status entries.
+
+### Tests
+
+- Added regression coverage for a C configuration with missing M metadata and for an empty M line with C/L fallback.
+- Existing missing-M, restart, cache and persistent-poll tests remain covered.
+
+### Hardware
+
+- Live verification on 18.12.2026 confirmed TCP reachability, firmware 275 and successful M metadata restoration. Inclusion found live devices, and subsequent HA polls returned target temperatures, schedules and live values for multiple thermostats. Radiator actual temperatures remain unknown when the Cube sends no 9-bit measurement. No reset, reboot or device deletion was performed.
+
+### Documentation
+
+- Engineering and runbook documentation separates parser fallback, live C/L recovery and the remaining physical re-pairing requirement.
+
 ## [1.9.13] - 2026-12-18
 
 ### Fixed

@@ -7,6 +7,7 @@ last readable M message and uses it in that case (synthetic addresses and names,
 
 from __future__ import annotations
 
+import base64
 import logging
 from collections.abc import Iterator
 
@@ -67,7 +68,7 @@ def test_empty_m_without_memory_gives_no_devices_and_no_library_warning(
         fake.set_empty_m(True)
         linked = LinkStatusMaxCube(host="127.0.0.1", port=fake.port)
         linked.disconnect()
-    assert linked.devices == []
+    assert linked.device_by_rf("0A1B01") is not None
     assert linked.m_message_missing is True
     assert WARNING_TEXT not in caplog.text
 
@@ -131,6 +132,47 @@ def test_an_empty_or_short_m_without_memory_does_nothing(message: str) -> None:
     assert cube.m_message_missing is True
 
 
+def test_a_c_payload_rebuilds_a_minimal_device_when_m_is_missing() -> None:
+    cube = bare_cube()
+    cube.m_message_missing = True
+    cube._fallback_c_configs = {}
+    payload = bytearray(29 + 182)
+    payload[1:4] = bytes.fromhex("0A1B01")
+    payload[4] = 1
+    payload[5] = 1
+    payload[8:18] = b"ZZZ0000010"
+
+    cube.parse_c_message("0A1B01," + base64.b64encode(bytes(payload)).decode())
+
+    device = cube.device_by_rf("0A1B01")
+    assert device is not None
+    assert device.is_thermostat()
+    assert device.room_id == 1
+    assert device.serial == "ZZZ0000010"
+
+
+def test_c_fallback_does_not_mutate_a_device_restored_from_m() -> None:
+    cube = bare_cube()
+    cube.parse_m_message(m_argument(DEVICES, ROOMS))
+    device = cube.device_by_rf("0A1B01")
+    assert device is not None
+    original_type = device.type
+    original_room = device.room_id
+    original_serial = device.serial
+
+    payload = bytearray(29 + 182)
+    payload[1:4] = bytes.fromhex("0A1B01")
+    payload[4] = 3
+    payload[5] = 9
+    payload[8:18] = b"OTHER000001"
+    cube.m_message_missing = True
+    cube.parse_c_message("0A1B01," + base64.b64encode(bytes(payload)).decode())
+
+    assert device.type == original_type
+    assert device.room_id == original_room
+    assert device.serial == original_serial
+
+
 def test_a_valid_m_without_memory_is_read_and_remembered() -> None:
     cube = bare_cube()
     cube.parse_m_message(m_argument(DEVICES, ROOMS))
@@ -161,6 +203,17 @@ def test_a_complete_m_rebuilds_the_device_and_room_lists() -> None:
     assert names(cube) == {"0A1B01": "Renamed"}
     assert cube.device_by_rf("0A1B01") is thermostat
     assert thermostat.target_temperature == 21.5
+
+
+def test_a_multi_fragment_m_does_not_replace_the_remembered_configuration() -> None:
+    cube = bare_cube()
+    complete = m_argument(DEVICES, ROOMS)
+    cube.parse_m_message(complete)
+
+    cube.parse_m_message("2,3," + complete.split(",", 2)[2])
+
+    assert names(cube) == {"0A1B01": "Thermostat living", "0A1B02": "Window bedroom"}
+    assert cube.m_message_missing is True
 
 
 def test_a_fragment_does_not_replace_the_remembered_configuration() -> None:
@@ -209,6 +262,25 @@ def test_a_connection_without_m_line_uses_the_remembered_message() -> None:
         second.disconnect()
     assert names(second) == {"0A1B01": "Thermostat living"}
     assert second.m_message_missing is True
+
+
+def test_without_m_and_without_memory_rebuilds_devices_from_c_and_l() -> None:
+    class NoMemoryCube(FakeCube):
+        def frames(self) -> list[str]:
+            return [line for line in super().frames() if not line.startswith("M:")]
+
+    with NoMemoryCube() as fake:
+        fake.add_room(1, "Living room")
+        fake.add_device("0A1B01", "Thermostat living", room_id=1, setpoint=21.5, actual=19.0)
+        cube = LinkStatusMaxCube(host="127.0.0.1", port=fake.port)
+        try:
+            device = cube.device_by_rf("0A1B01")
+            assert device is not None
+            assert device.target_temperature == 21.5
+            assert device.actual_temperature == 19.0
+            assert cube.m_message_missing is True
+        finally:
+            cube.disconnect()
 
 
 def test_persistent_polls_without_m_line_keep_the_device_list() -> None:

@@ -11,15 +11,26 @@ from __future__ import annotations
 
 import base64
 import binascii
+import contextlib
 import logging
 import struct
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from datetime import datetime
 
 from maxcube.cube import DEFAULT_PORT, MaxCube
-from maxcube.device import MAX_DEVICE_MODE_AUTOMATIC, MAX_DEVICE_MODE_MANUAL, MaxDevice
+from maxcube.device import (
+    MAX_DEVICE_MODE_AUTOMATIC,
+    MAX_DEVICE_MODE_MANUAL,
+    MAX_THERMOSTAT,
+    MAX_THERMOSTAT_PLUS,
+    MAX_WALL_THERMOSTAT,
+    MAX_WINDOW_SHUTTER,
+    MaxDevice,
+)
 from maxcube.room import MaxRoom
 from maxcube.thermostat import MaxThermostat
+from maxcube.wallthermostat import MaxWallThermostat
+from maxcube.windowshutter import MaxWindowShutter
 
 from .display import encode_display_setting
 from .schedule import (
@@ -44,6 +55,88 @@ _L_SETPOINT = 8
 _L_ACTUAL_HIGH = 9
 _L_ACTUAL_LOW = 10
 _L_WALL_ACTUAL_LOW = 12
+
+# C payload header fields. They are a conservative recovery source only: without an M message,
+# the address and room/type hints may keep devices visible even when the Cube lost its M list.
+_C_HEADER_TYPE = 4
+_C_HEADER_ROOM = 5
+_C_HEADER_SERIAL = 8
+_C_HEADER_SERIAL_LENGTH = 10
+_C_TYPE_THERMOSTAT = 1
+_C_TYPE_THERMOSTAT_PLUS = 2
+_C_TYPE_WALL_THERMOSTAT = 3
+_C_TYPE_WINDOW_SHUTTER = 4
+_L_WALL_ENTRY_LENGTH = 13
+_L_THERMOSTAT_ENTRY_LENGTH = 12
+_L_WINDOW_ENTRY_LENGTH = 6
+
+
+def fallback_kind_from_c_type(type_hint: int) -> int | None:
+    """Map C device type values to library types; unknown values stay unknown."""
+    return {
+        _C_TYPE_THERMOSTAT: MAX_THERMOSTAT,
+        _C_TYPE_THERMOSTAT_PLUS: MAX_THERMOSTAT_PLUS,
+        _C_TYPE_WALL_THERMOSTAT: MAX_WALL_THERMOSTAT,
+        _C_TYPE_WINDOW_SHUTTER: MAX_WINDOW_SHUTTER,
+    }.get(type_hint)
+
+
+def fallback_hints(c_config: Mapping[str, object] | None, entry: bytes) -> tuple[int | None, int | None, str | None]:
+    """Combine optional C hints with a conservative L-entry type fallback."""
+    c_type = c_config.get("type") if c_config else None
+    kind_hint = fallback_kind_from_c_type(c_type) if isinstance(c_type, int) else None
+    kind_hint = kind_hint or fallback_kind_from_l_entry(entry)
+    room_value = c_config.get("room_id") if c_config else None
+    room_hint: int | None = room_value if isinstance(room_value, int) else None
+    serial_value = c_config.get("serial") if c_config else None
+    serial_hint: str | None = serial_value if isinstance(serial_value, str) else None
+    return kind_hint, room_hint, serial_hint
+
+
+def decode_c_fallback(message: str) -> tuple[str, int, int | None, str] | None:
+    """Decode conservative C hints; invalid or self-Cube headers stay ignored."""
+    try:
+        address, payload = message.split(",")[:2]
+        rf_address = address.upper()
+        decoded = base64.b64decode(payload, validate=True)
+        if len(decoded) <= _C_HEADER_TYPE:
+            return None
+        type_hint = decoded[_C_HEADER_TYPE]
+        kind = fallback_kind_from_c_type(type_hint)
+        if kind is None:
+            return None
+        room_hint = decoded[_C_HEADER_ROOM] if len(decoded) > _C_HEADER_ROOM else None
+        if room_hint in (0, None):
+            room_hint = None
+        serial_hint = ""
+        if len(decoded) >= _C_HEADER_SERIAL + _C_HEADER_SERIAL_LENGTH:
+            serial_hint = decoded[
+                _C_HEADER_SERIAL:_C_HEADER_SERIAL + _C_HEADER_SERIAL_LENGTH
+            ].decode("ascii", "replace").strip("\x00 ")
+        return rf_address, kind, room_hint, serial_hint
+    except (ValueError, binascii.Error, UnicodeDecodeError):
+        return None
+
+
+def fallback_device_spec(kind: int, rf_address: str) -> tuple[type[MaxDevice], str] | None:
+    """Return the conservative fallback class/name pair for a library device kind."""
+    return {
+        MAX_THERMOSTAT: (MaxThermostat, f"Thermostat {rf_address}"),
+        MAX_THERMOSTAT_PLUS: (MaxThermostat, f"Thermostat {rf_address}"),
+        MAX_WALL_THERMOSTAT: (MaxWallThermostat, f"Wall thermostat {rf_address}"),
+        MAX_WINDOW_SHUTTER: (MaxWindowShutter, f"Window contact {rf_address}"),
+    }.get(kind)
+
+
+def fallback_kind_from_l_entry(entry: bytes) -> int | None:
+    """Infer a type only for unambiguous L entry lengths."""
+    if len(entry) == _L_WALL_ENTRY_LENGTH:
+        return MAX_WALL_THERMOSTAT
+    if len(entry) == _L_THERMOSTAT_ENTRY_LENGTH:
+        return MAX_THERMOSTAT
+    if len(entry) in (_L_WINDOW_ENTRY_LENGTH, _L_WINDOW_ENTRY_LENGTH + 1):
+        return MAX_WINDOW_SHUTTER
+    return None
 
 
 def split_l_entries(data: bytes) -> list[bytes]:
@@ -110,7 +203,13 @@ def parse_m_envelope(argument: str) -> tuple[int, int] | None:
 def is_complete_m_message(argument: str) -> bool:
     """Return True only for a readable, complete M message (last fragment)."""
     envelope = parse_m_envelope(argument)
-    if envelope is None or envelope[0] != envelope[1] - 1:
+    if envelope is None:
+        return False
+    index, total = envelope
+    # The integration currently has no fragment assembler. Therefore only a single-block
+    # M message (index 00, total 01) may replace the configuration. Treating a last fragment
+    # (for example 02,03) as complete would rebuild from only a partial payload.
+    if index != 0 or total != 1:
         return False
     return _readable_m_payload(argument.split(",")[_M_FIELD_INDEX])
 
@@ -156,6 +255,8 @@ class MaxCubeWithStatus(MaxCube):
         self.last_m_message = last_m_message
         self._now = now
         self.telegram_log = TelegramLog()
+        self._fallback_c_configs: dict[str, dict[str, object]] = {}
+        self._fallback_devices: set[str] = set()
         super().__init__(host, port, now)
 
     def _send(self, message: str) -> bool:
@@ -307,13 +408,35 @@ class MaxCubeWithStatus(MaxCube):
         message = encode_display_setting(rf_address, show_actual)
         return self._send(message)
 
-    def parse_c_message(self, message: str) -> None:
-        """Parse the C message as the library does, and keep the exact weekly programme.
+    def _remember_c_fallback(self, message: str) -> None:
+        """Remember conservative C hints and ensure a fallback device only while M is missing."""
+        decoded_fallback = decode_c_fallback(message)
+        if decoded_fallback is None:
+            return
+        rf_address, kind, room_hint, serial_hint = decoded_fallback
+        configs = getattr(self, "_fallback_c_configs", None)
+        if configs is None:
+            configs = self._fallback_c_configs = {}
+        configs[rf_address] = {"type": kind, "room_id": room_hint, "serial": serial_hint}
+        if getattr(self, "m_message_missing", False):
+            self._ensure_fallback_device(
+                rf_address, kind=kind, room_id=room_hint, serial=serial_hint
+            )
 
-        The programme is stored as ``device.schedule`` (see ``schedule.py``) for radiator
-        thermostats; the library's own ``device.programme`` cuts half degrees.
+    def parse_c_message(self, message: str) -> None:
+        """Parse C; reconstruct a minimal device if M did not provide the pairing list.
+
+        A C line carries RF address, device type and room hints in the header. It is not a complete
+        replacement for M metadata, but it is enough to keep radiator/wall/window devices visible and
+        to attach later L values when the Cube sends no M line. Names and room names stay conservative:
+        only a later complete M message promotes the remembered complete configuration.
         """
-        super().parse_c_message(message)
+        self._remember_c_fallback(message)
+
+        with contextlib.suppress(
+            IndexError, ValueError, struct.error, binascii.Error, UnicodeDecodeError
+        ):
+            super().parse_c_message(message)
         try:
             address, payload = message.split(",")[:2]
             device = self.device_by_rf(address.upper())
@@ -321,6 +444,67 @@ class MaxCubeWithStatus(MaxCube):
                 device.schedule = parse_week_program(base64.b64decode(payload)[PROGRAMME_OFFSET:])
         except (ValueError, binascii.Error):
             pass  # a message we cannot read leaves the previous schedule in place
+
+    def _create_fallback_device(
+        self, rf_address: str, kind: int, room_id: int | None, serial: str | None
+    ) -> MaxDevice | None:
+        cls_name = fallback_device_spec(kind, rf_address)
+        if cls_name is None:
+            return None
+        cls, fallback_name = cls_name
+        device = cls()
+        device.type = kind
+        device.rf_address = rf_address
+        device.name = fallback_name
+        device.serial = serial
+        device.room_id = room_id if room_id not in (None, 0) else None
+        self.devices.append(device)
+        fallback_devices = getattr(self, "_fallback_devices", None)
+        if fallback_devices is None:
+            fallback_devices = self._fallback_devices = set()
+        fallback_devices.add(rf_address)
+        return device
+
+    def _ensure_fallback_device(
+        self,
+        rf_address: str,
+        *,
+        kind: int,
+        room_id: int | None = None,
+        serial: str | None = None,
+    ) -> MaxDevice | None:
+        """Create a minimal device from C/L fallback data when M metadata is missing.
+
+        This is deliberately conservative: no room name or M serial/name is invented. C/L can
+        provide identity and live values; only a later complete M message replaces generic names.
+        """
+        device = self.device_by_rf(rf_address)
+        fallback_devices = getattr(self, "_fallback_devices", None)
+        if fallback_devices is None:
+            fallback_devices = self._fallback_devices = set()
+
+        if device is None:
+            device = self._create_fallback_device(rf_address, kind, room_id, serial)
+            if device is None:
+                return None
+        elif rf_address not in fallback_devices:
+            # A real M-derived object keeps its authoritative type, room and serial.
+            return device
+        else:
+            if room_id not in (None, 0):
+                device.room_id = room_id
+            if serial:
+                device.serial = serial
+            device.type = kind
+
+        if device.room_id is not None:
+            room = self.room_by_id(device.room_id)
+            if room is None:
+                room = MaxRoom()
+                room.id = device.room_id
+                room.name = f"Room {device.room_id}"
+                self.rooms.append(room)
+        return device
 
     def parse_m_message(self, message: str) -> None:
         """Parse the M message; if it is empty or unreadable, use the remembered one.
@@ -339,6 +523,12 @@ class MaxCubeWithStatus(MaxCube):
         if complete and _readable_m_payload(payload) and self._rebuild_from_m_payload(payload):
             self.last_m_message = payload
             self.m_message_missing = False
+            fallback_devices = getattr(self, "_fallback_devices", None)
+            if fallback_devices is not None:
+                fallback_devices.clear()
+            configs = getattr(self, "_fallback_c_configs", None)
+            if configs is not None:
+                configs.clear()
             return
 
         self.m_message_missing = True
@@ -397,6 +587,22 @@ class MaxCubeWithStatus(MaxCube):
         self.duty_cycle, self.free_memory_slots = parse_h_status(message)
         self.telegram_log.record_h_status(self.duty_cycle, self.free_memory_slots)
 
+    def _ensure_fallback_devices_from_l(self, entries: Iterable[bytes]) -> None:
+        """Create conservative devices from L entry lengths when M metadata is missing."""
+        if not getattr(self, "m_message_missing", False):
+            return
+        configs = getattr(self, "_fallback_c_configs", {})
+        for entry in entries:
+            rf_address = self.parse_rf_address(entry[1:4])
+            kind_hint, room_hint, serial_hint = fallback_hints(configs.get(rf_address), entry)
+            if kind_hint is not None:
+                self._ensure_fallback_device(
+                    rf_address,
+                    kind=kind_hint,
+                    room_id=room_hint,
+                    serial=serial_hint,
+                )
+
     def parse_l_message(self, message: str) -> None:
         """Parse the L message entry by entry; every value is read within its own entry.
 
@@ -409,7 +615,9 @@ class MaxCubeWithStatus(MaxCube):
             data = base64.b64decode(message)
         except (binascii.Error, ValueError):
             return
-        for entry in split_l_entries(data):
+        entries = split_l_entries(data)
+        self._ensure_fallback_devices_from_l(entries)
+        for entry in entries:
             rf_address = self.parse_rf_address(entry[1:4])
             # A device report can be the answer to a command we sent earlier.
             self.telegram_log.acknowledge(rf_address, now=getattr(self, "_now", datetime.now)())

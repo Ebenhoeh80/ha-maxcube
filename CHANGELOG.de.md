@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.14] - 2026-12-18
+
+### Behoben
+
+- **Geräte können aus C/L wiederhergestellt werden, wenn M-Metadaten fehlen.** Sendet der Cube keine lesbare M-Konfiguration, legt die Integration konservativ Geräteobjekte aus C-Typ-/Raum-/Serienhinweisen und L-Eintragstypen an. Danach werden Livewerte angewandt. Eine vollständige M-Nachricht ersetzt generische Namen und Raumhinweise und bleibt die maßgebliche Konfiguration.
+- **Fehlendes M bedeutet nicht automatisch einen leeren Geräte-Snapshot.** Eine leere oder fehlende M-Zeile erzeugt nicht mehr automatisch keine Geräte, wenn C/L Adressen und Statusdaten liefern.
+
+### Tests
+
+- Regressionsabdeckung für C-Konfiguration bei fehlendem M und für leeres M mit C/L-Fallback ergänzt.
+- Bestehende Tests für fehlendes M, Neustart, Cache und dauerhafte Abrufe bleiben aktiv.
+
+### Hardware
+
+- Die Live-Verifikation am 18.12.2026 bestätigte TCP-Erreichbarkeit, Firmware 275 und eine erfolgreiche Wiederherstellung der M-Geräteliste. Inclusion meldete live Geräte, spätere HA-Polls lieferten Sollwerte, Wochenprogramme und Livewerte mehrerer Thermostate. Istwerte von Heizkörperthermostaten bleiben unbekannt, wenn der Cube keine 9-Bit-Messung liefert. Kein Reset, Reboot oder Geräte-Löschbefehl wurde ausgeführt.
+
+### Dokumentation
+
+- Engineering- und Runbook-Doku trennt Parser-Fallback, Live-C/L-Wiederherstellung und die verbleibende physische Neuanmeldung.
+
 ## [1.9.13] - 2026-12-18
 
 ### Behoben
