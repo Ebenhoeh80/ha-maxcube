@@ -11,6 +11,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.13] - 2026-12-18
+
+### Fixed
+
+- **Bare or missing `M:` messages keep the remembered Cube layout.** Connections that report a bare `M:` line or no `M:` line at all continue to use the last readable, complete configuration after restarts and persistent polls. The live missing-M state remains visible in diagnostics.
+- **The remembered configuration is not replaced by fragments or unreadable payloads.** Only a complete, readable M configuration is promoted to the persistent cache.
+
+### Tests
+
+- Added and strengthened regression coverage for a bare `M:` line, a connection with no M line, unreadable payloads, restart fallback and persistent polls without M messages.
+- Windows verification: 249 tests passed, 2 xfailed; Ruff passed. No hardware write command was sent.
+
+### Documentation
+
+- `docs/ENGINEERING.md` section 17 records the hardware finding and the read-only verification for the empty-M case.
+
 ## [1.9.12] - 2026-12-06
 
 ### Added

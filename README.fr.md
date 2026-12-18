@@ -20,6 +20,10 @@ d'origine (pas de flashage, pas de CUL/CUN, pas de cloud).
 Elle remplace, via un config flow, l'intégration `maxcube` obsolète, configurable
 uniquement en YAML, fournie avec Home Assistant Core.
 
+> **Statut :** Intégration publique maintenue par la communauté pour Home Assistant 2025.3+. Elle utilise la passerelle LAN locale du Cube et n'a aucune composante cloud. Les appareils pris en charge et les limites explicites figurent sous [Appareils pris en charge](#-appareils-pris-en-charge).
+
+> **Périmètre :** Conservez le port TCP `62910` et le port UDP de découverte `23272` dans un réseau domestique ou VLAN de confiance. L'intégration prend en charge la lecture et des écritures limitées ; l'appairage, les mises à jour du micrologiciel et plusieurs réglages des thermostats muraux ne sont pas pris en charge.
+
 ---
 
 ## ✨ Fonctionnalités
@@ -166,12 +170,14 @@ n'affiche donc aucun état pour lui. Les thermostats de radiateur n'ont pas ce r
 
 ---
 
-## ⬇️ Installation (HACS)
+## 🚀 Démarrage rapide (HACS)
 
 1. Dans HACS, recherchez **eQ-3 MAX! Cube** et installez-le.
 2. Redémarrez Home Assistant.
 3. **Paramètres → Appareils et services → Ajouter une intégration → eQ-3 MAX! Cube**, puis saisissez
    l'adresse IP du Cube (elle est préremplie lorsque le Cube est trouvé automatiquement).
+
+**Contrôle de réussite :** l'entrée d'intégration apparaît et des entités climate ou capteur sont créées pour les appareils du Cube appariés.
 
 Si vous ne le trouvez pas encore dans HACS, ajoutez-le comme dépôt personnalisé : HACS → menu à trois
 points → **Dépôts personnalisés**, ajoutez `https://github.com/Ebenhoeh80/ha-maxcube` avec la catégorie

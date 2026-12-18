@@ -366,3 +366,60 @@ Open points:
 - Regression tests: `tests/test_linkstatus.py` (counter), `tests_ha/test_integration.py` (gate during an event
   and after a failed poll; the normal resend is covered by the existing test), `tests_ha/test_diagnostics.py`
   (counter in the report).
+
+## 17. Verification of the empty `M:` finding (18.12.2026, release 1.9.13)
+
+- **Fact (hardware):** A read-only probe of the physical Cube on TCP 62910 showed the initial sequence `H:`,
+  bare `M:`, `C:`, `L:` (empty). No configuration, reboot or reset command was sent; `q:` closed the session.
+- **Fact (upstream):** The manufacturer client ignores `M:` lines without three arguments
+  (`CubeConnection.java:172-180`). This integration already handles the case: an empty, short or unreadable
+  `M:` line, and a connection with no `M:` line at all, fall back to the last readable M configuration.
+  That configuration is also persisted across Home Assistant restarts
+  (`coordinator._remember_m_message`, `Store`, `cube.parse_m_message`).
+- **Fact (verification):** `pytest -q tests` on Windows with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` (the Home
+  Assistant pytest plugin cannot load on Windows because `fcntl` is missing): 249 passed, 2 xfailed.
+  `tests/test_m_message.py` covers bare `M:`, a missing `M:` line, an unreadable payload, a broken remembered
+  message and persistent polls. All test data is synthetic.
+- **Inference:** No code change is needed in this repository for the observed hardware behaviour. The
+  companion app applies the same idea from its SQLite cache.
+- **Unknown / risk:** Whether the Cube lost its configuration permanently or only omits metadata in this
+  session is unknown. A genuinely deleted room would be restored from the remembered message until a
+  complete `M:` replaces it.
+
+<details>
+<summary>Deutsche Fassung</summary>
+
+- **Fakt (Hardware):** Eine rein lesende Sonde am physischen Cube auf TCP 62910 zeigte die Initialfolge
+  `H:`, `M:` (leer), `C:`, `L:` (leer). Es wurden keine Konfigurations-, Reboot- oder Reset-Befehle
+  gesendet; `q:` schloss die Sitzung.
+- **Fakt (Hersteller):** Der Herstellerclient ignoriert `M:`-Zeilen ohne drei Argumente
+  (`CubeConnection.java:172-180`). Diese Integration behandelt den Fall bereits: eine leere, kurze oder
+  unlesbare `M:`-Zeile sowie eine Verbindung ganz ohne `M:`-Zeile greifen auf die letzte lesbare
+  M-Konfiguration zurück. Sie wird über Neustarts von Home Assistant hinweg gespeichert
+  (`coordinator._remember_m_message`, `Store`, `cube.parse_m_message`).
+- **Fakt (Verifikation):** `pytest -q tests` unter Windows mit `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` (das
+  Home-Assistant-Plugin kann auf Windows wegen fehlendem `fcntl` nicht geladen werden): 249 bestanden,
+  2 erwartungsgemäß fehlgeschlagen. `tests/test_m_message.py` deckt `M:`, fehlende `M:`-Zeile,
+  unlesbare Nutzlast, beschädigte gemerkte Nachricht und dauerhafte Abrufe ab. Alle Testdaten sind
+  synthetisch.
+- **Inferenz:** Für das beobachtete Hardwareverhalten ist in diesem Repository keine Codeänderung nötig.
+  Die Begleit-App wendet dasselbe Prinzip aus ihrem SQLite-Cache an.
+- **Unbekannt / Risiko:** Ob der Cube seine Konfiguration dauerhaft verloren hat oder in dieser Sitzung
+  nur keine Metadaten sendet, ist unbekannt. Ein tatsächlich gelöschter Raum würde aus der gemerkten
+  Nachricht wiederhergestellt, bis eine vollständige `M:`-Zeile ihn ersetzt.
+
+</details>
+
+## 18. Releasegremium 1.9.13 (18.12.2026)
+
+- **Integrationtechnik: APPROVE.** No runtime protocol change is needed: the existing `last_m_message`,
+  `parse_m_message` and coordinator persistence already restore the remembered layout for bare or missing
+  M lines. The 1.9.13 package updates manifest, bilingual changelog and verification documentation.
+- **Live-/HAOS-Reife: APPROVE with local evidence.** The physical Cube was checked read-only and the
+  bare-M behavior is covered by 249 passing Pure tests plus 2 xfailed. A live 1.9.13 HACS installation
+  is not claimed; this release contains no additional runtime code change.
+- **Security-/API-Reife: APPROVE.** No credentials, network writes, pairing or reset commands are added;
+  the persisted M payload remains local and redacted diagnostics are unchanged.
+- **Overall: APPROVE.** Issue 78's missing-M failure is already addressed in 1.9.11 and remains protected
+  by the 1.9.13 release metadata, documentation and tests. The residual is a genuinely lost Cube layout,
+  which requires re-pairing and cannot be recreated by the integration.
