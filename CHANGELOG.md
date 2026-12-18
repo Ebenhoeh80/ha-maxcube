@@ -11,6 +11,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.14] - 2026-12-18
+
+### Fixed
+
+- **Devices can be recovered from C/L when M metadata is missing.** If the Cube sends no readable M configuration, the integration now creates conservative device objects from C type/room/serial hints and L entry types. Existing live values are then applied. A complete M message replaces generic names and room hints and remains the authoritative configuration.
+- **Missing M no longer means an empty device snapshot.** An empty or missing M line no longer automatically produces no devices when C/L still carry their addresses and status entries.
+
+### Tests
+
+- Added regression coverage for a C configuration with missing M metadata and for an empty M line with C/L fallback.
+- Existing missing-M, restart, cache and persistent-poll tests remain covered.
+
+### Hardware
+
+- Read-only live verification on 18.12.2026 confirmed TCP reachability and firmware 275, but repeated M probes still found no metadata and no L entries. Re-pairing is required for a genuinely lost Cube device list. No Cube write, reset or reboot command was sent.
+
+### Documentation
+
+- Engineering and runbook documentation separates parser fallback, live C/L recovery and the remaining physical re-pairing requirement.
+
 ## [1.9.13] - 2026-12-18
 
 ### Fixed

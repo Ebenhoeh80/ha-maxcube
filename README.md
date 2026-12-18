@@ -270,7 +270,7 @@ what the remaining open questions are.
 
 ### Cube sends no device list
 
-Some Cubes send their list of rooms and devices empty, or only as an incomplete `M:` fragment. The integration then uses the last list it saved, which is kept with the entry and deleted with it. Room and device names, and devices paired since then, are taken over once the Cube sends a complete, readable list again. If the repair hint *MAX! Cube sends no device list* stays, restart the Cube (disconnect its power supply for 10 seconds) or check the Cube in the MAX! software.
+Some Cubes send their list of rooms and devices empty, or only as an incomplete `M:` fragment. Since 1.9.14, C/L addresses can provide a conservative fallback list while M is missing; a complete M message replaces it with authoritative names and rooms. The integration then uses the last list it saved, which is kept with the entry and deleted with it. Room and device names, and devices paired since then, are taken over once the Cube sends a complete, readable list again. If the repair hint *MAX! Cube sends no device list* stays, restart the Cube (disconnect its power supply for 10 seconds) or check the Cube in the MAX! software.
 
 While the device list is considered untrustworthy, the integration does **not** remove any device from Home Assistant automatically. This stops a partially read `M:` from deleting thermostats that are still paired. If a device really is no longer on the Cube, you can still remove it yourself: **Settings → Devices & Services → select the device → ⋮ → Delete**. Automatic cleanup resumes after three consecutive complete `M:` polls with the same device list; devices the Cube then no longer reports are removed.
 

@@ -424,6 +424,13 @@ Offene Punkte:
 - **Unbekannt / Risiko:** Ob der Cube seine Konfiguration dauerhaft verloren hat oder in dieser Sitzung
   nur keine Metadaten sendet, ist unbekannt. Ein tatsächlich gelöschter Raum würde aus der gemerkten
   Nachricht wiederhergestellt, bis eine vollständige `M:`-Zeile ihn ersetzt.
+- **Live-Rücklesung (18.12.2026):** HACS meldet `installed_version=v1.9.13`, `available_version=v1.9.13`,
+  kein ausstehendes Upgrade. Der Integrations-Config-Entry ist `loaded`. `maxcube_local.reconnect` war
+  erfolgreich und nach einem Pollintervall erschien kein neuer Cube-Timeout. Eine wiederholte rein
+  lesende TCP-Sonde meldete weiterhin `complete=True`, `metadataBlocks=0`, `rooms=0`, `devices=0` mit
+  Firmware 275. Das ist eine dauerhafte Cube-seitige fehlende M-Geräteliste, kein HACS- oder Parserfehler.
+  Das erste vollständige Recovery ist ein Neu-Pairing über die MAX!-Software; die Integration kann die
+  Geräte nicht selbst neu anlegen.
 
 <details>
 <summary>English version</summary>
@@ -460,3 +467,17 @@ Offene Punkte:
 - **Gesamtschaubild: APPROVE.** Der Fehler aus Issue 78 ist seit 1.9.11 behoben und wird durch Manifest,
   Dokumentation und Tests von 1.9.13 abgesichert. Bleibt die Cube-Konfiguration dauerhaft verloren, braucht
   sie ein neues Pairing; die Integration kann die Geräte nicht selbst neu anlernen.
+
+## 19. C/L-Wiederherstellungs-Fallback 1.9.14 (18.12.2026)
+
+- **Fakt:** Eine gültige M-Konfiguration bleibt maßgeblich. Bei leerem, unlesbarem oder fehlendem M kann die
+  Integration aus C-/L-Einträgen konservative Geräteobjekte erzeugen und Livewerte anhängen. Eine vollständige
+  M-Nachricht ersetzt generische Namen und Raumhinweise und bleibt autoritativ.
+- **Fakt:** Live-Rücklesung zeigte keine M-Blöcke und keine L-Einträge. Der C/L-Fallback kann Geräte nur
+  wiederherstellen, wenn C/L weiterhin Adressen und Statusdaten liefern; er kann einen Cube nicht neu paaren.
+- **Integration:** Generische Fallback-Geräte ersetzen keine M-Paarungsdaten. Die Registry-Bereinigung bleibt
+  gesperrt, bis eine vollständige, stabile M-Liste einläuft.
+- **Security:** Kein Reset-, Pairing-, Lösch- oder Metadaten-Schreibbefehl wird eingeführt. Keine private Adresse
+  oder Seriennummer wird in Dokumentation oder Diagnostics ausgegeben.
+- **Release-Gate:** 1.9.14 benötigt vollständige Unit-/HA-Tests, HACS/Hassfest/CodeQL, denselben Live-Readback
+  und ein Releasegremium. Das Live-Neu-Pairing bleibt offen, bis der Cube wieder eine vollständige M-Liste sendet.
