@@ -81,7 +81,9 @@ def fallback_kind_from_c_type(type_hint: int) -> int | None:
     }.get(type_hint)
 
 
-def fallback_hints(c_config: Mapping[str, object] | None, entry: bytes) -> tuple[int | None, int | None, str | None]:
+def fallback_hints(
+    c_config: Mapping[str, object] | None, entry: bytes
+) -> tuple[int | None, int | None, str | None]:
     """Combine optional C hints with a conservative L-entry type fallback."""
     c_type = c_config.get("type") if c_config else None
     kind_hint = fallback_kind_from_c_type(c_type) if isinstance(c_type, int) else None
@@ -110,9 +112,11 @@ def decode_c_fallback(message: str) -> tuple[str, int, int | None, str] | None:
             room_hint = None
         serial_hint = ""
         if len(decoded) >= _C_HEADER_SERIAL + _C_HEADER_SERIAL_LENGTH:
-            serial_hint = decoded[
-                _C_HEADER_SERIAL:_C_HEADER_SERIAL + _C_HEADER_SERIAL_LENGTH
-            ].decode("ascii", "replace").strip("\x00 ")
+            serial_hint = (
+                decoded[_C_HEADER_SERIAL : _C_HEADER_SERIAL + _C_HEADER_SERIAL_LENGTH]
+                .decode("ascii", "replace")
+                .strip("\x00 ")
+            )
         return rf_address, kind, room_hint, serial_hint
     except (ValueError, binascii.Error, UnicodeDecodeError):
         return None
@@ -179,6 +183,14 @@ def parse_h_status(message: str) -> tuple[int | None, int | None]:
 # The library reads only the third field of the M argument (``index,count,data``).
 _M_ARGUMENT_PREFIX = "0,1,"
 _M_FIELD_INDEX = 2  # the Base64 data is the third field
+_M_HEADER_LENGTH = 3
+_M_MAX_ROOMS = 32
+_M_MAX_DEVICES = 140
+_M_ROOM_HEAD_LENGTH = 2
+_M_RF_ADDRESS_LENGTH = 3
+_M_DEVICE_FIXED_LENGTH = 15
+_M_DEVICE_NAME_LENGTH_OFFSET = 14
+_M_DEVICE_ROOM_LENGTH = 1
 
 
 def parse_m_envelope(argument: str) -> tuple[int, int] | None:
@@ -211,17 +223,81 @@ def is_complete_m_message(argument: str) -> bool:
     # (for example 02,03) as complete would rebuild from only a partial payload.
     if index != 0 or total != 1:
         return False
-    return _readable_m_payload(argument.split(",")[_M_FIELD_INDEX])
+    payload = argument.split(",")[_M_FIELD_INDEX]
+    return _readable_m_payload(payload) and _semantic_m_payload(payload)
+
+
+def _room_entries_end(data: bytes, pos: int, room_count: int) -> int | None:
+    """Return the position after all room entries, or None for a truncated layout."""
+    for _ in range(room_count):
+        if pos + _M_ROOM_HEAD_LENGTH > len(data):
+            return None
+        name_length = data[pos + 1]
+        end = pos + _M_ROOM_HEAD_LENGTH + name_length + _M_RF_ADDRESS_LENGTH
+        if end > len(data):
+            return None
+        pos = end
+    return pos
+
+
+def _device_entries_end(data: bytes, pos: int, device_count: int) -> int | None:
+    """Return the position after all device entries, or None for a truncated layout."""
+    for _ in range(device_count):
+        if pos + _M_DEVICE_FIXED_LENGTH > len(data):
+            return None
+        name_length = data[pos + _M_DEVICE_NAME_LENGTH_OFFSET]
+        end = pos + _M_DEVICE_FIXED_LENGTH + _M_DEVICE_ROOM_LENGTH + name_length
+        if end > len(data):
+            return None
+        pos = end
+    return pos
+
+
+def _decode_m_payload(payload: str) -> bytes | None:
+    """Decode a complete M Base64 payload without accepting empty text."""
+    if not payload:
+        return None
+    try:
+        return base64.b64decode(payload, validate=True)
+    except (binascii.Error, ValueError):
+        return None
 
 
 def _readable_m_payload(payload: str) -> bool:
-    """Return True if the Base64 part of an M message decodes to some bytes."""
-    if not payload:
+    """Return True if the M Base64 payload decodes to at least one byte."""
+    data = _decode_m_payload(payload)
+    return data is not None and bool(data)
+
+
+def _semantic_m_payload(payload: str) -> bool:
+    """Return True only for a structurally complete M layout with rooms and devices.
+
+    Some Cubes send Base64 that decodes successfully but contains a zero room/device list.  It is
+    syntactically readable while semantically empty, and must not clear ``m_message_missing`` or
+    suppress C/L fallback.  A complete list also must end exactly at the declared room/device
+    entries; a partial or truncated payload is not trusted.
+    """
+    data = _decode_m_payload(payload)
+    if data is None:
         return False
-    try:
-        return len(base64.b64decode(payload, validate=True)) > 0
-    except ValueError:  # binascii.Error is a ValueError
+
+    if len(data) < _M_HEADER_LENGTH + 1:
         return False
+    room_count = data[2]
+    if not 1 <= room_count <= _M_MAX_ROOMS:
+        return False
+
+    pos = _room_entries_end(data, _M_HEADER_LENGTH, room_count)
+    if pos is None or pos >= len(data):
+        return False
+
+    device_count = data[pos]
+    pos += 1
+    if not 1 <= device_count <= _M_MAX_DEVICES:
+        return False
+
+    pos = _device_entries_end(data, pos, device_count)
+    return pos == len(data) if pos is not None else False
 
 
 class MaxCubeWithStatus(MaxCube):
@@ -281,7 +357,14 @@ class MaxCubeWithStatus(MaxCube):
         """
         messages = list(messages)
         cmds = {getattr(msg, "cmd", "") for msg in messages}
-        if "H" in cmds and "M" not in cmds:
+
+        # A Cube may send C/L before M.  Evaluate M first, regardless of frame order, so C/L
+        # immediately know whether the pairing metadata is missing and may use fallback devices.
+        m_messages = [msg for msg in messages if getattr(msg, "cmd", "") == "M"]
+        if m_messages:
+            for msg in m_messages:
+                self.parse_m_message(getattr(msg, "arg", ""))
+        elif "H" in cmds:
             self.parse_m_message("")
         for msg in messages:
             if getattr(msg, "cmd", "") == "S":

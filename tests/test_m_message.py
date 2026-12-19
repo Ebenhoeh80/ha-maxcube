@@ -12,7 +12,16 @@ import logging
 from collections.abc import Iterator
 
 import pytest
-from fake_cube import MODE_MANUAL, FakeCube, FakeDevice, FakeRoom, build_m_line
+from fake_cube import (
+    MODE_MANUAL,
+    FakeCube,
+    FakeDevice,
+    FakeRoom,
+    build_c_line,
+    build_h_line,
+    build_l_line,
+    build_m_line,
+)
 from maxcube_local.cube import MaxCubeWithStatus
 from maxcube_local.linkstatus import LinkStatusMaxCube
 
@@ -121,6 +130,14 @@ def test_a_broken_remembered_message_is_discarded_without_failing_the_poll() -> 
     assert cube.devices == []
     assert cube.m_message_missing is True
     assert cube.last_m_message is None
+
+
+def test_a_semantically_empty_m_payload_is_not_a_complete_device_list() -> None:
+    cube = bare_cube()
+    cube.parse_m_message(m_argument([], []))
+    assert cube.devices == []
+    assert cube.rooms == []
+    assert cube.m_message_missing is True
 
 
 @pytest.mark.parametrize("message", ["", "00,01", "00,01,"])
@@ -278,6 +295,32 @@ def test_without_m_and_without_memory_rebuilds_devices_from_c_and_l() -> None:
             assert device is not None
             assert device.target_temperature == 21.5
             assert device.actual_temperature == 19.0
+            assert cube.m_message_missing is True
+        finally:
+            cube.disconnect()
+
+
+def test_c_before_empty_m_still_rebuilds_a_fallback_device() -> None:
+    class CBeforeEmptyM(FakeCube):
+        def frames(self) -> list[str]:
+            with self._lock:
+                lines = [build_h_line(self.serial, self.firmware, self.duty_cycle, self.free_slots)]
+                lines += [build_c_line(d) for d in self.devices if d.kind != "window"]
+                lines.append("M:")
+                lines.append(build_l_line(self.devices))
+            return lines
+
+    with CBeforeEmptyM() as fake:
+        fake.add_room(1, "Living room")
+        fake.add_device("0A1B01", "Thermostat living", room_id=1, setpoint=21.5)
+        fake.set_empty_m(True)
+        cube = LinkStatusMaxCube(host="127.0.0.1", port=fake.port)
+        try:
+            device = cube.device_by_rf("0A1B01")
+            assert device is not None
+            assert device.is_thermostat()
+            assert device.room_id == 1
+            assert device.target_temperature == 21.5
             assert cube.m_message_missing is True
         finally:
             cube.disconnect()

@@ -11,6 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Semantically empty M metadata no longer blocks C/L device recovery.** Complete M payloads now require a structurally valid room and device list; a Base64-only payload with zero rooms/devices is treated as missing metadata. M frames are evaluated before C/L even if the Cube returns C before M.
+
+### Tests
+
+- Added regressions for semantically empty M payloads and C-before-M frame ordering.
+- Pure logic: 255 passed, 2 xfailed; live Home Assistant integration matrix: 167 passed; Ruff passed.
+
 ## [1.9.14] - 2026-12-18
 
 ### Fixed

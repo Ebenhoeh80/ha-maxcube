@@ -33,6 +33,10 @@ _FLAG_SINGLE_DEVICE = 0x00  # addresses the device at bytes 6-8 only
 _FLAG_ROOM_GROUP = 0x04  # a group command: every device with the room ID at byte 9
 
 _TYPE_CODES = {"thermostat": 1, "wall": 3, "window": 4}
+_C_HEADER_TYPE = 4
+_C_HEADER_ROOM = 5
+_C_HEADER_SERIAL = 8
+_C_HEADER_SERIAL_LENGTH = 10
 # Days in the order the C message uses (Saturday first).
 _CUBE_DAYS = ("saturday", "sunday", "monday", "tuesday", "wednesday", "thursday", "friday")
 _DEFAULT_DAY: tuple[tuple[str, float], ...] = (("24:00", 20.0),)
@@ -169,6 +173,12 @@ def _encode_week(schedule: dict[str, list[tuple[str, float]]] | None) -> bytes:
 def build_c_line(device: FakeDevice) -> str:
     """Return the ``C`` line of a thermostat or wall thermostat (settings and weekly programme)."""
     header = bytearray(29)
+    header[1:4] = bytes.fromhex(device.rf_address)
+    header[_C_HEADER_TYPE] = _TYPE_CODES[device.kind]
+    header[_C_HEADER_ROOM] = device.room_id
+    header[_C_HEADER_SERIAL : _C_HEADER_SERIAL + _C_HEADER_SERIAL_LENGTH] = device.serial.encode(
+        "ascii"
+    )
     header[18] = round(device.comfort * 2)
     header[19] = round(device.eco * 2)
     header[20] = round(device.max_temperature * 2)
