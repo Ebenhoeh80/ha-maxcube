@@ -358,6 +358,7 @@ devices:
 - Existing objects with the same RF address and device type retain live `L:` values.
 - Empty, unreadable or fragment M lists set `m_message_missing=True`.
 - The last complete Base64 payload is cached and restored after restart.
+- Complete M names are cached by device serial. They are reused by C/L fallback only when no explicit Home Assistant user name exists.
 - Automatic registry removal waits for 3 identical complete M lists.
 - A device can still be manually removed while the list is untrusted.
 
@@ -728,6 +729,7 @@ timing and for cross-room effects.
 - Room name: M data.
 - IP address: only data, not identity.
 - Device and entity IDs stay unchanged through address/identity migration.
+- Complete M device names are cached by serial number. C/L fallback uses the cache or an explicit Home Assistant user name instead of an RF-address-only fallback name.
 
 ### Entity classes
 
@@ -751,6 +753,7 @@ The climate entity reports actual temperature only when it is present in `L:`. A
 - Device names and room names are redacted from diagnostics.
 - Raw telegram hex and RF addresses are not published; diagnostics use SHA-256 prefixes.
 - Stored M payload may contain room/device names and RF addresses but is stored in the HA entry, not in public docs.
+- The serial-keyed name cache may contain original device names and is stored locally; explicit Home Assistant names take precedence.
 - Pairing, reset and raw cloud/credential commands are not exposed.
 - A duplicate or forged Cube response can only be detected by serial mismatch if the serial is present.
 

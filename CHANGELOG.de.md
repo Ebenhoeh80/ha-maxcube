@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Tests
 
 - Serialgebundenen Namens-Cache, C-Fallback-Namen und HA-Speicherregressionen ergänzt.
-- Reine Logik: 258 bestanden, 2 xfailed; Live-Home-Assistant-Matrix: 168 bestanden; Ruff und Mypy bestanden.
+- Reine Logik: 259 bestanden, 2 xfailed; Live-Home-Assistant-Matrix: 168 bestanden; Ruff und Mypy bestanden.
 
 ## [1.9.15] - 2026-12-19
 

@@ -451,7 +451,7 @@ Open points:
   to zero rooms or zero devices is semantically empty and now keeps `m_message_missing=True`.
 - **Fact:** M is evaluated before C/L in a batched connection response, regardless of the Cube frame order.
   A C-before-M batch can therefore create C fallback devices from the already received hints. M is not dispatched twice after this pre-evaluation.
-- **Name cache:** Complete M names are cached by serial number. If M/C/L fallback is used later, the cached or user-selected name is restored instead of an RF-address-only name. Explicit Home Assistant user names take precedence.
+- **Name cache:** Complete M names are cached by serial number. If M/C/L fallback is used later, the cached or user-selected name is restored instead of an RF-address-only name. Explicit Home Assistant user names take precedence. Live verification restored the original names for the nine configured thermostats and wall thermostats by serial/RF-address mapping; public documentation does not reproduce serial numbers or private names.
 - **Cache:** A semantically invalid persisted M payload is not kept as remembered metadata; the coordinator clears it and lets a later complete M payload replace it.
-- **Verification:** 257 pure tests passed with 2 xfailed, 168 real-Home-Assistant integration tests passed,
+- **Verification:** 259 pure tests passed with 2 xfailed, 168 real-Home-Assistant integration tests passed,
   Ruff passed, and a live HAOS reconnect after Core restart kept 9 MAX! climate entities available.

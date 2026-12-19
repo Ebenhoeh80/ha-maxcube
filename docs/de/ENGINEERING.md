@@ -488,7 +488,7 @@ Offene Punkte:
   0 Räumen oder 0 Geräten wird semantisch als leer behandelt und hält `m_message_missing=True` aktiv.
 - **Fakt:** M wird in einem gebündelten Verbindungszustand vor C/L ausgewertet, unabhängig von der tatsächlichen
   Rahmenreihenfolge. Bei C-vor-M kann C direkt konservative Geräte aus den bereits empfangenen Hinweisen erzeugen. Nach der Vorverarbeitung wird M nicht ein zweites Mal dispatched.
-- **Namens-Cache:** Vollständige M-Namen werden serialgebunden zwischengespeichert. Bei späterem M/C/L-Fallback wird der gespeicherte oder vom Nutzer gewählte Name statt eines nur aus der RF-Adresse gebildeten Namens verwendet. Explizite Home-Assistant-Nutzernamen haben Vorrang.
+- **Namens-Cache:** Vollständige M-Namen werden serialgebunden zwischengespeichert. Bei späterem M/C/L-Fallback wird der gespeicherte oder vom Nutzer gewählte Name statt eines nur aus der RF-Adresse gebildeten Namens verwendet. Explizite Home-Assistant-Nutzernamen haben Vorrang. Eine Live-Prüfung stellte die Originalnamen für neun konfigurierte Heiz-/Wandthermostate über Serial-/RF-Zuordnung wieder her; öffentliche Dokumentation nennt keine privaten Serien oder persönlichen Namen.
 - **Cache:** Ein semantisch ungültiges gespeichertes M-Payload wird nicht als gemerkte Metadaten behalten; der Coordinator löscht es und erlaubt einer späteren vollständigen M-Nachricht, es zu ersetzen.
-- **Verifikation:** 257 Pure-Tests bestanden, 2 xfailed; 168 echte Home-Assistant-Integrationstests bestanden;
+- **Verifikation:** 259 Pure-Tests bestanden, 2 xfailed; 168 echte Home-Assistant-Integrationstests bestanden;
   Ruff bestanden; ein Live-HAOS-Reconnect nach Core-Neustart behielt 9 MAX!-Climate-Entities verfügbar.

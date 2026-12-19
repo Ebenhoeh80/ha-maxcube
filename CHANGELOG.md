@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Tests
 
 - Added serial-name cache, C fallback name and HA storage regressions.
-- Pure logic: 258 passed, 2 xfailed; live Home Assistant integration matrix: 168 passed; Ruff and Mypy passed.
+- Pure logic: 259 passed, 2 xfailed; live Home Assistant integration matrix: 168 passed; Ruff and Mypy passed.
 
 ## [1.9.15] - 2026-12-19
 
