@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Tests
 
 - Added regressions for semantically empty M payloads and C-before-M frame ordering.
-- Pure logic: 255 passed, 2 xfailed; live Home Assistant integration matrix: 167 passed; Ruff passed.
+- Pure logic: 256 passed, 2 xfailed; live Home Assistant integration matrix: 167 passed; Ruff passed.
 
 ## [1.9.14] - 2026-12-18
 

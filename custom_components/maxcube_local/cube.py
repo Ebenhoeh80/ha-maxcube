@@ -623,8 +623,12 @@ class MaxCubeWithStatus(MaxCube):
     def _rebuild_from_m_payload(self, payload: str) -> bool:
         """Replace rooms/devices from one complete M payload without losing live device state.
 
-        Returns ``False`` for malformed content and restores the previous configuration in that case.
+        Returns ``False`` for malformed or semantically empty content and restores the previous
+        configuration in that case.  This guard protects both live and persisted cache payloads.
         """
+        if not _semantic_m_payload(payload):
+            return False
+
         old_devices = list(self.devices)
         old_rooms = list(self.rooms)
         old_devices_by_rf = {device.rf_address: device for device in old_devices}

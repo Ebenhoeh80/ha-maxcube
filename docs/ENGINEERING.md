@@ -451,5 +451,5 @@ Open points:
   to zero rooms or zero devices is semantically empty and now keeps `m_message_missing=True`.
 - **Fact:** M is evaluated before C/L in a batched connection response, regardless of the Cube frame order.
   A C-before-M batch can therefore create C fallback devices from the already received hints.
-- **Verification:** 255 pure tests passed with 2 xfailed, 167 real-Home-Assistant integration tests passed,
+- **Verification:** 256 pure tests passed with 2 xfailed, 167 real-Home-Assistant integration tests passed,
   Ruff passed, and a live HAOS reconnect after Core restart kept 9 MAX! climate entities available.

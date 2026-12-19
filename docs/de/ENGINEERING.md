@@ -488,5 +488,5 @@ Offene Punkte:
   0 Räumen oder 0 Geräten wird semantisch als leer behandelt und hält `m_message_missing=True` aktiv.
 - **Fakt:** M wird in einem gebündelten Verbindungszustand vor C/L ausgewertet, unabhängig von der tatsächlichen
   Rahmenreihenfolge. Bei C-vor-M kann C direkt konservative Geräte aus den bereits empfangenen Hinweisen erzeugen.
-- **Verifikation:** 255 Pure-Tests bestanden, 2 xfailed; 167 echte Home-Assistant-Integrationstests bestanden;
+- **Verifikation:** 256 Pure-Tests bestanden, 2 xfailed; 167 echte Home-Assistant-Integrationstests bestanden;
   Ruff bestanden; ein Live-HAOS-Reconnect nach Core-Neustart behielt 9 MAX!-Climate-Entities verfügbar.

@@ -132,6 +132,18 @@ def test_a_broken_remembered_message_is_discarded_without_failing_the_poll() -> 
     assert cube.last_m_message is None
 
 
+def test_a_semantically_empty_remembered_message_is_discarded() -> None:
+    cube = bare_cube()
+    cube.last_m_message = m_argument([], []).split(",", 2)[2]
+
+    cube.parse_m_message("00,01,")
+
+    assert cube.devices == []
+    assert cube.rooms == []
+    assert cube.m_message_missing is True
+    assert cube.last_m_message is None
+
+
 def test_a_semantically_empty_m_payload_is_not_a_complete_device_list() -> None:
     cube = bare_cube()
     cube.parse_m_message(m_argument([], []))

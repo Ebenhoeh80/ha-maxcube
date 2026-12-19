@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Tests
 
 - Regressionen für semantisch leeres M-Payload und C-vor-M-Framereihenfolge ergänzt.
-- Reine Logik: 255 bestanden, 2 xfailed; Live-Home-Assistant-Matrix: 167 bestanden; Ruff bestanden.
+- Reine Logik: 256 bestanden, 2 xfailed; Live-Home-Assistant-Matrix: 167 bestanden; Ruff bestanden.
 
 ## [1.9.14] - 2026-12-18
 
