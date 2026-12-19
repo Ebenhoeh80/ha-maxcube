@@ -145,6 +145,7 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
             hass, STORAGE_VERSION, m_message_storage_key(entry.entry_id)
         )
         self._saved_m_message: str | None = None
+        self._saved_m_device_names: dict[str, str] = {}
         self._saved_device_names: dict[str, str] = {}
         self._device_names_by_user: set[str] = set()
         # Polls in a row in which the Cube sent no readable M message (see ``issues.py``).
@@ -226,13 +227,16 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
             m_message = stored.get("m_message")
             if isinstance(m_message, str):
                 self._saved_m_message = m_message
-            device_names = stored.get("device_names")
+            device_names = stored.get("m_device_names")
+            if not isinstance(device_names, dict):
+                device_names = stored.get("device_names")
             if isinstance(device_names, dict):
-                self._saved_device_names = {
+                self._saved_m_device_names = {
                     serial: name
                     for serial, name in device_names.items()
                     if isinstance(serial, str) and isinstance(name, str) and name
                 }
+                self._saved_device_names = dict(self._saved_m_device_names)
 
     def _seed_saved_names_from_registry(self) -> None:
         """Prefer names chosen explicitly in Home Assistant over M and C/L names."""
@@ -385,6 +389,34 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
                 len(snapshot.link_loss.devices),
             )
 
+    def _sync_saved_name_precedence(self) -> bool:
+        """Synchronize explicit HA user names with the serial cache for this entry."""
+        registry = dr.async_get(self.hass)
+        changed = False
+        seen: set[str] = set()
+        for device in dr.async_entries_for_config_entry(registry, self.config_entry.entry_id):
+            serial = getattr(device, "serial_number", None)
+            name = getattr(device, "name_by_user", None)
+            if not isinstance(serial, str) or not serial:
+                continue
+            if isinstance(name, str) and name:
+                seen.add(serial)
+                if serial not in self._device_names_by_user:
+                    self._device_names_by_user.add(serial)
+                    changed = True
+                if self._saved_device_names.get(serial) != name:
+                    self._saved_device_names[serial] = name
+                    changed = True
+            elif serial in self._device_names_by_user:
+                self._device_names_by_user.remove(serial)
+                restored = self._saved_m_device_names.get(serial)
+                if restored:
+                    self._saved_device_names[serial] = restored
+                else:
+                    self._saved_device_names.pop(serial, None)
+                changed = True
+        return changed
+
     def _remember_device_names(self, cube: LinkStatusMaxCube) -> bool:
         """Update serial-bound names from a complete M list, preserving user names."""
         if cube.m_message_missing:
@@ -397,9 +429,10 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
                 continue
             if not isinstance(name, str) or not name:
                 continue
-            if serial in self._device_names_by_user:
-                continue
-            if self._saved_device_names.get(serial) != name:
+            if self._saved_m_device_names.get(serial) != name:
+                self._saved_m_device_names[serial] = name
+                changed = True
+            if serial not in self._device_names_by_user and self._saved_device_names.get(serial) != name:
                 self._saved_device_names[serial] = name
                 changed = True
         return changed
@@ -412,7 +445,8 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
         """
         self.m_missing_polls = self.m_missing_polls + 1 if cube.m_message_missing else 0
         message = cube.last_m_message
-        names_changed = self._remember_device_names(cube)
+        names_changed = self._sync_saved_name_precedence()
+        names_changed = self._remember_device_names(cube) or names_changed
 
         if message and message != self._saved_m_message:
             self._saved_m_message = message
@@ -473,6 +507,7 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
         """The data written to the file: the Base64 part of the M message and when it was saved."""
         return {
             "m_message": self._saved_m_message or "",
+            "m_device_names": dict(self._saved_m_device_names),
             "device_names": dict(self._saved_device_names),
             "saved": dt_util.utcnow().isoformat(),
         }
