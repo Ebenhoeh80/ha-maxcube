@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.15] - 2026-12-19
+
 ### Fixed
 
 - **Semantically empty M metadata no longer blocks C/L device recovery.** Complete M payloads now require a structurally valid room and device list; a Base64-only payload with zero rooms/devices is treated as missing metadata. M frames are evaluated before C/L even if the Cube returns C before M.

@@ -45,7 +45,7 @@ def _try_connect(host: str, port: int) -> str | None:
         cube.disconnect()
 
 
-class MaxCubeConfigFlow(ConfigFlow, domain=DOMAIN):
+class MaxCubeConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
     """Handle a config flow for MAX! Cube."""
 
     VERSION = 1

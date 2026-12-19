@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.15] - 2026-12-19
+
 ### Behoben
 
 - **Semantisch leeres M-Feld sperrt C/L-Gerätewiederherstellung nicht mehr.** Vollständige M-Payloads benötigen jetzt eine strukturell gültige Raum- und Geräteliste; ein nur Base64-lesbares Payload mit 0 Räumen/0 Geräten zählt als fehlende Metadaten. M wird vor C/L ausgewertet, auch wenn der Cube C vor M liefert.
