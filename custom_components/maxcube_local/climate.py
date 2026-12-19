@@ -148,7 +148,7 @@ class MaxCubeClimate(MaxCubeEntity, ClimateEntity):
     if _NATIVE_TEMPERATURES:
         _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     else:
-        _attr_temperature_unit = UnitOfTemperature.CELSIUS  # type: ignore[misc]
+        _attr_temperature_unit = UnitOfTemperature.CELSIUS  # type: ignore[misc, unused-ignore]
     # The Cube reports the measured temperature in 0.1 °C; setpoints are 0.5 °C.
     _attr_precision = PRECISION_TENTHS
     _attr_target_temperature_step = PRECISION_HALVES
@@ -262,12 +262,12 @@ class MaxCubeClimate(MaxCubeEntity, ClimateEntity):
 
     else:
 
-        @property  # type: ignore[misc]
+        @property  # type: ignore[misc, unused-ignore]
         def current_temperature(self) -> float | None:
             """Return the measured temperature."""
             return self._measured_temperature()
 
-        @property  # type: ignore[misc]
+        @property  # type: ignore[misc, unused-ignore]
         def target_temperature(self) -> float | None:
             """Return the target temperature."""
             return self._target_temperature()

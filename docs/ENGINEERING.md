@@ -444,3 +444,13 @@ Open points:
   written to docs or diagnostics.
 - **Release gate:** 1.9.14 requires full unit/HA tests, HACS/Hassfest/CodeQL, the same live readback and
   a release gremium. A live hardware re-pair remains open until the Cube sends a complete M list.
+
+## 20. Semantic M validation and frame-order fix (19.12.2026)
+
+- **Fact:** A valid Base64 payload is not enough to confirm a complete M configuration. A payload that decodes
+  to zero rooms or zero devices is semantically empty and now keeps `m_message_missing=True`.
+- **Fact:** M is evaluated before C/L in a batched connection response, regardless of the Cube frame order.
+  A C-before-M batch can therefore create C fallback devices from the already received hints. M is not dispatched twice after this pre-evaluation.
+- **Cache:** A semantically invalid persisted M payload is not kept as remembered metadata; the coordinator clears it and lets a later complete M payload replace it.
+- **Verification:** 257 pure tests passed with 2 xfailed, 168 real-Home-Assistant integration tests passed,
+  Ruff passed, and a live HAOS reconnect after Core restart kept 9 MAX! climate entities available.

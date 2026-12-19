@@ -366,6 +366,12 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
         if message and message != self._saved_m_message:
             self._saved_m_message = message
             self._store.async_delay_save(self._m_message_data, M_MESSAGE_SAVE_DELAY)
+        elif message is None and self._saved_m_message is not None:
+            # A saved payload that is now semantically empty must not be restored forever.
+            # Saving an empty m_message field preserves the existing storage shape and lets
+            # a later complete M payload replace it normally.
+            self._saved_m_message = None
+            self._store.async_delay_save(self._m_message_data, M_MESSAGE_SAVE_DELAY)
 
     def _apply_stable_device_confirmation(self, snapshot: CubeSnapshot) -> None:
         """Apply either a write-back reset or normal M-list stability tracking."""

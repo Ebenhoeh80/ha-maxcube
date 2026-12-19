@@ -1369,6 +1369,25 @@ async def test_the_saved_m_message_is_handed_to_the_cube_before_the_first_poll(
     assert seen and seen[0]["last_m_message"] == "SAVED"
 
 
+async def test_a_semantically_empty_saved_m_message_is_cleared(
+    hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube, hass_storage: dict
+) -> None:
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant.common import async_fire_time_changed
+
+    await _setup(hass, config_entry)
+    coordinator = config_entry.runtime_data
+    coordinator._saved_m_message = "OLD_INVALID_CACHE"
+    cube.last_m_message = None
+    cube.m_message_missing = True
+
+    await coordinator.async_refresh()
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=1))
+    await hass.async_block_till_done()
+
+    assert hass_storage[_m_storage_key(config_entry)]["data"]["m_message"] == ""
+
+
 async def test_a_changed_m_message_is_saved_after_a_short_delay(
     hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube, hass_storage: dict
 ) -> None:
