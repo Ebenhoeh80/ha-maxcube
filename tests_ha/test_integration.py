@@ -1387,6 +1387,25 @@ async def test_a_semantically_empty_saved_m_message_is_cleared(
     assert hass_storage[_m_storage_key(config_entry)]["data"]["m_message"] == ""
 
 
+async def test_user_name_override_is_removed_and_restores_the_m_name(
+    hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube
+) -> None:
+    await _setup(hass, config_entry)
+    coordinator = config_entry.runtime_data
+    device = device_for_identifier(hass, (DOMAIN, RADIATOR), config_entry.entry_id)
+    assert device is not None
+
+    registry = dr.async_get(hass)
+    registry.async_update_device(device.id, name_by_user="My Thermostat")
+    coordinator._saved_m_device_names["KEQ1111111"] = "Bad Thermostat"
+    assert coordinator._sync_saved_name_precedence()
+    assert coordinator._saved_device_names["KEQ1111111"] == "My Thermostat"
+
+    registry.async_update_device(device.id, name_by_user=None)
+    assert coordinator._sync_saved_name_precedence()
+    assert coordinator._saved_device_names["KEQ1111111"] == "Bad Thermostat"
+
+
 async def test_saved_serial_names_are_handed_to_the_cube_before_the_first_poll(
     hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube, hass_storage: dict
 ) -> None:
