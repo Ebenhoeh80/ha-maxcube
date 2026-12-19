@@ -332,6 +332,7 @@ class MaxCubeWithStatus(MaxCube):
         port: int = DEFAULT_PORT,
         now: Callable[[], datetime] = datetime.now,
         last_m_message: str | None = None,
+        device_names: Mapping[str, str] | None = None,
     ) -> None:
         # Set before super().__init__(): it reads the Cube, and the M message is parsed then.
         self.last_m_message = last_m_message
@@ -339,6 +340,7 @@ class MaxCubeWithStatus(MaxCube):
         self.telegram_log = TelegramLog()
         self._fallback_c_configs: dict[str, dict[str, object]] = {}
         self._fallback_devices: set[str] = set()
+        self._fallback_device_names = dict(device_names or {})
         super().__init__(host, port, now)
 
     def _send(self, message: str) -> bool:
@@ -517,8 +519,15 @@ class MaxCubeWithStatus(MaxCube):
             configs = self._fallback_c_configs = {}
         configs[rf_address] = {"type": kind, "room_id": room_hint, "serial": serial_hint}
         if getattr(self, "m_message_missing", False):
+            fallback_name = (
+                self._fallback_device_names.get(serial_hint) if serial_hint else None
+            )
             self._ensure_fallback_device(
-                rf_address, kind=kind, room_id=room_hint, serial=serial_hint
+                rf_address,
+                kind=kind,
+                room_id=room_hint,
+                serial=serial_hint,
+                name=fallback_name,
             )
 
     def parse_c_message(self, message: str) -> None:
@@ -544,7 +553,12 @@ class MaxCubeWithStatus(MaxCube):
             pass  # a message we cannot read leaves the previous schedule in place
 
     def _create_fallback_device(
-        self, rf_address: str, kind: int, room_id: int | None, serial: str | None
+        self,
+        rf_address: str,
+        kind: int,
+        room_id: int | None,
+        serial: str | None,
+        name: str | None = None,
     ) -> MaxDevice | None:
         cls_name = fallback_device_spec(kind, rf_address)
         if cls_name is None:
@@ -553,7 +567,7 @@ class MaxCubeWithStatus(MaxCube):
         device = cls()
         device.type = kind
         device.rf_address = rf_address
-        device.name = fallback_name
+        device.name = name or fallback_name
         device.serial = serial
         device.room_id = room_id if room_id not in (None, 0) else None
         self.devices.append(device)
@@ -570,6 +584,7 @@ class MaxCubeWithStatus(MaxCube):
         kind: int,
         room_id: int | None = None,
         serial: str | None = None,
+        name: str | None = None,
     ) -> MaxDevice | None:
         """Create a minimal device from C/L fallback data when M metadata is missing.
 
@@ -582,7 +597,7 @@ class MaxCubeWithStatus(MaxCube):
             fallback_devices = self._fallback_devices = set()
 
         if device is None:
-            device = self._create_fallback_device(rf_address, kind, room_id, serial)
+            device = self._create_fallback_device(rf_address, kind, room_id, serial, name)
             if device is None:
                 return None
         elif rf_address not in fallback_devices:
@@ -593,6 +608,8 @@ class MaxCubeWithStatus(MaxCube):
                 device.room_id = room_id
             if serial:
                 device.serial = serial
+            if name:
+                device.name = name
             device.type = kind
 
         if device.room_id is not None:
@@ -698,11 +715,15 @@ class MaxCubeWithStatus(MaxCube):
             rf_address = self.parse_rf_address(entry[1:4])
             kind_hint, room_hint, serial_hint = fallback_hints(configs.get(rf_address), entry)
             if kind_hint is not None:
+                fallback_name = (
+                    self._fallback_device_names.get(serial_hint) if serial_hint else None
+                )
                 self._ensure_fallback_device(
                     rf_address,
                     kind=kind_hint,
                     room_id=room_hint,
                     serial=serial_hint,
+                    name=fallback_name,
                 )
 
     def parse_l_message(self, message: str) -> None:
