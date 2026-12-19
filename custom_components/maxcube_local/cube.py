@@ -184,13 +184,14 @@ def parse_h_status(message: str) -> tuple[int | None, int | None]:
 _M_ARGUMENT_PREFIX = "0,1,"
 _M_FIELD_INDEX = 2  # the Base64 data is the third field
 _M_HEADER_LENGTH = 3
-_M_MAX_ROOMS = 32
-_M_MAX_DEVICES = 140
 _M_ROOM_HEAD_LENGTH = 2
 _M_RF_ADDRESS_LENGTH = 3
 _M_DEVICE_FIXED_LENGTH = 15
 _M_DEVICE_NAME_LENGTH_OFFSET = 14
 _M_DEVICE_ROOM_LENGTH = 1
+_SUPPORTED_M_DEVICE_TYPES = frozenset(
+    (MAX_THERMOSTAT, MAX_THERMOSTAT_PLUS, MAX_WALL_THERMOSTAT, MAX_WINDOW_SHUTTER)
+)
 
 
 def parse_m_envelope(argument: str) -> tuple[int, int] | None:
@@ -201,7 +202,7 @@ def parse_m_envelope(argument: str) -> tuple[int, int] | None:
     with a smaller index is valid data but not a new full configuration.
     """
     parts = argument.split(",")
-    if len(parts) <= _M_FIELD_INDEX:
+    if len(parts) != _M_FIELD_INDEX + 1:
         return None
     try:
         index, total = int(parts[0]), int(parts[1])
@@ -240,17 +241,22 @@ def _room_entries_end(data: bytes, pos: int, room_count: int) -> int | None:
     return pos
 
 
-def _device_entries_end(data: bytes, pos: int, device_count: int) -> int | None:
-    """Return the position after all device entries, or None for a truncated layout."""
+def _device_entries_end(
+    data: bytes, pos: int, device_count: int
+) -> tuple[int | None, bool]:
+    """Return the position after devices and whether at least one supported type is present."""
+    has_supported = False
     for _ in range(device_count):
         if pos + _M_DEVICE_FIXED_LENGTH > len(data):
-            return None
+            return None, False
+        if data[pos] in _SUPPORTED_M_DEVICE_TYPES:
+            has_supported = True
         name_length = data[pos + _M_DEVICE_NAME_LENGTH_OFFSET]
         end = pos + _M_DEVICE_FIXED_LENGTH + _M_DEVICE_ROOM_LENGTH + name_length
         if end > len(data):
-            return None
+            return None, False
         pos = end
-    return pos
+    return pos, has_supported
 
 
 def _decode_m_payload(payload: str) -> bytes | None:
@@ -284,7 +290,7 @@ def _semantic_m_payload(payload: str) -> bool:
     if len(data) < _M_HEADER_LENGTH + 1:
         return False
     room_count = data[2]
-    if not 1 <= room_count <= _M_MAX_ROOMS:
+    if room_count < 1:
         return False
 
     pos = _room_entries_end(data, _M_HEADER_LENGTH, room_count)
@@ -293,11 +299,11 @@ def _semantic_m_payload(payload: str) -> bool:
 
     device_count = data[pos]
     pos += 1
-    if not 1 <= device_count <= _M_MAX_DEVICES:
+    if device_count < 1:
         return False
 
-    pos = _device_entries_end(data, pos, device_count)
-    return pos == len(data) if pos is not None else False
+    pos, has_supported = _device_entries_end(data, pos, device_count)
+    return pos == len(data) and has_supported if pos is not None else False
 
 
 class MaxCubeWithStatus(MaxCube):
@@ -344,32 +350,41 @@ class MaxCubeWithStatus(MaxCube):
             self.telegram_log.record_sent(message, now=now())
         return sent
 
-    def _MaxCube__parse_responses(self, messages: Iterable[object]) -> None:
-        """Let the library parse its messages, but evaluate ``S:`` answers as well.
-
-        The library silently ignores ``S:``, which is the only real-time hint that
-        the Cube discarded a command.  We do not replace its dispatch: the same
-        message list is passed on unchanged after the ``S:`` values are recorded.
-
-        Every connection starts with ``H:``. If that batch has no ``M:`` line, the remembered
-        rooms and devices are applied before ``C:`` and ``L:`` are read, so the status reaches them.
-        Batches of a persistent connection (``L:`` only) never trigger this.
-        """
-        messages = list(messages)
+    def _preparse_messages(self, messages: list[object]) -> None:
+        """Evaluate M first and S after; M is not dispatched twice to the library."""
         cmds = {getattr(msg, "cmd", "") for msg in messages}
-
-        # A Cube may send C/L before M.  Evaluate M first, regardless of frame order, so C/L
-        # immediately know whether the pairing metadata is missing and may use fallback devices.
         m_messages = [msg for msg in messages if getattr(msg, "cmd", "") == "M"]
         if m_messages:
             for msg in m_messages:
                 self.parse_m_message(getattr(msg, "arg", ""))
         elif "H" in cmds:
             self.parse_m_message("")
+
+    def _record_s_messages(self, messages: list[object]) -> None:
+        """Record every S status independently of the upstream dispatcher."""
         for msg in messages:
             if getattr(msg, "cmd", "") == "S":
                 self._parse_s_message(getattr(msg, "arg", ""))
-        super()._MaxCube__parse_responses(messages)
+
+    def _MaxCube__parse_responses(self, messages: Iterable[object]) -> None:
+        """Let the library parse its messages, but evaluate ``S:`` answers as well.
+
+        The library silently ignores ``S:``, which is the only real-time hint that
+        the Cube discarded a command.  M is evaluated here once and removed before
+        the upstream dispatch, preventing a second M mutation after the rebuild.
+
+        Every connection starts with ``H:``. If that batch has no ``M:`` line, the remembered
+        rooms and devices are applied before ``C:`` and ``L:`` are read, so the status reaches them.
+        Batches of a persistent connection (``L:`` only) never trigger this.
+        """
+        messages = list(messages)
+
+        # A Cube may send C/L before M.  Evaluate M first, regardless of frame order, so C/L
+        # immediately know whether the pairing metadata is missing and may use fallback devices.
+        self._preparse_messages(messages)
+        self._record_s_messages(messages)
+        downstream = [msg for msg in messages if getattr(msg, "cmd", "") != "M"]
+        super()._MaxCube__parse_responses(downstream)
 
     def _parse_s_message(self, argument: str) -> None:
         """Record the values of an ``S:`` line and warn when a command was discarded."""

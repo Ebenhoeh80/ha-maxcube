@@ -152,6 +152,26 @@ def test_a_semantically_empty_m_payload_is_not_a_complete_device_list() -> None:
     assert cube.m_message_missing is True
 
 
+def test_m_with_only_an_unsupported_device_type_is_not_complete() -> None:
+    data = bytearray([0, 0, 1, 1, 1])
+    data += b"R"
+    data += bytes.fromhex("0A1B01")
+    data.append(1)
+    data.append(5)  # unsupported Eco/push type
+    data += bytes.fromhex("0A1B01")
+    data += b"ZZZ0000010"
+    data.append(1)
+    data += b"D"
+    data.append(1)
+    payload = base64.b64encode(bytes(data)).decode("ascii")
+
+    cube = bare_cube()
+    cube.parse_m_message(f"00,01,{payload}")
+    assert cube.devices == []
+    assert cube.rooms == []
+    assert cube.m_message_missing is True
+
+
 @pytest.mark.parametrize("message", ["", "00,01", "00,01,"])
 def test_an_empty_or_short_m_without_memory_does_nothing(message: str) -> None:
     cube = bare_cube()

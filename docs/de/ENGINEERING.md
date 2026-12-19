@@ -487,6 +487,7 @@ Offene Punkte:
 - **Fakt:** Ein gültiges Base64-Payload reicht nicht für eine vollständige M-Konfiguration. Ein Payload mit
   0 Räumen oder 0 Geräten wird semantisch als leer behandelt und hält `m_message_missing=True` aktiv.
 - **Fakt:** M wird in einem gebündelten Verbindungszustand vor C/L ausgewertet, unabhängig von der tatsächlichen
-  Rahmenreihenfolge. Bei C-vor-M kann C direkt konservative Geräte aus den bereits empfangenen Hinweisen erzeugen.
-- **Verifikation:** 256 Pure-Tests bestanden, 2 xfailed; 167 echte Home-Assistant-Integrationstests bestanden;
+  Rahmenreihenfolge. Bei C-vor-M kann C direkt konservative Geräte aus den bereits empfangenen Hinweisen erzeugen. Nach der Vorverarbeitung wird M nicht ein zweites Mal dispatched.
+- **Cache:** Ein semantisch ungültiges gespeichertes M-Payload wird nicht als gemerkte Metadaten behalten; der Coordinator löscht es und erlaubt einer späteren vollständigen M-Nachricht, es zu ersetzen.
+- **Verifikation:** 257 Pure-Tests bestanden, 2 xfailed; 168 echte Home-Assistant-Integrationstests bestanden;
   Ruff bestanden; ein Live-HAOS-Reconnect nach Core-Neustart behielt 9 MAX!-Climate-Entities verfügbar.

@@ -29,6 +29,7 @@ def test_the_m_index_is_checked_before_a_message_is_accepted() -> None:
     assert cube.parse_m_envelope("3,1,AAAA") is None  # index beyond total
     assert cube.parse_m_envelope("-1,1,AAAA") is None
     assert cube.parse_m_envelope("x,1,AAAA") is None
+    assert cube.parse_m_envelope("0,1,AAAA,extra") is None
     assert cube.parse_m_envelope("") is None
 
 
@@ -51,6 +52,7 @@ def test_a_fragmented_m_message_is_not_mistaken_for_a_complete_cache() -> None:
 
     assert cube.is_complete_m_message(f"00,01,{payload}") is True
     assert cube.is_complete_m_message("00,01,AAAA") is False
+    assert cube.is_complete_m_message("00,01," + payload + ",extra") is False
     assert cube.is_complete_m_message("broken") is False
 
 
