@@ -60,6 +60,9 @@ def bare_cube() -> MaxCubeWithStatus:
     cube = object.__new__(MaxCubeWithStatus)
     cube.rooms = []
     cube.devices = []
+    cube._fallback_c_configs = {}
+    cube._fallback_devices = set()
+    cube._fallback_device_names = {}
     return cube
 
 
@@ -198,6 +201,24 @@ def test_a_c_payload_rebuilds_a_minimal_device_when_m_is_missing() -> None:
     assert device.is_thermostat()
     assert device.room_id == 1
     assert device.serial == "ZZZ0000010"
+
+
+def test_saved_serial_names_are_used_by_the_c_fallback() -> None:
+    cube = bare_cube()
+    cube.m_message_missing = True
+    cube._fallback_c_configs = {}
+    cube._fallback_device_names = {"ZZZ0000010": "Thermostat Bad"}
+    payload = bytearray(29 + 182)
+    payload[1:4] = bytes.fromhex("0A1B01")
+    payload[4] = 1
+    payload[5] = 1
+    payload[8:18] = b"ZZZ0000010"
+
+    cube.parse_c_message("0A1B01," + base64.b64encode(bytes(payload)).decode())
+
+    device = cube.device_by_rf("0A1B01")
+    assert device is not None
+    assert device.name == "Thermostat Bad"
 
 
 def test_c_fallback_does_not_mutate_a_device_restored_from_m() -> None:

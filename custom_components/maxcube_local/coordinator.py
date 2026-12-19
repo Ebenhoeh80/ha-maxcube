@@ -141,10 +141,12 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
         # Cube-wide loss of the link status, compared poll by poll (see ``linkstatus.LinkLossWatch``).
         self._link_loss = LinkLossWatch()
         # The last readable M message, saved between restarts (see ``_remember_m_message``).
-        self._store: Store[dict[str, str]] = Store(
+        self._store: Store[dict[str, object]] = Store(
             hass, STORAGE_VERSION, m_message_storage_key(entry.entry_id)
         )
         self._saved_m_message: str | None = None
+        self._saved_device_names: dict[str, str] = {}
+        self._device_names_by_user: set[str] = set()
         # Polls in a row in which the Cube sent no readable M message (see ``issues.py``).
         self.m_missing_polls = 0
         # Consecutive polls with the same complete device list. Registry cleanup waits for
@@ -180,7 +182,11 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
         serial at all cannot be distinguished this way (see ``_check_identity``).
         """
         cube = LinkStatusMaxCube(
-            host or self._host, self._port, now=dt_util.now, last_m_message=self._saved_m_message
+            host or self._host,
+            self._port,
+            now=dt_util.now,
+            last_m_message=self._saved_m_message,
+            device_names=self._saved_device_names,
         )
         try:
             self._check_identity(cube)
@@ -214,6 +220,30 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
                 "this entry belongs to another device"
             )
 
+    def _load_saved_layout(self, stored: object) -> None:
+        """Load the serial-bound M payload and optional serial-name cache."""
+        if isinstance(stored, dict):
+            m_message = stored.get("m_message")
+            if isinstance(m_message, str):
+                self._saved_m_message = m_message
+            device_names = stored.get("device_names")
+            if isinstance(device_names, dict):
+                self._saved_device_names = {
+                    serial: name
+                    for serial, name in device_names.items()
+                    if isinstance(serial, str) and isinstance(name, str) and name
+                }
+
+    def _seed_saved_names_from_registry(self) -> None:
+        """Prefer names chosen explicitly in Home Assistant over M and C/L names."""
+        registry = dr.async_get(self.hass)
+        for device in dr.async_entries_for_config_entry(registry, self.config_entry.entry_id):
+            serial = getattr(device, "serial_number", None)
+            name = getattr(device, "name_by_user", None)
+            if isinstance(serial, str) and serial and isinstance(name, str) and name:
+                self._saved_device_names[serial] = name
+                self._device_names_by_user.add(serial)
+
     async def _async_setup(self) -> None:
         """Load the saved M message, then open the connection once before the first refresh.
 
@@ -221,8 +251,8 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
         have got a new address while Home Assistant was not running or while the Cube was off.
         """
         stored = await self._store.async_load()
-        if isinstance(stored, dict) and isinstance(stored.get("m_message"), str):
-            self._saved_m_message = stored["m_message"]
+        self._load_saved_layout(stored)
+        self._seed_saved_names_from_registry()
         try:
             self._cube = await self._async_io_call(self._connect)
         except WrongCubeError as err:
@@ -355,6 +385,25 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
                 len(snapshot.link_loss.devices),
             )
 
+    def _remember_device_names(self, cube: LinkStatusMaxCube) -> bool:
+        """Update serial-bound names from a complete M list, preserving user names."""
+        if cube.m_message_missing:
+            return False
+        changed = False
+        for device in cube.devices:
+            serial = getattr(device, "serial", None)
+            name = getattr(device, "name", None)
+            if not isinstance(serial, str) or not serial:
+                continue
+            if not isinstance(name, str) or not name:
+                continue
+            if serial in self._device_names_by_user:
+                continue
+            if self._saved_device_names.get(serial) != name:
+                self._saved_device_names[serial] = name
+                changed = True
+        return changed
+
     def _remember_m_message(self, cube: LinkStatusMaxCube) -> None:
         """Count the polls without a readable M message and save a new one when it changes.
 
@@ -363,8 +412,12 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
         """
         self.m_missing_polls = self.m_missing_polls + 1 if cube.m_message_missing else 0
         message = cube.last_m_message
+        names_changed = self._remember_device_names(cube)
+
         if message and message != self._saved_m_message:
             self._saved_m_message = message
+            self._store.async_delay_save(self._m_message_data, M_MESSAGE_SAVE_DELAY)
+        elif names_changed:
             self._store.async_delay_save(self._m_message_data, M_MESSAGE_SAVE_DELAY)
         elif message is None and self._saved_m_message is not None:
             # A saved payload that is now semantically empty must not be restored forever.
@@ -416,10 +469,11 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
         return max(0.0, time.monotonic() - self._stable_devices_since)
 
     @callback
-    def _m_message_data(self) -> dict[str, str]:
+    def _m_message_data(self) -> dict[str, object]:
         """The data written to the file: the Base64 part of the M message and when it was saved."""
         return {
             "m_message": self._saved_m_message or "",
+            "device_names": dict(self._saved_device_names),
             "saved": dt_util.utcnow().isoformat(),
         }
 
