@@ -2,7 +2,7 @@
 
 **Status:** Technische Referenz — lebendes Dokument
 
-**Version:** 1.9.15
+**Version:** 1.9.16
 
 **Datum:** 2026-12-03
 **Sprache:** Deutsch; englische Hauptfassung: [MAX-CUBE-PROTOCOL-SPECIFICATION.md](../MAX-CUBE-PROTOCOL-SPECIFICATION.md)
@@ -230,7 +230,7 @@ Device types:
 | 4 | Fenster-/Türkontakt |
 | 5 | Eco-/Push-Button |
 
-Die letzte vollständige M-Liste wird gespeichert und bei fehlendem M wiederverwendet.
+Die letzte vollständige M-Liste wird gespeichert und bei fehlendem M wiederverwendet. Vollständige M-Gerätenamen werden zusätzlich serialgebunden zwischengespeichert und beim C/L-Fallback wiederverwendet, sofern kein expliziter Home-Assistant-Nutzername existiert.
 
 ## C: Konfiguration
 
@@ -441,6 +441,8 @@ Funk-Timing und für Effekte über Räume hinweg.
 
 Die Device-ID ist die RF-Adresse, Cube-ID die Seriennummer. Die IP-Adresse ist nie Identität.
 
+Vollständige M-Gerätenamen werden serialgebunden zwischengespeichert. C/L-Fallback verwendet den Cache oder einen expliziten Home-Assistant-Nutzernamen statt eines nur aus der RF-Adresse gebildeten Ersatznamens.
+
 Registry-Löschung erfolgt erst nach:
 
 - vollständigem M;
@@ -455,6 +457,7 @@ Manuelle Löschung bleibt möglich, wenn die automatische Liste unverlässlich i
 - kein Authentication auf der lokalen TCP/UDP-Ebene;
 - Serial ist kein kryptografischer Nachweis;
 - keine privaten IP-, Serial-, Namen- oder Telegrammdaten in öffentlichen Logs;
+- der serialgebundene Namenscache kann Originalnamen enthalten und bleibt lokal; explizite Home-Assistant-Nutzernamen haben Vorrang;
 - Telegramm- und RF-Adressen werden in Diagnostics pseudonymisiert;
 - Reset/Pairing/Factory/Delete sind nicht als öffentliche Befehle exponiert.
 

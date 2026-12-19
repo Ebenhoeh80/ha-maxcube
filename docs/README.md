@@ -10,6 +10,7 @@ This index is the entry point for architecture, protocol, operations and integra
 | [Runbook](RUNBOOK.md) | Diagnostics, device-list validation and Cube operations |
 | [Identity](IDENTITY.md) | Cube identity, discovery and address changes |
 | [Engineering](ENGINEERING.md) | Architecture and implementation boundaries |
+| [API and services](API.md) | Home Assistant entities, services, snapshots and cache contract |
 
 ## German counterparts
 
@@ -17,6 +18,7 @@ This index is the entry point for architecture, protocol, operations and integra
 - [Runbook](de/RUNBOOK.md)
 - [Identity](de/IDENTITY.md)
 - [Engineering](de/ENGINEERING.md)
+- [API and services](de/API.md)
 
 ## Project files
 

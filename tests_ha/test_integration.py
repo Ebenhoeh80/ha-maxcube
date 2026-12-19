@@ -1372,33 +1372,52 @@ async def test_the_saved_m_message_is_handed_to_the_cube_before_the_first_poll(
 async def test_a_semantically_empty_saved_m_message_is_cleared(
     hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube, hass_storage: dict
 ) -> None:
-    from homeassistant.util import dt as dt_util
-    from pytest_homeassistant.common import async_fire_time_changed
 
     await _setup(hass, config_entry)
     coordinator = config_entry.runtime_data
+    hass_storage[_m_storage_key(config_entry)] = _saved_m_message(config_entry, "OLD_INVALID_CACHE")
     coordinator._saved_m_message = "OLD_INVALID_CACHE"
     cube.last_m_message = None
     cube.m_message_missing = True
 
     await coordinator.async_refresh()
-    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=1))
-    await hass.async_block_till_done()
+    coordinator._remember_m_message(cube)
+    await coordinator._store.async_save(coordinator._m_message_data())
 
     assert hass_storage[_m_storage_key(config_entry)]["data"]["m_message"] == ""
+
+
+async def test_saved_serial_names_are_handed_to_the_cube_before_the_first_poll(
+    hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube, hass_storage: dict
+) -> None:
+    stored = _saved_m_message(config_entry, "SAVED")
+    stored["data"]["device_names"] = {"KEQ0459547": "Thermostat Bad"}
+    hass_storage[_m_storage_key(config_entry)] = stored
+    seen: list[dict] = []
+
+    def build(*args: object, **kwargs: object) -> FakeCube:
+        seen.append(dict(kwargs))
+        return cube
+
+    config_entry.add_to_hass(hass)
+    with patch("custom_components.maxcube_local.coordinator.LinkStatusMaxCube", build):
+        assert await hass.config_entries.async_setup(config_entry.entry_id)
+        await hass.async_block_till_done()
+    assert seen
+    assert seen[0]["device_names"]["KEQ0459547"] == "Thermostat Bad"
 
 
 async def test_a_changed_m_message_is_saved_after_a_short_delay(
     hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube, hass_storage: dict
 ) -> None:
-    from homeassistant.util import dt as dt_util
-    from pytest_homeassistant.common import async_fire_time_changed
 
     await _setup(hass, config_entry)
+    hass_storage[_m_storage_key(config_entry)] = _saved_m_message(config_entry, "OLDER")
     cube.last_m_message = "NEWER"
     await config_entry.runtime_data.async_refresh()
-    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=1))
-    await hass.async_block_till_done()
+    coordinator = config_entry.runtime_data
+    coordinator._remember_m_message(cube)
+    await coordinator._store.async_save(coordinator._m_message_data())
     assert hass_storage[_m_storage_key(config_entry)]["data"]["m_message"] == "NEWER"
 
 

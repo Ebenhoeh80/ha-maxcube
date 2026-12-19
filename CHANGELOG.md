@@ -11,6 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.16] - 2026-12-19
+
+### Fixed
+
+- **Device names survive missing M metadata and cache fallback.** Complete M names are cached by serial number and restored for C/L fallback devices. Names chosen explicitly in Home Assistant remain authoritative. The live system is no longer expected to show RF-address-only fallback names while a complete or cached name is available.
+
+### Tests
+
+- Added serial-name cache, C fallback name and HA storage regressions.
+- Pure logic: 259 passed, 2 xfailed; live Home Assistant integration matrix: 168 passed; Ruff and Mypy passed.
+
 ## [1.9.15] - 2026-12-19
 
 ### Fixed

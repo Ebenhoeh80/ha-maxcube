@@ -42,6 +42,11 @@ def test_readme_translations_link_each_other() -> None:
     assert "[English](README.md)" in german
 
 
+def test_api_and_engineering_docs_exist_in_both_languages() -> None:
+    for path in ("docs/API.md", "docs/de/API.md", "docs/ENGINEERING.md", "docs/de/ENGINEERING.md"):
+        assert (ROOT / path).is_file(), path
+
+
 def test_engineering_and_runbook_docs_exist_in_both_languages() -> None:
     for path in ("docs/ENGINEERING.md", "docs/de/ENGINEERING.md",
                  "docs/IDENTITY.md", "docs/de/IDENTITY.md",

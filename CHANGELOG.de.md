@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.16] - 2026-12-19
+
+### Behoben
+
+- **Gerätenamen bleiben bei fehlenden M-Metadaten erhalten.** Vollständige M-Namen werden serialgebunden zwischengespeichert und beim C/L-Fallback wiederhergestellt. In Home Assistant ausdrücklich gewählte Namen bleiben maßgeblich. Das Live-System zeigt dadurch nicht mehr RF-Adressen als Ersatznamen, wenn ein vollständiger oder zwischengespeicherter Name vorliegt.
+
+### Tests
+
+- Serialgebundenen Namens-Cache, C-Fallback-Namen und HA-Speicherregressionen ergänzt.
+- Reine Logik: 259 bestanden, 2 xfailed; Live-Home-Assistant-Matrix: 168 bestanden; Ruff und Mypy bestanden.
+
 ## [1.9.15] - 2026-12-19
 
 ### Behoben
