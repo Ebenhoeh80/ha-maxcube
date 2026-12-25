@@ -5,6 +5,12 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    ignore:
+      # pytest-homeassistant==2026.12.3 patches habluetooth.util.recover_adapter;
+      # habluetooth 10.x removes it and breaks the ha-tests fixture setup.
+      # Revisit when the Home Assistant test stack moves to habluetooth 10.x.
+      - dependency-name: "habluetooth"
+        versions: [">= 10.0.0"]
 
   - package-ecosystem: "github-actions"
     directory: "/"

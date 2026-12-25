@@ -3,6 +3,7 @@ pytest-asyncio==1.5.0
 pytest-cov==7.1.0
 pytest-homeassistant==2026.12.3
 homeassistant==2026.12.3
+# Pinned: pytest-homeassistant==2026.12.3 patches habluetooth.util.recover_adapter, removed in 10.x.
 habluetooth==9.0.0
 maxcube-api>=0.4.3
 respx==0.23.1
