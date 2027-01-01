@@ -276,6 +276,26 @@ def _readable_m_payload(payload: str) -> bool:
     return data is not None and bool(data)
 
 
+def _m_layout_end(data: bytes) -> int | None:
+    """Return the position after a structurally complete M room/device layout."""
+    if len(data) < _M_HEADER_LENGTH + 1:
+        return None
+    room_count = data[2]
+    if room_count < 1:
+        return None
+    pos = _room_entries_end(data, _M_HEADER_LENGTH, room_count)
+    if pos is None or pos >= len(data):
+        return None
+    device_count = data[pos]
+    pos += 1
+    if device_count < 1:
+        return None
+    pos, has_supported = _device_entries_end(data, pos, device_count)
+    if pos is None or not has_supported:
+        return None
+    return pos
+
+
 def _semantic_m_payload(payload: str) -> bool:
     """Return True only for a structurally complete M layout with rooms and devices.
 
@@ -285,26 +305,14 @@ def _semantic_m_payload(payload: str) -> bool:
     entries; a partial or truncated payload is not trusted.
     """
     data = _decode_m_payload(payload)
-    valid = False
-
-    if data is not None and len(data) >= _M_HEADER_LENGTH + 1:
-        room_count = data[2]
-        if room_count >= 1:
-            pos = _room_entries_end(data, _M_HEADER_LENGTH, room_count)
-            if pos is not None and pos < len(data):
-                device_count = data[pos]
-                pos += 1
-                if device_count >= 1:
-                    pos, has_supported = _device_entries_end(data, pos, device_count)
-                    if pos is not None and has_supported:
-                        if data[0] == _M_MAGIC_BYTE and data[1] == _M_VERSION_2:
-                            valid = pos == len(data) or (
-                                pos + 1 == len(data) and data[pos] in _M_DAYLIGHT_VALUES
-                            )
-                        else:
-                            valid = pos == len(data)
-
-    return valid
+    if data is None:
+        return False
+    pos = _m_layout_end(data)
+    if pos is None:
+        return False
+    if data[0] == _M_MAGIC_BYTE and data[1] == _M_VERSION_2:
+        return pos == len(data) or (pos + 1 == len(data) and data[pos] in _M_DAYLIGHT_VALUES)
+    return pos == len(data)
 
 
 class MaxCubeWithStatus(MaxCube):
