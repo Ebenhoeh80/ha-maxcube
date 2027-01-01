@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Documentation
 
 - Added security and privacy guidance to all README languages, recorded the release-gate status for 1.9.14–1.9.16 in the engineering docs, and corrected the issue #78 status to closed on 2026-12-22.
+- Added an API contract status and a professional English/German Lessons-Learned document covering public services, entities, protocol boundaries and repeated failure patterns.
 
 ## [1.9.16] - 2026-12-19
 

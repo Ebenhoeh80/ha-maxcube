@@ -2,11 +2,21 @@
 
 **Status:** Technische Referenz — implementierungsabgeleitet
 
-**Version:** 1.9.16
+**Version:** 1.9.16 (Dokumentationsprüfung 2027-01-01)
+
+**API-Status:** Öffentliche Home-Assistant-Services und Entities sind unterstützte Verträge; interne Coordinator-/Cube-Methoden sind Implementierungsdetails und können sich ändern.
 
 **Sprache:** Deutsch; englisches Gegenstück: [API.md](../API.md)
 
 Dieses Dokument beschreibt die öffentliche Home-Assistant-Schnittstelle der Integration `maxcube_local`. Es beschreibt keine undokumentierten Firmwarebefehle oder privaten Speicherwerte.
+
+## Vertragsstatus
+
+- Stabil: Config-Entry-Setup, Entity-Plattformen, Reconnect sowie Schedule-Lese-/Schreib-/Copy-Services und die hier aufgeführten Diagnostics-Kategorien.
+- Freigabe erforderlich: Reboot sowie Schedule-Writes, die Radiotelegramme senden.
+- Keine Garantie: Live-Radio-Quittung, 8–13-Schaltpunkt-Unterstützung und Hardwareannahme von Raumänderungen.
+- Intern: Coordinator-Methoden, Cache-Feldnamen und Cube-Transport-Helfer können sich ohne öffentlichen API-Versprechen ändern.
+- Sicherheit: Das MAX!-Wire-Protokoll ist unauthentifiziert; nur in einem vertrauenswürdigen LAN/VLAN betreiben.
 
 ## Home-Assistant-Entities
 
@@ -31,6 +41,16 @@ Verbindet den gewählten Config Entry neu und liest den Cube-Zustand erneut. Der
 Optionales Feld:
 
 - `entry_id`: Config Entry für den Reconnect. Kann entfallen, wenn nur ein Eintrag verwendet wird.
+
+## Reboot-Service
+
+`maxcube_local.reboot`
+
+Startet den gewählten Cube über einen serialvalidierten Wartungsbefehl neu. Erforderliches Feld:
+
+- `entry_id`: Config Entry des Cube.
+
+Dies ist eine Schreibaktion mit kurzer Ausfallzeit. Kein Werksreset, kein Pairing und keine Geräte-/Metadatenlöschung. Dieselbe Implementierung steht über die Reboot-Button-Entity bereit.
 
 ## Wochenprogramm-Services
 
@@ -60,6 +80,19 @@ Felder:
 - `source`: Quelle als Climate-Entity;
 - `targets`: Ziel-Climate-Entities;
 - `days`: optionaler Wochentagsumfang.
+
+## Wochenprogrammkarte
+
+Die optionale Lovelace-Karte `custom:maxcube-schedule-card` wird als Frontend-Ressource registriert. Sie bietet Quelle/Ziel, Wochentagsauswahl, Copy und lokale Programmbearbeitung. Sie ruft `maxcube_local.set_schedule` auf und implementiert kein separates Cube-Protokoll.
+
+Kartenfelder:
+
+- `entity`: optional eine einzelne Climate-Entity;
+- `entities`: optional eine Entity-Liste;
+- `title`: optionaler Kartentitel;
+- `size`: `small`, `medium` oder `large`.
+
+Kartenschreibaktionen unterliegen denselben Regeln für Validierung, Dry-Run, Duty-Cycle und Readback.
 
 ## Climate-Zustandsvertrag
 
