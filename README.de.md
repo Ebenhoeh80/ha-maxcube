@@ -300,6 +300,14 @@ Assistant; am Cube selbst ändert sich nichts. Danach bei Bedarf die Integration
 - Home Assistant speichert das Programm eines Thermostats nicht, es wird vom Cube gelesen.
 - Ein neu gekoppeltes Gerät erscheint bei der nächsten Abfrage. Ein aus dem Cube entferntes Gerät verschwindet nach drei aufeinanderfolgenden vollständigen `M:`-Gerätelisten mit identischem Gerätebestand aus Home Assistant; solange die Liste unverlässig ist, bleibt es stehen und kann manuell gelöscht werden.
 
+## Dokumentation
+
+- [Dokumentationsindex](docs/README.md)
+- [API und Services](docs/de/API.md)
+- [Engineering](docs/de/ENGINEERING.md)
+- [Lessons Learned](docs/de/LESSONS_LEARNED.md)
+- [Runbook](docs/de/RUNBOOK.md)
+
 ---
 
 ## 🙏 Credits

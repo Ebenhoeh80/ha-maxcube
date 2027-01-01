@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Dokumentation
 
 - Sicherheits- und Datenschutzhinweise in allen README-Sprachen ergänzt, den Release-Gate-Status für 1.9.14–1.9.16 in der Engineering-Doku festgehalten und den Status von Issue #78 auf geschlossen am 2026-12-22 korrigiert.
+- API-Vertragsstatus und professionelles englisches/deutsches Lessons-Learned-Dokument für öffentliche Services, Entities, Protocol-Grenzen und wiederkehrende Fehlerbilder ergänzt.
 
 ## [1.9.16] - 2026-12-19
 

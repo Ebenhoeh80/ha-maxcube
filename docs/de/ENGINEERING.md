@@ -4,7 +4,7 @@
 
 Diese Seite beschreibt, wie die Integration funktioniert, wohin ihre Zeit fließt, was schiefgehen
 kann und wie sie sich erholt, was automatisch geprüft wird und welche Optionen verworfen wurden
-und warum. Zahlen sind gemessen, mit Datum und Methode angegeben. Letzte Aktualisierung: 2026-12-20 (Release-Gate-Status für 1.9.14–1.9.16 in Abschnitt 21; zuvor: Abschnitte 17–20, Raumcode-Prüfung in Abschnitt 12, Live-Prüfung v1.8.5 und Schutzmaßnahmen gegen veraltete Cache-Werte).
+und warum. Zahlen sind gemessen, mit Datum und Methode angegeben. Letzte Aktualisierung: 2027-01-01 (API-/Lessons-Learned-Dokumentationsdurchlauf; vorheriger Release-Gate-Status für 1.9.14–1.9.16 in Abschnitt 21).
 
 ## 1. Architektur und Datenfluss
 

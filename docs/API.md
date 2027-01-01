@@ -2,11 +2,21 @@
 
 **Status:** Technical reference — implementation-derived
 
-**Version:** 1.9.16
+**Version:** 1.9.16 (2027-01-01 documentation review)
+
+**API status:** Public Home Assistant-facing services and entities are supported contracts; internal coordinator/cube methods are implementation details and may change.
 
 **Language:** English; German counterpart: [API.de.md](de/API.md)
 
 This document describes the public Home Assistant-facing API of `maxcube_local`. It does not describe undocumented Cube firmware commands or private storage values.
+
+## Contract status
+
+- Stable: config-entry setup, entity platforms, reconnect, get/set/copy schedule and diagnostics field categories listed here.
+- Confirmation required: reboot and all schedule writes that send radio telegrams.
+- No guarantee: live radio acknowledgement, 8–13 switch-point support and hardware acceptance of room changes.
+- Internal: coordinator methods, cache field names and Cube transport helpers may change without a public API promise.
+- Security: the MAX! wire protocol is unauthenticated; run it only on a trusted LAN/VLAN.
 
 ## Home Assistant entities
 
@@ -31,6 +41,16 @@ Reconnects the selected config entry and reads the Cube state again. It is read-
 Optional field:
 
 - `entry_id`: config entry to reconnect. It may be omitted when a single entry is in use.
+
+## Reboot service
+
+`maxcube_local.reboot`
+
+Reboots the selected Cube through a serial-validated maintenance command. Required field:
+
+- `entry_id`: config entry for the Cube.
+
+This is a write operation with brief Cube downtime. It is not a factory reset and is not pairing or device deletion. The same implementation is available through the Reboot button entity.
 
 ## Schedule services
 
@@ -60,6 +80,19 @@ Fields:
 - `source`: source climate entity;
 - `targets`: target climate entities;
 - `days`: optional subset of weekdays.
+
+## Schedule card
+
+The optional Lovelace card `custom:maxcube-schedule-card` is registered as a frontend resource. It exposes a single source/target radiator selection, day selection, copy and local schedule editing. It calls `maxcube_local.set_schedule` and does not implement a separate Cube protocol.
+
+Card fields:
+
+- `entity`: optional single climate entity;
+- `entities`: optional entity list;
+- `title`: optional card title;
+- `size`: `small`, `medium` or `large`.
+
+Card writes remain subject to schedule validation, dry-run, duty-cycle and read-back rules.
 
 ## Climate state contract
 

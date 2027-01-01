@@ -2,7 +2,7 @@
 
 This page records how the integration works, where its time goes, what can fail and how it
 recovers, what is checked automatically, and which options were rejected and why. Numbers are
-measured, with date and method. Last updated: 2026-12-20 (release-gate status for 1.9.14–1.9.16 in section 21; earlier updates: sections 17–20, room-code check in section 12, v1.8.5 live verification and stale-cache write guards).
+measured, with date and method. Last updated: 2027-01-01 (API/Lessons-Learned documentation pass; previous release-gate status for 1.9.14–1.9.16 in section 21).
 
 ## 1. Architecture and data flow
 

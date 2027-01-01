@@ -11,6 +11,7 @@ This index is the entry point for architecture, protocol, operations and integra
 | [Identity](IDENTITY.md) | Cube identity, discovery and address changes |
 | [Engineering](ENGINEERING.md) | Architecture and implementation boundaries |
 | [API and services](API.md) | Home Assistant entities, services, snapshots and cache contract |
+| [Lessons Learned](LESSONS_LEARNED.md) | Engineering failures, proven mitigations and open decisions |
 
 ## German counterparts
 
@@ -19,6 +20,7 @@ This index is the entry point for architecture, protocol, operations and integra
 - [Identity](de/IDENTITY.md)
 - [Engineering](de/ENGINEERING.md)
 - [API and services](de/API.md)
+- [Lessons Learned](de/LESSONS_LEARNED.md)
 
 ## Project files
 

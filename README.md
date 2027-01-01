@@ -302,6 +302,10 @@ Home Assistant; nothing is changed on the Cube itself. Then remove the integrati
 - [Security policy](SECURITY.md)
 - [Support](SUPPORT.md)
 - [Changelog](CHANGELOG.md)
+- [Lessons Learned](docs/LESSONS_LEARNED.md)
+- [API and services](docs/API.md)
+- [Engineering notes](docs/ENGINEERING.md)
+- [Runbook](docs/RUNBOOK.md)
 
 ---
 
