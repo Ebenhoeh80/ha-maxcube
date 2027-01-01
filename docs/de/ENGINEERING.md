@@ -493,6 +493,14 @@ Offene Punkte:
 - **Verifikation:** 259 Pure-Tests bestanden, 2 xfailed; 168 echte Home-Assistant-Integrationstests bestanden;
   Ruff bestanden; ein Live-HAOS-Reconnect nach Core-Neustart behielt 9 MAX!-Climate-Entities verfügbar.
 
+## 22. Live-M/C/L-Fix 1.9.17 (2027-01-01)
+
+- **Ursache:** Der M-Semantikprüfer verlangte `pos == len(data)`. Reale V2-Payloads hängen nach vollständigen Raum-/Geräteeinträgen ein Daylight-Saving-Byte an. Der Prüfer markierte deshalb vollständige Live-M-Layouts fälschlich fehlend und erzeugte nur C/L-Fallback-Geräte.
+- **Fix:** Für V2 genau ein abschließendes Daylight-Saving-Byte akzeptieren; mehrere Tail-Bytes und V1-Abweichungen strikt ablehnen.
+- **Regression:** Synthetic-V2-/Parser-Test für Tail und Extra-Tail; vollständige M-/C/L-Suite grün.
+- **Live-Beleg:** Eine Live-`MaxCubeWithStatus`-Verbindung meldete `m_message_missing=False`, 536 Base64-M-Zeichen, 6 Räume und 9 Geräte.
+- **Nutzerwirkung:** Der Gerätelisten-Reparaturhinweis kann nach einer gültigen M/C/L-Abfrage verschwinden.
+
 ## 21. Release-Gate-Status 1.9.14–1.9.16 (geprüft 2026-12-20)
 
 - **Veröffentlichter Stand (rein lesender GitHub-Readback 2026-12-20):** `main` und Release-Tag sind `v1.9.16` (19.12.); das Manifest nennt `1.9.16`. Das Changelog dokumentiert die Testevidenz für 1.9.14, 1.9.15 und 1.9.16 (zuletzt: 259 Pure-Tests bestanden, 2 xfailed; 168 Home-Assistant-Integrationstests bestanden; Ruff und Mypy grün).

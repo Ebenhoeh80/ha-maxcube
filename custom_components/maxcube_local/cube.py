@@ -183,6 +183,9 @@ def parse_h_status(message: str) -> tuple[int | None, int | None]:
 # The library reads only the third field of the M argument (``index,count,data``).
 _M_ARGUMENT_PREFIX = "0,1,"
 _M_FIELD_INDEX = 2  # the Base64 data is the third field
+_M_MAGIC_BYTE = 86
+_M_VERSION_2 = 2
+_M_DAYLIGHT_VALUES = frozenset((0, 1))
 _M_HEADER_LENGTH = 3
 _M_ROOM_HEAD_LENGTH = 2
 _M_RF_ADDRESS_LENGTH = 3
@@ -282,26 +285,26 @@ def _semantic_m_payload(payload: str) -> bool:
     entries; a partial or truncated payload is not trusted.
     """
     data = _decode_m_payload(payload)
-    if data is None:
-        return False
+    valid = False
 
-    if len(data) < _M_HEADER_LENGTH + 1:
-        return False
-    room_count = data[2]
-    if room_count < 1:
-        return False
+    if data is not None and len(data) >= _M_HEADER_LENGTH + 1:
+        room_count = data[2]
+        if room_count >= 1:
+            pos = _room_entries_end(data, _M_HEADER_LENGTH, room_count)
+            if pos is not None and pos < len(data):
+                device_count = data[pos]
+                pos += 1
+                if device_count >= 1:
+                    pos, has_supported = _device_entries_end(data, pos, device_count)
+                    if pos is not None and has_supported:
+                        if data[0] == _M_MAGIC_BYTE and data[1] == _M_VERSION_2:
+                            valid = pos == len(data) or (
+                                pos + 1 == len(data) and data[pos] in _M_DAYLIGHT_VALUES
+                            )
+                        else:
+                            valid = pos == len(data)
 
-    pos = _room_entries_end(data, _M_HEADER_LENGTH, room_count)
-    if pos is None or pos >= len(data):
-        return False
-
-    device_count = data[pos]
-    pos += 1
-    if device_count < 1:
-        return False
-
-    pos, has_supported = _device_entries_end(data, pos, device_count)
-    return pos == len(data) and has_supported if pos is not None else False
+    return valid
 
 
 class MaxCubeWithStatus(MaxCube):

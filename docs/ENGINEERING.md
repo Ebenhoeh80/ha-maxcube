@@ -456,6 +456,14 @@ Open points:
 - **Verification:** 259 pure tests passed with 2 xfailed, 168 real-Home-Assistant integration tests passed,
   Ruff passed, and a live HAOS reconnect after Core restart kept 9 MAX! climate entities available.
 
+## 22. Live M/C/L fix 1.9.17 (2027-01-01)
+
+- **Root cause:** The M semantic validator required `pos == len(data)`. Real V2 payloads append one daylight-saving byte after the complete room/device entries. The validator therefore marked complete live M layouts missing and created only C/L fallback entities.
+- **Fix:** Accept exactly one trailing daylight-saving byte for V2 payloads; reject extra trailing bytes and maintain exact validation for V1 layouts.
+- **Regression:** Synthetic V2 payload and parser tests cover the trailing byte and extra-tail rejection. The complete M suite passed.
+- **Live proof:** A live `MaxCubeWithStatus` connection returned `m_message_missing=False`, 536 Base64 M characters, 6 rooms and 9 devices.
+- **User effect:** The missing-device-list repair hint clears after a valid M/C/L poll instead of remaining after a complete live M response.
+
 ## 21. Release-gate status 1.9.14–1.9.16 (reviewed 2026-12-20)
 
 - **Published state (read-only GitHub readback 2026-12-20):** `main` and the release tag are `v1.9.16` (19.12.); the manifest declares `1.9.16`. The changelog documents the test evidence for 1.9.14, 1.9.15 and 1.9.16 (latest: 259 pure tests passed with 2 xfailed, 168 Home Assistant integration tests passed, Ruff and Mypy green).

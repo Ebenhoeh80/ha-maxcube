@@ -2,7 +2,7 @@
 
 **Status:** Technical reference — implementation-derived
 
-**Version:** 1.9.16 (2027-01-01 documentation review)
+**Version:** 1.9.17 (2027-01-01 live metadata fix)
 
 **API status:** Public Home Assistant-facing services and entities are supported contracts; internal coordinator/cube methods are implementation details and may change.
 
