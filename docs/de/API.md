@@ -2,7 +2,7 @@
 
 **Status:** Technische Referenz — implementierungsabgeleitet
 
-**Version:** 1.9.16 (Dokumentationsprüfung 2027-01-01)
+**Version:** 1.9.17 (Live-Metadaten-Fix 2027-01-01)
 
 **API-Status:** Öffentliche Home-Assistant-Services und Entities sind unterstützte Verträge; interne Coordinator-/Cube-Methoden sind Implementierungsdetails und können sich ändern.
 

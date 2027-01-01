@@ -7,6 +7,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.17] - 2027-01-01
+
+### Behoben
+
+- **Vollständige V2-M-Layouts mit Daylight-Saving-Byte werden jetzt akzeptiert.** Der M-Semantikprüfer verwirft die reale Cube-Payload-Struktur mit einem abschließenden Daylight-Saving-Byte nicht mehr; `m_message_missing` wird gelöscht, gespeicherte Namen/Layout werden wieder aufgebaut und der Reparaturhinweis kann nach einer gültigen Abfrage verschwinden.
+
+### Tests und Verifikation
+
+- V2-M-Regression mit einem abschließenden Daylight-Saving-Byte und Live-Layout-Rebuild ergänzt; zusätzliche Tail-Bytes bleiben ungültig.
+- Vollständiges Home-Assistant-Gate: 260 Pure-Tests bestanden, 2 xfailed, 95,30 % Gesamt-Coverage, Ruff/Mypy grün.
+- Live-Readback mit der korrigierten Implementierung: 6 Räume, 9 Geräte und `m_message_missing=False`.
+
 ## [Unreleased]
 
 ### Tests

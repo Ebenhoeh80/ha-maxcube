@@ -116,6 +116,30 @@ def test_a_valid_m_replaces_the_remembered_one() -> None:
     assert linked.last_m_message == m_argument(renamed, ROOMS).split(",")[2]
 
 
+def test_a_v2_m_payload_with_daylight_byte_rebuilds_the_live_layout() -> None:
+    v2 = bytearray([86, 2, 1, 1, 1])
+    v2 += b"R"
+    v2 += bytes.fromhex("0A1B01")
+    v2.append(1)
+    v2.append(1)
+    v2 += bytes.fromhex("0A1B01")
+    v2 += b"ZZZ0000010"
+    v2.append(1)
+    v2 += b"D"
+    v2.append(1)
+    v2.append(1)  # V2 daylight-saving byte
+
+    payload = base64.b64encode(bytes(v2)).decode("ascii")
+    cube = bare_cube()
+    cube.parse_m_message(f"00,01,{payload}")
+
+    assert cube.m_message_missing is False
+    assert cube.last_m_message == payload
+    assert len(cube.rooms) == 1
+    assert cube.rooms[0].name == "R"
+    assert names(cube) == {"0A1B01": "D"}
+
+
 def test_an_unreadable_m_with_memory_uses_the_memory() -> None:
     cube = bare_cube()
     cube.parse_m_message(m_argument(DEVICES, ROOMS))

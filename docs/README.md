@@ -12,6 +12,7 @@ This index is the entry point for architecture, protocol, operations and integra
 | [Engineering](ENGINEERING.md) | Architecture and implementation boundaries |
 | [API and services](API.md) | Home Assistant entities, services, snapshots and cache contract |
 | [Lessons Learned](LESSONS_LEARNED.md) | Engineering failures, proven mitigations and open decisions |
+| [Release Gate 1.9.17](RELEASE_GATE_1.9.17.md) | Four-perspective release recommendation and live M/C/L evidence |
 
 ## German counterparts
 
@@ -21,6 +22,7 @@ This index is the entry point for architecture, protocol, operations and integra
 - [Engineering](de/ENGINEERING.md)
 - [API and services](de/API.md)
 - [Lessons Learned](de/LESSONS_LEARNED.md)
+- [Release-Gate 1.9.17](de/RELEASE_GATE_1.9.17.md)
 
 ## Project files
 

@@ -51,6 +51,30 @@ def test_a_fragmented_m_message_is_not_mistaken_for_a_complete_cache() -> None:
     payload = base64.b64encode(bytes(data)).decode("ascii")
 
     assert cube.is_complete_m_message(f"00,01,{payload}") is True
+
+    # V2 appends a single daylight-saving byte after the complete room/device lists.
+    # app-maxcube/Java accept this trailing property; the semantic validator must do so too.
+    v2_data = bytearray([86, 2, 1, 1, 1])
+    v2_data += b"R"
+    v2_data += bytes.fromhex("0A1B01")
+    v2_data.append(1)
+    v2_data.append(1)
+    v2_data += bytes.fromhex("0A1B01")
+    v2_data += b"ZZZ0000010"
+    v2_data.append(1)
+    v2_data += b"D"
+    v2_data.append(1)
+
+    data_with_daylight = bytes(v2_data) + b"\x01"
+    payload_with_daylight = base64.b64encode(data_with_daylight).decode("ascii")
+    assert cube.is_complete_m_message(f"00,01,{payload_with_daylight}") is True
+
+    payload_with_extra_trailing = base64.b64encode(bytes(v2_data) + b"\x01\x02").decode("ascii")
+    assert cube.is_complete_m_message(f"00,01,{payload_with_extra_trailing}") is False
+
+    payload_with_invalid_daylight = base64.b64encode(bytes(v2_data) + b"\xff").decode("ascii")
+    assert cube.is_complete_m_message(f"00,01,{payload_with_invalid_daylight}") is False
+
     assert cube.is_complete_m_message("00,01,AAAA") is False
     assert cube.is_complete_m_message("00,01," + payload + ",extra") is False
     assert cube.is_complete_m_message("broken") is False

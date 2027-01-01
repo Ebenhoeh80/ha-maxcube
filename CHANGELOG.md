@@ -9,6 +9,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.17] - 2027-01-01
+
+### Fixed
+
+- **Complete V2 M layouts with a daylight-saving byte are now accepted.** The M semantic validator no longer rejects the real Cube payload shape that ends with one trailing daylight-saving byte; `m_message_missing` clears, remembered names/layout can rebuild, and the missing-device-list repair hint can clear after a valid poll.
+
+### Tests and verification
+
+- Added a V2 M regression for one trailing daylight-saving byte and live-layout rebuild coverage; extra trailing bytes remain invalid.
+- Full Home Assistant gate: 260 pure tests passed, 2 xfailed, 95.30% combined coverage, Ruff/Mypy green.
+- Live readback with the fixed implementation returned 6 rooms, 9 devices and `m_message_missing=False`.
+
 ## [Unreleased]
 
 ### Tests

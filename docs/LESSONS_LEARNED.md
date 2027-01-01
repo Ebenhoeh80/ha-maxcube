@@ -173,6 +173,16 @@ This document captures engineering lessons that prevent false device state, unsa
 
 **Evidence:** manifest and quality-scale files plus CI/HACS/Hassfest evidence.
 
+## 18. V2 M payloads may have a final daylight-saving byte (2027-01-01)
+
+**Lesson:** A payload can be structurally complete and still differ from `len(data)` by exactly one V2 daylight-saving byte.
+
+**Fix:** Accept `pos == len(data)` or `pos + 1 == len(data)` only for V2 magic/version and only one supported terminal property. Reject two or more trailing bytes.
+
+**Regression:** Parser and rebuild tests pass; live proof returned 6 rooms/9 devices and cleared `m_message_missing`.
+
+**Evidence:** `LIVE VERIFIED` against the real Cube on 2027-01-01; no hardware write was used.
+
 ## Open decisions
 
 - True async Cube dependency and strict typing Platinum compliance.

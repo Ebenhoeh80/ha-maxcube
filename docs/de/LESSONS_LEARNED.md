@@ -79,6 +79,16 @@ Issue-/PR-Close und Merge sind erst vollständig, wenn Remote, Branch, Commit, P
 
 Gold impliziert nicht Platinum. `async-dependency` und `strict-typing` bleiben offen. Releasegate benötigt Integration, Live/HAOS, Security/API und Gesamtrisiko. **Manifest- und CI-belegt**.
 
+## 18. V2-M-Payload kann ein abschließendes Daylight-Saving-Byte haben (2027-01-01)
+
+**Lektion:** Ein Payload kann strukturell vollständig sein und sich dennoch um genau ein V2-Daylight-Saving-Byte von `len(data)` unterscheiden.
+
+**Fix:** `pos == len(data)` oder `pos + 1 == len(data)` nur bei V2-Magic/Version und genau einem terminalen Feld akzeptieren. Zwei oder mehr Tail-Bytes bleiben ungültig.
+
+**Regression:** Parser- und Rebuild-Tests bestanden; Live-Beleg ergab 6 Räume/9 Geräte und löste `m_message_missing`.
+
+**Evidenz:** `LIVE VERIFIZIERT` am realen Cube 2027-01-01; kein Hardware-Write.
+
 ## Offene Entscheidungen
 
 - echter async Cube-Dependency-/Strict-Typing-Pfad;
