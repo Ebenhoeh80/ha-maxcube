@@ -58,7 +58,9 @@ def _client(
 ) -> tuple[AsyncCubeClient, FakeWriter]:
     reader, writer = FakeReader(data), FakeWriter(drain_error=drain_error)
 
-    async def connector(_host: str, _port: int) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+    async def connector(
+        _host: str, _port: int
+    ) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
         return cast(asyncio.StreamReader, reader), cast(asyncio.StreamWriter, writer)
 
     client = AsyncCubeClient("127.0.0.1", connector=connector)
@@ -152,7 +154,9 @@ def test_a_slow_reply_becomes_a_typed_timeout_error() -> None:
 
     reader, writer = NeverReader(), FakeWriter()
 
-    async def connector(_host: str, _port: int) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+    async def connector(
+        _host: str, _port: int
+    ) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
         return cast(asyncio.StreamReader, reader), cast(asyncio.StreamWriter, writer)
 
     client = AsyncCubeClient("127.0.0.1", timeout=0.01, connector=connector)
@@ -171,7 +175,9 @@ def test_a_broken_teardown_does_not_hide_the_close() -> None:
 def test_the_context_manager_connects_and_tears_down() -> None:
     reader, writer = FakeReader(), FakeWriter()
 
-    async def connector(_host: str, _port: int) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+    async def connector(
+        _host: str, _port: int
+    ) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
         return cast(asyncio.StreamReader, reader), cast(asyncio.StreamWriter, writer)
 
     async def exercise() -> None:

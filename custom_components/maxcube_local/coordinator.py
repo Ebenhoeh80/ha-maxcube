@@ -432,7 +432,10 @@ class MaxCubeCoordinator(DataUpdateCoordinator[CubeSnapshot]):
             if self._saved_m_device_names.get(serial) != name:
                 self._saved_m_device_names[serial] = name
                 changed = True
-            if serial not in self._device_names_by_user and self._saved_device_names.get(serial) != name:
+            if (
+                serial not in self._device_names_by_user
+                and self._saved_device_names.get(serial) != name
+            ):
                 self._saved_device_names[serial] = name
                 changed = True
         return changed

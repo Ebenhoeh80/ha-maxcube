@@ -351,7 +351,9 @@ def test_a_setpoint_command_addresses_the_device_and_keeps_manual_mode(cube: Fak
     assert cube.radio_messages[-1][-2:] == "6B"
 
 
-@pytest.mark.parametrize(("temperature", "value"), [(5.0, "4A"), (17.0, "62"), (21.5, "6B"), (30.0, "7C")])
+@pytest.mark.parametrize(
+    ("temperature", "value"), [(5.0, "4A"), (17.0, "62"), (21.5, "6B"), (30.0, "7C")]
+)
 def test_the_manual_mode_bit_is_64_plus_twice_the_temperature(
     cube: FakeCube, temperature: float, value: str
 ) -> None:

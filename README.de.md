@@ -286,6 +286,13 @@ Die Ursache des gemeldeten Falls aus Diskussion #53 ist damit **weiter unbelegt*
 **Einstellungen → Geräte & Dienste → eQ-3 MAX! Cube → ⋮ → Löschen.** Der Cube und seine Geräte verschwinden aus Home
 Assistant; am Cube selbst ändert sich nichts. Danach bei Bedarf die Integration in HACS entfernen.
 
+## Sicherheit und Datenschutz
+
+- Das MAX!-Protokoll hat keine Authentisierung; betreibe den Cube nur in einem vertrauenswürdigen Heimnetz oder VLAN und beschränke den Zugriff auf seine TCP-/UDP-Ports.
+- Diese Integration benötigt keine Cloud-Anmeldung oder Zugangsdaten und kommuniziert ausschließlich über die lokale Cube-Verbindung.
+- Diagnostics schwärzen Kennungen und Netzwerkadressen; prüfe die Ausgabe vor der Weitergabe.
+- Melde Sicherheitslücken privat über [GitHub Security Advisories](https://github.com/Ebenhoeh80/ha-maxcube/security/advisories/new), nicht in einem öffentlichen Issue.
+
 ## ⚠️ Bekannte Einschränkungen
 
 - Der Cube erlaubt nur einen Client gleichzeitig.

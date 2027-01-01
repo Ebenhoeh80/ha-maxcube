@@ -20,7 +20,13 @@ def test_titles_made_by_the_integration_are_recognised(title: str) -> None:
 
 @pytest.mark.parametrize(
     "title",
-    ["Heizung Erdgeschoss", "MAX! Cube Keller", "MAX! Cube (x) extra", "my MAX! Cube (192.168.10.60)", ""],
+    [
+        "Heizung Erdgeschoss",
+        "MAX! Cube Keller",
+        "MAX! Cube (x) extra",
+        "my MAX! Cube (192.168.10.60)",
+        "",
+    ],
 )
 def test_titles_chosen_by_the_user_are_left_alone(title: str) -> None:
     assert not identity.is_generated_title(title)

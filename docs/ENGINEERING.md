@@ -2,7 +2,7 @@
 
 This page records how the integration works, where its time goes, what can fail and how it
 recovers, what is checked automatically, and which options were rejected and why. Numbers are
-measured, with date and method. Last updated: 2026-12-04 (room-code check in section 12; earlier: the v1.8.5 live verification and the stale-cache write guards).
+measured, with date and method. Last updated: 2026-12-20 (release-gate status for 1.9.14–1.9.16 in section 21; earlier updates: sections 17–20, room-code check in section 12, v1.8.5 live verification and stale-cache write guards).
 
 ## 1. Architecture and data flow
 
@@ -455,3 +455,13 @@ Open points:
 - **Cache:** A semantically invalid persisted M payload is not kept as remembered metadata; the coordinator clears it and lets a later complete M payload replace it.
 - **Verification:** 259 pure tests passed with 2 xfailed, 168 real-Home-Assistant integration tests passed,
   Ruff passed, and a live HAOS reconnect after Core restart kept 9 MAX! climate entities available.
+
+## 21. Release-gate status 1.9.14–1.9.16 (reviewed 2026-12-20)
+
+- **Published state (read-only GitHub readback 2026-12-20):** `main` and the release tag are `v1.9.16` (19.12.); the manifest declares `1.9.16`. The changelog documents the test evidence for 1.9.14, 1.9.15 and 1.9.16 (latest: 259 pure tests passed with 2 xfailed, 168 Home Assistant integration tests passed, Ruff and Mypy green).
+- **Live/HAOS evidence:** the dated HACS/entry readback of 18.12. applies to `v1.9.13`. No fresh dated readback for `v1.9.14`, `v1.9.15` or `v1.9.16` is available here. Status: `unverified` for those three versions — not green, not a regression claim.
+- **Gremium:** a four-perspective entry exists for 1.9.13 and the 1.9.14 draft. No entry was found for 1.9.15 or 1.9.16. Missing review is not approval.
+- **Integration technology:** `quality_scale: gold`; Platinum rules (`async-dependency`, `strict-typing`) remain documented as open. No runtime change is made by this section.
+- **Security/API:** no credentials or cloud account; diagnostics redact identifiers and hash telegrams. `.gitignore` was extended on 2026-12-20 with secret patterns (`.env`, `*.pem`, `*.key`, `secrets.*`) as a preventive measure; nothing was removed or rotated. The MAX! protocol itself remains unauthenticated.
+- **Release recommendation:** hold any new tag/release until a dated live readback and a four-perspective gremium entry exist for the candidate. Existing published releases are not questioned; no rollback need is evidenced.
+- **Hardware item:** issue #78 (missing complete `M:` structure) was closed on 2026-12-22 (GitHub readback 2027-01-01). C/L fallback and the serial-name cache remain conservative; they do not recreate lost pairing data. A new public comment requires explicit approval.

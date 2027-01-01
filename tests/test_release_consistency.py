@@ -48,9 +48,14 @@ def test_api_and_engineering_docs_exist_in_both_languages() -> None:
 
 
 def test_engineering_and_runbook_docs_exist_in_both_languages() -> None:
-    for path in ("docs/ENGINEERING.md", "docs/de/ENGINEERING.md",
-                 "docs/IDENTITY.md", "docs/de/IDENTITY.md",
-                 "docs/RUNBOOK.md", "docs/de/RUNBOOK.md"):
+    for path in (
+        "docs/ENGINEERING.md",
+        "docs/de/ENGINEERING.md",
+        "docs/IDENTITY.md",
+        "docs/de/IDENTITY.md",
+        "docs/RUNBOOK.md",
+        "docs/de/RUNBOOK.md",
+    ):
         assert (ROOT / path).is_file(), path
 
 

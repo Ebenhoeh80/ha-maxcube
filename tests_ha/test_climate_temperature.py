@@ -112,13 +112,19 @@ async def test_an_unchanged_mode_does_not_use_radio(
     await _setup(hass, config_entry)
     entity_id = _entity_id(hass)
     await hass.services.async_call(
-        "climate", "set_preset_mode", {"entity_id": entity_id, "preset_mode": "boost"}, blocking=True
+        "climate",
+        "set_preset_mode",
+        {"entity_id": entity_id, "preset_mode": "boost"},
+        blocking=True,
     )
     await hass.async_block_till_done()
     commands = len(cube.temperature_modes)
 
     await hass.services.async_call(
-        "climate", "set_preset_mode", {"entity_id": entity_id, "preset_mode": "boost"}, blocking=True
+        "climate",
+        "set_preset_mode",
+        {"entity_id": entity_id, "preset_mode": "boost"},
+        blocking=True,
     )
     await hass.async_block_till_done()
 
@@ -260,7 +266,10 @@ async def test_a_busy_cube_refuses_a_temperature_change(
         pytest.raises(ServiceValidationError) as raised,
     ):
         await hass.services.async_call(
-            "climate", "set_temperature", {"entity_id": entity_id, "temperature": 22.0}, blocking=True
+            "climate",
+            "set_temperature",
+            {"entity_id": entity_id, "temperature": 22.0},
+            blocking=True,
         )
 
     assert raised.value.translation_key == "temperature_radio_too_busy"

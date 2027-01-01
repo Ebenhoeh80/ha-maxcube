@@ -4,7 +4,7 @@
 
 Diese Seite beschreibt, wie die Integration funktioniert, wohin ihre Zeit fließt, was schiefgehen
 kann und wie sie sich erholt, was automatisch geprüft wird und welche Optionen verworfen wurden
-und warum. Zahlen sind gemessen, mit Datum und Methode angegeben. Letzte Aktualisierung: 2026-12-04 (Raumcode-Prüfung in Abschnitt 12; zuvor: nach der Live-Prüfung v1.8.5 und den Schutzmaßnahmen gegen veraltete Cache-Werte).
+und warum. Zahlen sind gemessen, mit Datum und Methode angegeben. Letzte Aktualisierung: 2026-12-20 (Release-Gate-Status für 1.9.14–1.9.16 in Abschnitt 21; zuvor: Abschnitte 17–20, Raumcode-Prüfung in Abschnitt 12, Live-Prüfung v1.8.5 und Schutzmaßnahmen gegen veraltete Cache-Werte).
 
 ## 1. Architektur und Datenfluss
 
@@ -492,3 +492,13 @@ Offene Punkte:
 - **Cache:** Ein semantisch ungültiges gespeichertes M-Payload wird nicht als gemerkte Metadaten behalten; der Coordinator löscht es und erlaubt einer späteren vollständigen M-Nachricht, es zu ersetzen.
 - **Verifikation:** 259 Pure-Tests bestanden, 2 xfailed; 168 echte Home-Assistant-Integrationstests bestanden;
   Ruff bestanden; ein Live-HAOS-Reconnect nach Core-Neustart behielt 9 MAX!-Climate-Entities verfügbar.
+
+## 21. Release-Gate-Status 1.9.14–1.9.16 (geprüft 2026-12-20)
+
+- **Veröffentlichter Stand (rein lesender GitHub-Readback 2026-12-20):** `main` und Release-Tag sind `v1.9.16` (19.12.); das Manifest nennt `1.9.16`. Das Changelog dokumentiert die Testevidenz für 1.9.14, 1.9.15 und 1.9.16 (zuletzt: 259 Pure-Tests bestanden, 2 xfailed; 168 Home-Assistant-Integrationstests bestanden; Ruff und Mypy grün).
+- **Live-/HAOS-Evidenz:** Der datierte HACS-/Entry-Readback vom 18.12. gilt für `v1.9.13`. Für `v1.9.14`, `v1.9.15` und `v1.9.16` liegt hier kein frischer datierter Readback vor. Status: `unbelegt` — weder grün noch als Regression behauptet.
+- **Gremium:** Ein Vier-Perspektiven-Eintrag existiert für 1.9.13 und den 1.9.14-Entwurf. Für 1.9.15 und 1.9.16 wurde keiner gefunden. Ein fehlendes Review ist keine Freigabe.
+- **Integrationstechnik:** `quality_scale: gold`; die Platinum-Regeln (`async-dependency`, `strict-typing`) bleiben dokumentiert offen. Dieser Abschnitt ändert kein Laufzeitverhalten.
+- **Security/API:** Keine Zugangsdaten oder Cloud-Konto; Diagnostics schwärzen Kennungen und hashen Telegramme. `.gitignore` wurde am 2026-12-20 präventiv um Secret-Muster ergänzt (`.env`, `*.pem`, `*.key`, `secrets.*`); nichts wurde entfernt oder rotiert. Das MAX!-Protokoll selbst bleibt unauthentifiziert.
+- **Release-Empfehlung:** Neue Tags/Releases zurückhalten, bis ein datierter Live-Readback und ein Vier-Perspektiven-Gremiumseintrag für den Kandidaten vorliegen. Bestehende veröffentlichte Releases werden nicht infrage gestellt; ein Rollback-Bedarf ist nicht belegt.
+- **Hardwarepunkt:** Issue #78 (fehlende vollständige `M:`-Struktur) wurde am 2026-12-22 geschlossen (GitHub-Readback 2027-01-01). C/L-Fallback und Namens-Cache bleiben konservativ; sie rekonstruieren keine verlorenen Pairing-Daten. Ein neuer öffentlicher Kommentar benötigt ausdrückliche Freigabe.
