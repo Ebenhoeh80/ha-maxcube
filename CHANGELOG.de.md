@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Tests
+
+- Für Python 3.14 wurde eine gepinnte Home-Assistant-Testumgebung ergänzt: Home Assistant und pytest-homeassistant `2026.12.4`, mit dem von Upstream gepinnten `habluetooth==7.2.1`. Der HA-Test-Workflow installiert diese Umgebung über `requirements_test.txt` statt gleitender Plugin-/Abhängigkeitversionen.
+- Home-Assistant-Regressionstests ergänzt für die direkte Ablehnung einer neueren Hauptversion bei der Migration, den Erhalt einer bekannten Seriennummer beim Registry-Cleanup bei temporär fehlender H-Seriennummer und den Komfort-/Minimum-Fallback des Heizsollwerts aus dem Wochenprogramm.
+
+### Dokumentation
+
+- Sicherheits- und Datenschutzhinweise in allen README-Sprachen ergänzt, den Release-Gate-Status für 1.9.14–1.9.16 in der Engineering-Doku festgehalten und den Status von Issue #78 auf geschlossen am 2026-12-22 korrigiert.
+
 ## [1.9.16] - 2026-12-19
 
 ### Behoben

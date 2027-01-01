@@ -241,9 +241,7 @@ def _room_entries_end(data: bytes, pos: int, room_count: int) -> int | None:
     return pos
 
 
-def _device_entries_end(
-    data: bytes, pos: int, device_count: int
-) -> tuple[int | None, bool]:
+def _device_entries_end(data: bytes, pos: int, device_count: int) -> tuple[int | None, bool]:
     """Return the position after devices and whether at least one supported type is present."""
     has_supported = False
     for _ in range(device_count):
@@ -519,9 +517,7 @@ class MaxCubeWithStatus(MaxCube):
             configs = self._fallback_c_configs = {}
         configs[rf_address] = {"type": kind, "room_id": room_hint, "serial": serial_hint}
         if getattr(self, "m_message_missing", False):
-            fallback_name = (
-                self._fallback_device_names.get(serial_hint) if serial_hint else None
-            )
+            fallback_name = self._fallback_device_names.get(serial_hint) if serial_hint else None
             self._ensure_fallback_device(
                 rf_address,
                 kind=kind,

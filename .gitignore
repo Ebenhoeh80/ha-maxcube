@@ -14,3 +14,14 @@ Thumbs.db
 # downloaded packages must never be committed
 *.whl
 *.tar.gz
+
+# local secrets and credentials must never be committed
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.*
+secrets/

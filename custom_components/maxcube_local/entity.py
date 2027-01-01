@@ -68,7 +68,9 @@ def async_add_devices_as_they_appear(
     @callback
     def _add_new() -> None:
         new = [
-            state for rf_address, state in coordinator.data.devices.items() if rf_address not in known
+            state
+            for rf_address, state in coordinator.data.devices.items()
+            if rf_address not in known
         ]
         entities: list[Entity] = []
         for state in new:
@@ -102,9 +104,7 @@ class MaxCubeEntity(CoordinatorEntity[MaxCubeCoordinator]):
         self._rf_address = state.rf_address
 
         snapshot = coordinator.data
-        suggested_area = (
-            snapshot.room_names.get(state.room_id) if state.room_id else None
-        )
+        suggested_area = snapshot.room_names.get(state.room_id) if state.room_id else None
         info = DeviceInfo(
             identifiers={(DOMAIN, state.rf_address)},
             name=state.name or f"MAX! {state.rf_address}",

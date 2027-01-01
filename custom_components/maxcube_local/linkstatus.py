@@ -207,7 +207,9 @@ class LinkLossWatch:
         self._previous: dict[str, bool] = {}
         self._lost: frozenset[str] = frozenset()
 
-    def update(self, initialized: Mapping[str, bool], raw_flags: Mapping[str, str]) -> LinkLossState:
+    def update(
+        self, initialized: Mapping[str, bool], raw_flags: Mapping[str, str]
+    ) -> LinkLossState:
         """Feed the link flags of one successful poll and return the state after it."""
         opened = None if self._lost else self._opening_devices(initialized, raw_flags)
         if opened is not None:

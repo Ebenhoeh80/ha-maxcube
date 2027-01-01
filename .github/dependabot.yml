@@ -5,10 +5,17 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    groups:
+      # pytest-homeassistant pins an exact homeassistant version and habluetooth.
+      # Updating only one of them produces a non-installable test stack.
+      home-assistant-test-stack:
+        patterns:
+          - "homeassistant"
+          - "pytest-homeassistant"
+          - "habluetooth"
     ignore:
-      # pytest-homeassistant==2026.12.3 patches habluetooth.util.recover_adapter;
-      # habluetooth 10.x removes it and breaks the ha-tests fixture setup.
-      # Revisit when the Home Assistant test stack moves to habluetooth 10.x.
+      # habluetooth is pinned transitively by pytest-homeassistant; a manual
+      # override breaks the plugin fixture setup.
       - dependency-name: "habluetooth"
         versions: [">= 10.0.0"]
 

@@ -5,7 +5,9 @@ from __future__ import annotations
 import asyncio
 import copy
 import threading
+from dataclasses import replace
 from datetime import timedelta
+from types import MappingProxyType
 from unittest.mock import patch
 
 import pytest
@@ -16,6 +18,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
+from maxcube.device import MAX_DEVICE_MODE_MANUAL
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.maxcube_local.const import CONF_CUBE_SERIAL, DOMAIN
@@ -85,6 +88,63 @@ async def test_setup_creates_the_entities_and_the_hub_device(
     hub = device_for_identifier(hass, (DOMAIN, CUBE_SERIAL), config_entry.entry_id)
     assert hub is not None
     assert hub.sw_version == "01.13"
+
+
+async def test_registry_cleanup_preserves_known_serial_when_poll_temporarily_has_no_h_serial(
+    hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube
+) -> None:
+    await _setup(hass, config_entry)
+    from custom_components.maxcube_local import _current_identifiers
+
+    coordinator = config_entry.runtime_data
+    coordinator.data = replace(coordinator.data, serial=None)
+
+    identifiers = _current_identifiers(config_entry, allow_untrusted=True)
+
+    assert identifiers is not None
+    assert CUBE_SERIAL in identifiers
+
+
+async def test_heating_target_falls_back_to_schedule_comfort_and_minimum(
+    hass: HomeAssistant, config_entry: MockConfigEntry, cube: FakeCube
+) -> None:
+    await _setup(hass, config_entry)
+    from custom_components.maxcube_local.climate import OFF_TEMPERATURE, MaxCubeClimate
+
+    coordinator = config_entry.runtime_data
+    state = coordinator.data.device(RADIATOR)
+    device = coordinator.cube.device_by_rf(RADIATOR)
+    assert device is not None
+
+    climate = MaxCubeClimate(coordinator, state, device)
+    climate._last_heating_temperature = None
+    assert climate._heating_target() in (17.0, 21.5)
+
+    comfort_state = replace(state, schedule=(), comfort_temperature=19.5, room_id=999)
+    coordinator.data = replace(
+        coordinator.data,
+        devices=MappingProxyType({RADIATOR: comfort_state}),
+        room_names=MappingProxyType({}),
+    )
+    comfort = MaxCubeClimate(coordinator, comfort_state, device)
+    comfort._last_heating_temperature = None
+    assert comfort._heating_target() == 19.5
+
+    minimum_state = replace(
+        comfort_state,
+        mode=MAX_DEVICE_MODE_MANUAL,
+        target_temperature=OFF_TEMPERATURE,
+        comfort_temperature=None,
+        min_temperature=5.0,
+    )
+    coordinator.data = replace(
+        coordinator.data,
+        devices=MappingProxyType({RADIATOR: minimum_state}),
+        room_names=MappingProxyType({}),
+    )
+    minimum = MaxCubeClimate(coordinator, minimum_state, device)
+    minimum._last_heating_temperature = None
+    assert minimum._heating_target() == 5.0
 
 
 async def test_window_state_is_unknown_when_the_cube_does_not_report_it(

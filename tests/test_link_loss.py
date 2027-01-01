@@ -7,7 +7,9 @@ from maxcube_local.linkstatus import LinkLossWatch
 A, B, C, D = "0A1B01", "0A1B02", "0A1B03", "0A1B04"
 
 
-def flags(initialized: dict[str, bool], raw: str = "1000") -> tuple[dict[str, bool], dict[str, str]]:
+def flags(
+    initialized: dict[str, bool], raw: str = "1000"
+) -> tuple[dict[str, bool], dict[str, str]]:
     return initialized, dict.fromkeys(initialized, raw)
 
 

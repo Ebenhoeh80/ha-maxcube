@@ -55,9 +55,7 @@ class MaxCubeConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg, un
         """Initialize the flow."""
         self._discovered: dict[str, str] = {}
 
-    async def async_step_user(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle the initial step where the Cube's IP is entered."""
         errors: dict[str, str] = {}
         suggested_host = ""
@@ -218,7 +216,9 @@ class MaxCubeConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg, un
         host = discovery_info.ip
         for entry in self._async_current_entries(include_ignore=False):
             if entry.data.get(CONF_HOST) == host and entry.data.get(CONF_CUBE_SERIAL):
-                return self.async_abort(reason="already_configured")  # known address: no need to disturb the Cube
+                return self.async_abort(
+                    reason="already_configured"
+                )  # known address: no need to disturb the Cube
         try:
             serial = await self.hass.async_add_executor_job(_try_connect, host, DEFAULT_PORT)
         except Exception:  # noqa: BLE001 - another eQ-3 device, or the Cube is busy
@@ -278,16 +278,12 @@ class MaxCubeConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg, un
 class MaxCubeOptionsFlow(OptionsFlow):
     """Handle MAX! Cube options (the poll interval)."""
 
-    async def async_step_init(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Manage the poll-interval option."""
         if user_input is not None:
             return self.async_create_entry(data=user_input)
 
-        current = self.config_entry.options.get(
-            CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
-        )
+        current = self.config_entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
         schema = vol.Schema(
             {
                 vol.Required(CONF_SCAN_INTERVAL, default=current): vol.All(

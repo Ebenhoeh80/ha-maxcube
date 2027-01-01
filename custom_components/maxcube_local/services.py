@@ -73,8 +73,7 @@ async def _async_copy_schedule(hass: HomeAssistant, data: dict[str, Any]) -> Ser
     """Copy the weekly programme of one radiator thermostat to others of the same Cube."""
     source_entry, coordinator, source = _maxcube_device(hass, data["source"])
     found = {
-        entity_id: _maxcube_device(hass, entity_id)
-        for entity_id in dict.fromkeys(data["targets"])
+        entity_id: _maxcube_device(hass, entity_id) for entity_id in dict.fromkeys(data["targets"])
     }
     if any(entry_id != source_entry for entry_id, _, _ in found.values()):
         raise ServiceValidationError(
@@ -117,9 +116,7 @@ async def _async_reboot(hass: HomeAssistant, data: dict[str, Any]) -> None:
         )
     serial = coordinator.data.serial or ""
     if not await async_send_reboot(hass, serial):
-        raise ServiceValidationError(
-            translation_domain=DOMAIN, translation_key="reboot_no_serial"
-        )
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="reboot_no_serial")
 
 
 @callback

@@ -66,7 +66,9 @@ async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
 
 
 def _snapshot(hass: HomeAssistant, entry: MockConfigEntry) -> tuple[set[str], set[str]]:
-    entities = {e.entity_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)}
+    entities = {
+        e.entity_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+    }
     devices = {d.id for d in dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)}
     return entities, devices
 
@@ -83,7 +85,9 @@ async def test_an_entry_with_a_serial_is_migrated_without_losing_entities_or_dev
     assert entities and devices
 
     # Put the entry back into the old shape and load it again, as after an update of the integration.
-    hass.config_entries.async_update_entry(entry, unique_id=HOST, title=f"MAX! Cube ({HOST})", minor_version=1)
+    hass.config_entries.async_update_entry(
+        entry, unique_id=HOST, title=f"MAX! Cube ({HOST})", minor_version=1
+    )
     await hass.config_entries.async_unload(entry.entry_id)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -111,14 +115,36 @@ async def test_an_entry_without_a_saved_serial_is_finished_at_its_first_setup(
     assert entry.data[CONF_CUBE_SERIAL] == CUBE_SERIAL
 
 
-async def test_an_entry_of_a_newer_major_version_is_refused(hass: HomeAssistant, cube: FakeCube) -> None:
-    entry = MockConfigEntry(domain=DOMAIN, unique_id=CUBE_SERIAL, data={CONF_HOST: HOST, CONF_PORT: 62910}, version=2)
+async def test_an_entry_of_a_newer_major_version_is_refused(
+    hass: HomeAssistant, cube: FakeCube
+) -> None:
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id=CUBE_SERIAL, data={CONF_HOST: HOST, CONF_PORT: 62910}, version=2
+    )
     entry.add_to_hass(hass)
     assert not await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.MIGRATION_ERROR
 
 
-async def test_a_second_entry_for_the_same_cube_does_not_run(hass: HomeAssistant, cube: FakeCube) -> None:
+async def test_migration_refuses_a_newer_major_version_directly(hass: HomeAssistant) -> None:
+    """A direct migration call must reject a future major version without changing the entry."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=CUBE_SERIAL,
+        data={CONF_HOST: HOST, CONF_PORT: 62910},
+        version=2,
+    )
+    entry.add_to_hass(hass)
+    before = dict(entry.data)
+
+    assert not await async_migrate_entry(hass, entry)
+    assert dict(entry.data) == before
+    assert entry.version == 2
+
+
+async def test_a_second_entry_for_the_same_cube_does_not_run(
+    hass: HomeAssistant, cube: FakeCube
+) -> None:
     """One Cube under two entries would create every device twice."""
     first = _modern()
     await _setup(hass, first)
@@ -141,12 +167,17 @@ async def test_a_second_entry_for_the_same_cube_does_not_run(hass: HomeAssistant
     assert first.state is ConfigEntryState.LOADED
 
 
-async def test_a_legacy_entry_is_migrated_even_while_the_cube_is_offline(hass: HomeAssistant) -> None:
+async def test_a_legacy_entry_is_migrated_even_while_the_cube_is_offline(
+    hass: HomeAssistant,
+) -> None:
     """The live case of 2026-11-20: the Cube did not answer, the entry was in retry."""
     entry = _legacy()
     entry.add_to_hass(hass)
     with (
-        patch("custom_components.maxcube_local.coordinator.LinkStatusMaxCube", side_effect=OSError("timed out")),
+        patch(
+            "custom_components.maxcube_local.coordinator.LinkStatusMaxCube",
+            side_effect=OSError("timed out"),
+        ),
         patch(COORD_DISCOVER, return_value=[]),
     ):
         assert not await hass.config_entries.async_setup(entry.entry_id)
@@ -179,7 +210,9 @@ async def test_an_entry_without_a_serial_is_finished_when_the_cube_answers_later
     assert (entry.unique_id, entry.minor_version) == (CUBE_SERIAL, 2)
 
 
-async def test_an_identity_overwritten_by_an_older_version_is_put_right(hass: HomeAssistant, cube: FakeCube) -> None:
+async def test_an_identity_overwritten_by_an_older_version_is_put_right(
+    hass: HomeAssistant, cube: FakeCube
+) -> None:
     """Version 1.3.2 wrote the address back into the unique id after a downgrade and a new address."""
     entry = _modern()
     entry.add_to_hass(hass)
@@ -201,7 +234,9 @@ async def test_migrating_twice_changes_nothing_more(hass: HomeAssistant) -> None
 # ------------------------------------------------------------------ the address changes, the identity does not
 
 
-async def test_a_new_address_changes_neither_identity_nor_title(hass: HomeAssistant, cube: FakeCube) -> None:
+async def test_a_new_address_changes_neither_identity_nor_title(
+    hass: HomeAssistant, cube: FakeCube
+) -> None:
     entry = _modern()
     await _setup(hass, entry)
     cube.fail_updates = 1
@@ -216,7 +251,9 @@ async def test_a_new_address_changes_neither_identity_nor_title(hass: HomeAssist
     assert entry.state is ConfigEntryState.LOADED
 
 
-async def test_another_cube_at_the_saved_address_is_not_taken_for_ours(hass: HomeAssistant, cube: FakeCube) -> None:
+async def test_another_cube_at_the_saved_address_is_not_taken_for_ours(
+    hass: HomeAssistant, cube: FakeCube
+) -> None:
     entry = _modern()
     entry.add_to_hass(hass)
     cube.serial = "KEQ9999999"  # a different Cube answers at the saved address
@@ -229,7 +266,9 @@ async def test_another_cube_at_the_saved_address_is_not_taken_for_ours(hass: Hom
     assert entry.unique_id == CUBE_SERIAL
 
 
-async def test_a_foreign_cube_error_names_neither_serial(hass: HomeAssistant, cube: FakeCube) -> None:
+async def test_a_foreign_cube_error_names_neither_serial(
+    hass: HomeAssistant, cube: FakeCube
+) -> None:
     """The setup path must report a mismatch without leaking either serial number."""
     from homeassistant.helpers.update_coordinator import UpdateFailed
 
@@ -253,7 +292,9 @@ async def test_a_foreign_cube_error_names_neither_serial(hass: HomeAssistant, cu
     assert "KEQ9999999" not in message
 
 
-async def test_a_cube_that_is_replaced_while_running_is_noticed(hass: HomeAssistant, cube: FakeCube) -> None:
+async def test_a_cube_that_is_replaced_while_running_is_noticed(
+    hass: HomeAssistant, cube: FakeCube
+) -> None:
     entry = _modern()
     await _setup(hass, entry)
     cube.serial = "KEQ9999999"
@@ -267,7 +308,9 @@ async def test_a_cube_that_is_replaced_while_running_is_noticed(hass: HomeAssist
     assert "KEQ9999999" not in message
 
 
-async def test_the_address_is_found_when_another_cube_took_the_old_one(hass: HomeAssistant, cube: FakeCube) -> None:
+async def test_the_address_is_found_when_another_cube_took_the_old_one(
+    hass: HomeAssistant, cube: FakeCube
+) -> None:
     entry = _modern()
     entry.add_to_hass(hass)
     seen: list[str] = []
@@ -288,7 +331,9 @@ async def test_the_address_is_found_when_another_cube_took_the_old_one(hass: Hom
     assert entry.data[CONF_HOST] == NEW_HOST
 
 
-async def test_a_forged_discovery_answer_cannot_redirect_the_entry(hass: HomeAssistant, cube: FakeCube) -> None:
+async def test_a_forged_discovery_answer_cannot_redirect_the_entry(
+    hass: HomeAssistant, cube: FakeCube
+) -> None:
     """A discovery answer is unauthenticated: its host is saved only after the serial matches."""
     entry = _modern()
     entry.add_to_hass(hass)
@@ -305,10 +350,14 @@ async def test_a_forged_discovery_answer_cannot_redirect_the_entry(hass: HomeAss
 # ------------------------------------------------------------------ the user flow
 
 
-async def test_the_user_flow_identifies_the_cube_by_its_serial(hass: HomeAssistant, cube: FakeCube) -> None:
+async def test_the_user_flow_identifies_the_cube_by_its_serial(
+    hass: HomeAssistant, cube: FakeCube
+) -> None:
     with patch(FLOW_DISCOVER, return_value=[]), patch(CONNECT, return_value=CUBE_SERIAL):
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-        result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: HOST, CONF_PORT: 62910})
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_HOST: HOST, CONF_PORT: 62910}
+        )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == TITLE
     assert result["data"] == {CONF_HOST: HOST, CONF_PORT: 62910, CONF_CUBE_SERIAL: CUBE_SERIAL}
@@ -316,34 +365,46 @@ async def test_the_user_flow_identifies_the_cube_by_its_serial(hass: HomeAssista
     assert (entry.unique_id, entry.minor_version) == (CUBE_SERIAL, 2)
 
 
-async def test_adding_a_known_cube_under_another_address_updates_the_address(hass: HomeAssistant, cube: FakeCube) -> None:
+async def test_adding_a_known_cube_under_another_address_updates_the_address(
+    hass: HomeAssistant, cube: FakeCube
+) -> None:
     entry = _modern()
     await _setup(hass, entry)
     with patch(FLOW_DISCOVER, return_value=[]), patch(CONNECT, return_value=CUBE_SERIAL):
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-        result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: NEW_HOST, CONF_PORT: 62910})
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_HOST: NEW_HOST, CONF_PORT: 62910}
+        )
         await hass.async_block_till_done()
     assert result["type"] is FlowResultType.ABORT and result["reason"] == "already_configured"
     assert entry.data[CONF_HOST] == NEW_HOST
     assert len(hass.config_entries.async_entries(DOMAIN)) == 1
 
 
-async def test_a_cube_set_up_by_an_old_version_is_not_added_a_second_time(hass: HomeAssistant) -> None:
+async def test_a_cube_set_up_by_an_old_version_is_not_added_a_second_time(
+    hass: HomeAssistant,
+) -> None:
     _legacy(with_serial=False).add_to_hass(hass)
     with patch(FLOW_DISCOVER, return_value=[]), patch(CONNECT, return_value=CUBE_SERIAL):
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-        result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: HOST, CONF_PORT: 62910})
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_HOST: HOST, CONF_PORT: 62910}
+        )
     assert result["type"] is FlowResultType.ABORT and result["reason"] == "already_configured"
 
 
 async def test_a_cube_without_a_serial_number_is_not_accepted(hass: HomeAssistant) -> None:
     with patch(FLOW_DISCOVER, return_value=[]), patch(CONNECT, return_value=None):
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-        result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: HOST, CONF_PORT: 62910})
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_HOST: HOST, CONF_PORT: 62910}
+        )
     assert result["errors"] == {"base": "cannot_connect"}
 
 
-async def test_the_address_prefilled_by_the_search_skips_cubes_that_are_set_up(hass: HomeAssistant) -> None:
+async def test_the_address_prefilled_by_the_search_skips_cubes_that_are_set_up(
+    hass: HomeAssistant,
+) -> None:
     _modern().add_to_hass(hass)
     found = [
         {"host": "192.168.10.60", "serial": CUBE_SERIAL},
@@ -364,7 +425,9 @@ def test_the_connection_test_closes_the_connection() -> None:
 # ------------------------------------------------------------------ discovery
 
 
-async def test_a_new_cube_is_offered_in_the_discovered_list(hass: HomeAssistant, cube: FakeCube) -> None:
+async def test_a_new_cube_is_offered_in_the_discovered_list(
+    hass: HomeAssistant, cube: FakeCube
+) -> None:
     info = {CONF_HOST: HOST, CONF_CUBE_SERIAL: CUBE_SERIAL}
     with patch(CONNECT, return_value=CUBE_SERIAL):
         result = await hass.config_entries.flow.async_init(
@@ -378,7 +441,9 @@ async def test_a_new_cube_is_offered_in_the_discovered_list(hass: HomeAssistant,
     assert hass.config_entries.async_entries(DOMAIN)[0].unique_id == CUBE_SERIAL
 
 
-async def test_discovery_updates_the_address_of_a_cube_that_is_set_up(hass: HomeAssistant, cube: FakeCube) -> None:
+async def test_discovery_updates_the_address_of_a_cube_that_is_set_up(
+    hass: HomeAssistant, cube: FakeCube
+) -> None:
     entry = _modern()
     await _setup(hass, entry)
     first = entry.runtime_data
@@ -395,7 +460,9 @@ async def test_discovery_updates_the_address_of_a_cube_that_is_set_up(hass: Home
     assert entry.runtime_data is not first  # reloaded once with the new address
 
 
-async def test_discovery_recognises_an_entry_that_is_not_migrated_yet(hass: HomeAssistant, cube: FakeCube) -> None:
+async def test_discovery_recognises_an_entry_that_is_not_migrated_yet(
+    hass: HomeAssistant, cube: FakeCube
+) -> None:
     entry = _legacy()
     entry.add_to_hass(hass)
     with patch(CONNECT, return_value=CUBE_SERIAL):
@@ -486,29 +553,43 @@ async def test_a_new_cube_reporting_the_announced_serial_is_offered(hass: HomeAs
     assert result["description_placeholders"] == {"serial": CUBE_SERIAL, "host": HOST}
 
 
-async def test_the_scan_after_startup_starts_a_flow_for_a_reachable_cube(hass: HomeAssistant) -> None:
+async def test_the_scan_after_startup_starts_a_flow_for_a_reachable_cube(
+    hass: HomeAssistant,
+) -> None:
     from homeassistant.setup import async_setup_component
 
-    found = [{"host": HOST, "serial": CUBE_SERIAL}, {"host": "192.168.0.222", "serial": "KEQ0999999"}]
+    found = [
+        {"host": HOST, "serial": CUBE_SERIAL},
+        {"host": "192.168.0.222", "serial": "KEQ0999999"},
+    ]
     with (
         patch("custom_components.maxcube_local.discover_cubes", return_value=found),
-        patch("custom_components.maxcube_local.is_reachable", side_effect=lambda host, port: host == HOST),
+        patch(
+            "custom_components.maxcube_local.is_reachable",
+            side_effect=lambda host, port: host == HOST,
+        ),
         patch(CONNECT, return_value=CUBE_SERIAL),
     ):
         assert await async_setup_component(hass, DOMAIN, {})
         await hass.async_block_till_done()
     flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
-    assert [flow["context"]["unique_id"] for flow in flows] == [CUBE_SERIAL]  # the factory address is not offered
+    assert [flow["context"]["unique_id"] for flow in flows] == [
+        CUBE_SERIAL
+    ]  # the factory address is not offered
 
 
 # ------------------------------------------------------------------ reloads
 
 
-async def test_a_changed_address_or_changed_options_reload_the_entry_once(hass: HomeAssistant, cube: FakeCube) -> None:
+async def test_a_changed_address_or_changed_options_reload_the_entry_once(
+    hass: HomeAssistant, cube: FakeCube
+) -> None:
     entry = _modern()
     await _setup(hass, entry)
     first = entry.runtime_data
-    hass.config_entries.async_update_entry(entry, title="Heizung")  # a title is not a reason to reload
+    hass.config_entries.async_update_entry(
+        entry, title="Heizung"
+    )  # a title is not a reason to reload
     await hass.async_block_till_done()
     assert entry.runtime_data is first
 
@@ -522,7 +603,9 @@ async def test_a_changed_address_or_changed_options_reload_the_entry_once(hass: 
     assert entry.runtime_data is not second
 
 
-async def test_a_waiting_discovery_does_not_block_adding_the_cube_by_hand(hass: HomeAssistant, cube: FakeCube) -> None:
+async def test_a_waiting_discovery_does_not_block_adding_the_cube_by_hand(
+    hass: HomeAssistant, cube: FakeCube
+) -> None:
     with patch(CONNECT, return_value=CUBE_SERIAL):
         await hass.config_entries.flow.async_init(
             DOMAIN,
@@ -531,18 +614,24 @@ async def test_a_waiting_discovery_does_not_block_adding_the_cube_by_hand(hass: 
         )
     with patch(FLOW_DISCOVER, return_value=[]), patch(CONNECT, return_value=CUBE_SERIAL):
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-        result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: HOST, CONF_PORT: 62910})
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_HOST: HOST, CONF_PORT: 62910}
+        )
         await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert hass.config_entries.flow.async_progress_by_handler(DOMAIN) == []
 
 
-async def test_adding_a_cube_by_hand_updates_the_address_of_an_old_entry(hass: HomeAssistant) -> None:
+async def test_adding_a_cube_by_hand_updates_the_address_of_an_old_entry(
+    hass: HomeAssistant,
+) -> None:
     legacy = _legacy()
     legacy.add_to_hass(hass)
     with patch(FLOW_DISCOVER, return_value=[]), patch(CONNECT, return_value=CUBE_SERIAL):
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-        result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: NEW_HOST, CONF_PORT: 62910})
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_HOST: NEW_HOST, CONF_PORT: 62910}
+        )
     assert result["type"] is FlowResultType.ABORT and result["reason"] == "already_configured"
     assert legacy.data[CONF_HOST] == NEW_HOST
 
@@ -550,7 +639,9 @@ async def test_adding_a_cube_by_hand_updates_the_address_of_an_old_entry(hass: H
 async def test_an_unexpected_error_is_shown_as_unknown(hass: HomeAssistant) -> None:
     with patch(FLOW_DISCOVER, return_value=[]), patch(CONNECT, side_effect=ValueError("garbled")):
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-        result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: HOST, CONF_PORT: 62910})
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_HOST: HOST, CONF_PORT: 62910}
+        )
     assert result["errors"] == {"base": "unknown"}
 
 
@@ -563,14 +654,18 @@ def _dhcp(ip: str) -> DhcpServiceInfo:
 
 async def test_dhcp_offers_a_new_cube(hass: HomeAssistant) -> None:
     with patch(CONNECT, return_value=CUBE_SERIAL):
-        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_DHCP}, data=_dhcp(HOST))
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": SOURCE_DHCP}, data=_dhcp(HOST)
+        )
     assert result["type"] is FlowResultType.FORM and result["step_id"] == "discovery_confirm"
     assert result["description_placeholders"] == {"serial": CUBE_SERIAL, "host": HOST}
 
 
 async def test_dhcp_ignores_another_eq3_device(hass: HomeAssistant) -> None:
     with patch(CONNECT, side_effect=OSError("refused")):
-        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_DHCP}, data=_dhcp(HOST))
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": SOURCE_DHCP}, data=_dhcp(HOST)
+        )
     assert result["type"] is FlowResultType.ABORT and result["reason"] == "cannot_connect"
 
 
@@ -578,27 +673,38 @@ async def test_dhcp_follows_a_cube_to_its_new_address(hass: HomeAssistant, cube:
     entry = _modern()
     await _setup(hass, entry)
     with patch(CONNECT, return_value=CUBE_SERIAL):
-        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_DHCP}, data=_dhcp(NEW_HOST))
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": SOURCE_DHCP}, data=_dhcp(NEW_HOST)
+        )
         await hass.async_block_till_done()
     assert result["type"] is FlowResultType.ABORT and result["reason"] == "already_configured"
     assert entry.data[CONF_HOST] == NEW_HOST and entry.state is ConfigEntryState.LOADED
 
 
-async def test_an_entry_without_a_serial_is_matched_by_its_address_but_left_unchanged(hass: HomeAssistant) -> None:
+async def test_an_entry_without_a_serial_is_matched_by_its_address_but_left_unchanged(
+    hass: HomeAssistant,
+) -> None:
     """Another Cube could have taken the address; the migration decides at the next setup."""
     legacy = _legacy(with_serial=False)
     legacy.add_to_hass(hass)
     with patch(CONNECT, return_value=CUBE_SERIAL):
-        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_DHCP}, data=_dhcp(HOST))
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": SOURCE_DHCP}, data=_dhcp(HOST)
+        )
     assert result["type"] is FlowResultType.ABORT and result["reason"] == "already_configured"
     assert CONF_CUBE_SERIAL not in legacy.data and legacy.unique_id == HOST
 
 
-async def test_the_scan_does_not_touch_a_cube_that_is_set_up_at_the_same_address(hass: HomeAssistant, cube: FakeCube) -> None:
+async def test_the_scan_does_not_touch_a_cube_that_is_set_up_at_the_same_address(
+    hass: HomeAssistant, cube: FakeCube
+) -> None:
     from homeassistant.setup import async_setup_component
 
     _modern().add_to_hass(hass)
-    found = [{"host": HOST, "serial": CUBE_SERIAL}, {"host": "192.168.10.77", "serial": "KEQ0999999"}]
+    found = [
+        {"host": HOST, "serial": CUBE_SERIAL},
+        {"host": "192.168.10.77", "serial": "KEQ0999999"},
+    ]
     reachable = MagicMock(return_value=True)
     with (
         patch("custom_components.maxcube_local.discover_cubes", return_value=found),
@@ -610,7 +716,9 @@ async def test_the_scan_does_not_touch_a_cube_that_is_set_up_at_the_same_address
     assert [call.args[0] for call in reachable.call_args_list] == ["192.168.10.77"]
 
 
-async def test_an_entry_without_the_serial_in_its_data_gets_it(hass: HomeAssistant, cube: FakeCube) -> None:
+async def test_an_entry_without_the_serial_in_its_data_gets_it(
+    hass: HomeAssistant, cube: FakeCube
+) -> None:
     entry = MockConfigEntry(
         domain=DOMAIN,
         unique_id=CUBE_SERIAL,
@@ -623,10 +731,14 @@ async def test_an_entry_without_the_serial_in_its_data_gets_it(hass: HomeAssista
     assert entry.data[CONF_CUBE_SERIAL] == CUBE_SERIAL
 
 
-async def test_dhcp_does_not_contact_a_cube_at_an_address_that_is_set_up(hass: HomeAssistant, cube: FakeCube) -> None:
+async def test_dhcp_does_not_contact_a_cube_at_an_address_that_is_set_up(
+    hass: HomeAssistant, cube: FakeCube
+) -> None:
     await _setup(hass, _modern())
     connect = MagicMock(return_value=CUBE_SERIAL)
     with patch(CONNECT, connect):
-        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_DHCP}, data=_dhcp(HOST))
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": SOURCE_DHCP}, data=_dhcp(HOST)
+        )
     assert result["type"] is FlowResultType.ABORT and result["reason"] == "already_configured"
     connect.assert_not_called()

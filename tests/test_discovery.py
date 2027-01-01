@@ -122,5 +122,13 @@ def test_the_serial_shape_is_ten_capitals_or_digits() -> None:
     assert discovery.is_valid_serial("KEQ0523864")
     assert discovery.is_valid_serial("0123456789")
     arabic_digits = "".join(chr(0x663 + i % 2) for i in range(2))
-    for bad in ("", "KEQ052386", "KEQ05238644", "keq0523864", "KEQ052386" + chr(10), "KEQ-523864", "KEQ05238" + arabic_digits):
+    for bad in (
+        "",
+        "KEQ052386",
+        "KEQ05238644",
+        "keq0523864",
+        "KEQ052386" + chr(10),
+        "KEQ-523864",
+        "KEQ05238" + arabic_digits,
+    ):
         assert not discovery.is_valid_serial(bad), bad

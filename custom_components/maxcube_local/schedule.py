@@ -94,7 +94,9 @@ MAX_TEMPERATURE = 30.5  # "on"
 TIME_STEP_MINUTES = 5
 
 
-def encode_set_programme(rf_address: str, room_id: int, day: str, slots: list[dict[str, Any]]) -> str:
+def encode_set_programme(
+    rf_address: str, room_id: int, day: str, slots: list[dict[str, Any]]
+) -> str:
     """Return the radio message (hex) that sets one day's programme on one thermostat.
 
     Layout: ``00`` (unknown), ``00`` (addressed to a device, not a room), ``10`` (set week programme),
@@ -110,7 +112,10 @@ def encode_set_programme(rf_address: str, room_id: int, day: str, slots: list[di
         for slot in padded
     )
     return (
-        "00" "00" "10" "000000"
+        "00"
+        "00"
+        "10"
+        "000000"
         + rf_address.upper()
         + f"{room_id:02X}"
         + f"{CUBE_DAY_ORDER.index(day):02X}"
@@ -224,7 +229,9 @@ def source_programme(source: Schedule, days: list[str]) -> dict[str, list[dict[s
     if missing:
         raise ScheduleError("no_source_programme", ", ".join(missing))
     return {
-        day: validate_periods([{"until": s["until"], "temperature": s["temp"]} for s in source[day]])
+        day: validate_periods(
+            [{"until": s["until"], "temperature": s["temp"]} for s in source[day]]
+        )
         for day in days
     }
 

@@ -70,9 +70,7 @@ def test_an_impossible_slot_is_not_turned_into_a_target_temperature() -> None:
     monday = 2 * schedule.BLOCK_BYTES  # Saturday, Sunday, Monday
     week[monday : monday + schedule.BLOCK_BYTES] = broken_day
     decoded = schedule.parse_week_program(bytes(week))
-    assert decoded["monday"] == [
-        {"until": until, "temp": temp} for temp, until in TYPICAL
-    ]
+    assert decoded["monday"] == [{"until": until, "temp": temp} for temp, until in TYPICAL]
     # The damaged word must not leak into the "temperature scheduled now" attribute either.
     assert schedule.scheduled_temperature(decoded, datetime(2026, 11, 16, 7)) == 21.0
 
@@ -104,9 +102,7 @@ def test_an_invalid_time_or_temperature_word_is_skipped(word: int) -> None:
     )
     week = bytearray(_week(dict.fromkeys(schedule.WEEK_DAYS, TYPICAL)))
     week[2 * schedule.BLOCK_BYTES : 3 * schedule.BLOCK_BYTES] = broken_day
-    assert schedule.parse_week_program(bytes(week))["monday"] == [
-        {"until": "24:00", "temp": 17.0}
-    ]
+    assert schedule.parse_week_program(bytes(week))["monday"] == [{"until": "24:00", "temp": 17.0}]
 
 
 def test_a_damaged_last_slot_makes_the_programme_unwritable() -> None:
@@ -327,10 +323,23 @@ def test_the_library_pads_a_short_day_with_one_byte_so_its_message_is_too_short(
 def test_only_plain_hh_mm_times_are_taken() -> None:
     fullwidth = chr(0xFF10) + chr(0xFF17) + ":00"
     arabic = chr(0x660) + chr(0x667) + ":00"
-    odd_times = ["+7:00", "-1:05", "07:0", "007:00", "07:000", "07 :00", fullwidth, arabic, "07.00", ""]
+    odd_times = [
+        "+7:00",
+        "-1:05",
+        "07:0",
+        "007:00",
+        "07:000",
+        "07 :00",
+        fullwidth,
+        arabic,
+        "07.00",
+        "",
+    ]
     for odd in odd_times:
         assert _error([_period(odd, 17), _period("24:00", 17)]) == "bad_time", repr(odd)
-    assert _error([_period(" 7:05" + chr(10), 17), _period("24:00", 17)]) == ""  # surrounding blanks are cut off
+    assert (
+        _error([_period(" 7:05" + chr(10), 17), _period("24:00", 17)]) == ""
+    )  # surrounding blanks are cut off
 
 
 def test_temperatures_that_are_not_numbers_are_refused() -> None:
@@ -415,8 +424,14 @@ def test_a_source_day_with_more_periods_than_one_write_holds_is_refused() -> Non
 
 
 def test_only_the_days_that_differ_from_the_target_are_sent() -> None:
-    wanted = {"monday": [{"until": "24:00", "temp": 17.0}], "tuesday": [{"until": "24:00", "temp": 19.0}]}
-    stored = {"monday": [{"until": "24:00", "temp": 21.0}], "tuesday": [{"until": "24:00", "temp": 19.0}]}
+    wanted = {
+        "monday": [{"until": "24:00", "temp": 17.0}],
+        "tuesday": [{"until": "24:00", "temp": 19.0}],
+    }
+    stored = {
+        "monday": [{"until": "24:00", "temp": 21.0}],
+        "tuesday": [{"until": "24:00", "temp": 19.0}],
+    }
     assert schedule.changed_days(wanted, stored) == {"monday": wanted["monday"]}
     assert schedule.changed_days(wanted, {}) == wanted
     assert schedule.changed_days(wanted, dict(wanted)) == {}

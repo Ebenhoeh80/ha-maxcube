@@ -265,9 +265,7 @@ class FakeCube:
             if mode is None:
                 mode = device.mode
             if temperature is None:
-                temperature = (
-                    0 if mode == MAX_DEVICE_MODE_AUTOMATIC else device.target_temperature
-                )
+                temperature = 0 if mode == MAX_DEVICE_MODE_AUTOMATIC else device.target_temperature
             device.mode = mode
             if temperature > 0:
                 device.target_temperature = int(temperature * 2) / 2.0

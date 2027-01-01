@@ -51,9 +51,9 @@ class AsyncCubeClient:
         self._reader: asyncio.StreamReader | None = None
         self._writer: asyncio.StreamWriter | None = None
 
-    async def _open_connection(self, host: str, port: int) -> tuple[
-        asyncio.StreamReader, asyncio.StreamWriter
-    ]:
+    async def _open_connection(
+        self, host: str, port: int
+    ) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
         """Open the TCP connection with a deadline (no blocking socket calls)."""
         return await asyncio.wait_for(asyncio.open_connection(host, port), self.timeout)
 

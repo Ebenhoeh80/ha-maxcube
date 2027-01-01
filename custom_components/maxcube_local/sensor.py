@@ -145,4 +145,3 @@ class MaxCubeStatusSensor(CoordinatorEntity[MaxCubeCoordinator], SensorEntity):
             "pending_telegrams": data.pending_telegrams,
             "rejected_commands": data.rejected_commands,
         }
-

@@ -86,7 +86,9 @@ def test_a_wall_thermostat_can_switch_to_auto_without_the_library_crash() -> Non
     instance = _cube_with(commander)
     device = _wall_thermostat()
     device.mode = 1
-    device.schedule = {"wednesday": [{"until": "12:00", "temp": 17.0}, {"until": "24:00", "temp": 19.5}]}
+    device.schedule = {
+        "wednesday": [{"until": "12:00", "temp": 17.0}, {"until": "24:00", "temp": 19.5}]
+    }
 
     assert instance.set_mode(device, MAX_DEVICE_MODE_AUTOMATIC)
 

@@ -25,7 +25,9 @@ def test_low_battery_and_error_are_reported_separately() -> None:
 
 
 def test_the_address_names_a_device_without_a_name() -> None:
-    (finding,) = health.find_problems([device("abc", name=None, battery=1)], lambda _: NS(error=False))
+    (finding,) = health.find_problems(
+        [device("abc", name=None, battery=1)], lambda _: NS(error=False)
+    )
     assert finding.name == "abc"
 
 
