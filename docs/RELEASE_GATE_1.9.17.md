@@ -36,6 +36,14 @@
 - Reversibility: branch/PR and patch release rollback are standard and reversible.
 - No functionality is removed.
 
+## Public post-readback
+
+- **Tag/release:** `v1.9.17`, published 2027-01-01, not draft/prerelease.
+- **Asset:** `maxcube_local.zip`, published with the HACS release workflow.
+- **SHA-256:** `62f44b42c92177aa5dc6a745238449d837ea7096f3f4e00ce93b6a0b3a5575fc`; verified against the downloaded asset.
+- **Live Cube proof:** `m_message_missing=False`, 536 M characters, 6 rooms and 9 devices.
+- **HAOS action still required:** update/reload the integration entry once; the next valid M/C/L poll must remove the missing-device-list repair hint.
+
 ## Remaining items
 
 - HAOS real integration entry post-readback after installing 1.9.17.
