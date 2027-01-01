@@ -36,6 +36,14 @@
 - Reversibilität: Branch/PR/Patch-Revert standardmäßig reversibel.
 - Keine Funktion entfernt.
 
+## Öffentlicher Post-Readback
+
+- **Tag/Release:** `v1.9.17`, veröffentlicht 2027-01-01, kein Draft/Prerelease.
+- **Asset:** `maxcube_local.zip`, über den HACS-Release-Workflow veröffentlicht.
+- **SHA-256:** `62f44b42c92177aa5dc6a745238449d837ea7096f3f4e00ce93b6a0b3a5575fc`; gegen den heruntergeladenen ZIP verifiziert.
+- **Live-Cube-Proof:** `m_message_missing=False`, 536 M-Zeichen, 6 Räume und 9 Geräte.
+- **HAOS-Aktion bleibt:** Integration einmal aktualisieren/reloaden; die nächste gültige M/C/L-Abfrage muss den Gerätelisten-Reparaturhinweis entfernen.
+
 ## Offene Punkte
 
 - Live-HAOS-Entry-Post-Readback nach Installation 1.9.17.
